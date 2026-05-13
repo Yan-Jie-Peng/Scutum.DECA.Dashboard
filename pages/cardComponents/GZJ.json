@@ -1,0 +1,341 @@
+[{
+	"name": "开关量输入",
+	"is16": true,
+	"TagFullName": "OpcUa.3#.Tag3",
+	"TabChildren": [{
+			"name": "再生风机过载",
+			"index": 0
+		}, {
+			"name": "转轮输入",
+			"index": 8
+		},
+		{
+			"name": "干燥机过载",
+			"index": 1
+		},
+		{
+			"name": "NO.1料位计",
+			"index": 9
+		},
+		{
+			"name": "输送风机过载",
+			"index": 2
+		},
+		{
+			"name": "NO.2料位计",
+			"index": 10
+		},
+		{
+			"name": "再生EGO超温",
+			"index": 3
+		},
+		{
+			"name": "NO.3料位计",
+			"index": 11
+		},
+		{
+			"name": "干燥EGO超温",
+			"index": 4
+		},
+		{
+			"name": "NO.4料位计",
+			"index": 12
+		},
+		{
+			"name": "气压过低",
+			"index": 5
+		},
+		{
+			"name": "备用",
+			"index": 13
+		},
+		{
+			"name": "水压过低",
+			"index": 6
+		},
+		{
+			"name": "备用",
+			"index": 14
+		},
+		{
+			"name": "系统故障",
+			"index": 7
+		},
+		{
+			"name": "备用",
+			"index": 15
+		}
+	]
+},{
+	"name": "继电器输出",
+	"is16": true,
+	"TagFullName": "OpcUa.3#.Tag4",
+	"TabChildren": [{
+			"name": "再生风机",
+			"index": 0
+		}, {
+			"name": "NO.1方向阀",
+			"index": 8
+		},
+		{
+			"name": "干燥风机",
+			"index": 1
+		},
+		{
+			"name": "NO.2方向阀",
+			"index": 9
+		},
+		{
+			"name": "转轮干燥风机",
+			"index": 2
+		},
+		{
+			"name": "NO.3方向阀",
+			"index": 10
+		},
+		{
+			"name": "输送风机",
+			"index": 3
+		},
+		{
+			"name": "NO.4方向阀",
+			"index": 11
+		},
+		{
+			"name": "NO.1排放阀",
+			"index": 4
+		},
+		{
+			"name": "截料阀",
+			"index": 12
+		},
+		{
+			"name": "备用",
+			"index": 5
+		},
+		{
+			"name": "报警",
+			"index": 13
+		},
+		{
+			"name": "备用",
+			"index": 6
+		},
+		{
+			"name": "干燥加热",
+			"index": 14
+		},
+		{
+			"name": "超温报警",
+			"index": 7
+		},
+		{
+			"name": "再生加热",
+			"index": 15
+		}
+	]
+},{
+	"name": "故障状态1",
+	"is16": true,
+	"TagFullName": "OpcUa.3#.Tag5",
+	"TabChildren": [{
+			"name": "EPROM错误",
+			"index": 0
+		}, {
+			"name": "输送风机过载",
+			"index": 8
+		},
+		{
+			"name": "逆相",
+			"index": 1
+		},
+		{
+			"name": "再生EGO超温",
+			"index": 9
+		},
+		{
+			"name": "NO.1输送异常",
+			"index": 2
+		},
+		{
+			"name": "干燥EGO超温",
+			"index": 10
+		},
+		{
+			"name": "NO.2输送异常",
+			"index": 3
+		},
+		{
+			"name": "禁用",
+			"index": 11
+		},
+		{
+			"name": "NO.3输送异常",
+			"index": 4
+		},
+		{
+			"name": "轮转异常",
+			"index": 12
+		},
+		{
+			"name": "NO.4输送异常",
+			"index": 5
+		},
+		{
+			"name": "再生加热管断线",
+			"index": 13
+		},
+		{
+			"name": "再生风机过载",
+			"index": 6
+		},
+		{
+			"name": "干燥加热管断线",
+			"index": 14
+		},
+		{
+			"name": "干燥风机过载",
+			"index": 7
+		},
+		{
+			"name": "禁用",
+			"index": 15
+		}
+	]
+},{
+	"name": "故障状态2",
+	"is16": true,
+	"TagFullName": "OpcUa.3#.Tag6",
+	"TabChildren": [{
+			"name": "再生探头故障",
+			"index": 0
+		}, {
+			"name": "再生温度过低",
+			"index": 8
+		},
+		{
+			"name": "干燥探头故障",
+			"index": 1
+		},
+		{
+			"name": "首次再生温度低",
+			"index": 9
+		},
+		{
+			"name": "禁用",
+			"index": 2
+		},
+		{
+			"name": "干燥温度过低",
+			"index": 10
+		},
+		{
+			"name": "再生温度过高",
+			"index": 3
+		},
+		{
+			"name": "首次干燥温度低",
+			"index": 11
+		},
+		{
+			"name": "首次再生温度高",
+			"index": 4
+		},
+		{
+			"name": "禁用",
+			"index": 12
+		},
+		{
+			"name": "干燥温度过高",
+			"index": 5
+		},
+		{
+			"name": "禁用",
+			"index": 13
+		},
+		{
+			"name": "首次干燥温度高",
+			"index": 6
+		},
+		{
+			"name": "机组需维护",
+			"index": 14
+		},
+		{
+			"name": "露点计故障",
+			"index": 7
+		},
+		{
+			"name": "更换加热接触器",
+			"index": 15
+		}
+	]
+},{
+	"name": "故障状态3",
+	"is16": true,
+	"TagFullName": "OpcUa.3#.Tag7",
+	"TabChildren": [{
+			"name": "更换再生接触器",
+			"index": 0
+		}, {
+			"name": "备用",
+			"index": 8
+		},
+		{
+			"name": "气压过低",
+			"index": 1
+		},
+		{
+			"name": "备用",
+			"index": 9
+		},
+		{
+			"name": "水压过低",
+			"index": 2
+		},
+		{
+			"name": "备用",
+			"index": 10
+		},
+		{
+			"name": "备用",
+			"index": 3
+		},
+		{
+			"name": "备用",
+			"index": 11
+		},
+		{
+			"name": "备用",
+			"index": 4
+		},
+		{
+			"name": "备用",
+			"index": 12
+		},
+		{
+			"name": "备用",
+			"index": 5
+		},
+		{
+			"name": "备用",
+			"index": 13
+		},
+		{
+			"name": "备用",
+			"index": 6
+		},
+		{
+			"name": "备用",
+			"index": 14
+		},
+		{
+			"name": "备用",
+			"index": 7
+		},
+		{
+			"name": "备用",
+			"index": 15
+		}
+	]
+}]

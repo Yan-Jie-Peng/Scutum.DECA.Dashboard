@@ -1,0 +1,1262 @@
+<template>
+	<view :class="'screen-wrapper '+'screen-wrapper-'+currentSkin" :style="{opacity:showPage?1:0}">
+		<view class="dashboard-container" :style="scaleStyle">
+			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
+			left: 0;top:0px;transform: rotateX(180deg);"></image>
+			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
+			left: 0;bottom:0px;"></image>
+			<header-board :boardName="boardName"></header-board>
+			<view class="main-content" style="flex: 1;padding-bottom: 0;">
+				<view class="right-panel " style="margin-right: 15px;">
+					<view class="main-content" style="flex: 1;padding: 0;">
+						<view class="kpi-card" style="justify-content: flex-start;margin:0 0 15px 0;">
+							<view class="kpi-title">时间开动率</view>
+							<view class="chart-content">
+								<l-echart ref="timeState"></l-echart>
+							</view>
+						</view>
+						<view class="kpi-card" style="justify-content: flex-start;margin:0 15px 15px 15px;">
+							<view class="kpi-title">性能开动率</view>
+							<view class="chart-content">
+								<l-echart ref="performanceState"></l-echart>
+							</view>
+						</view>
+						<view class="kpi-card" style="justify-content: flex-start;">
+							<view class="kpi-title">稼动率</view>
+							<view class="chart-content">
+								<l-echart ref="chartOee"></l-echart>
+							</view>
+						</view>
+						<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 15px 15px; ">
+							<view class="kpi-title">平均故障间隔时间MTBF</view>
+							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
+								90
+								<text :class="['trend','up']">
+									2.8%
+									<image :src="green0Icon" style="width:8px;height:12px;margin-left: 3px;"></image>
+									<!-- <image :src="red0Icon" v-else style="width:8px;height:12px;margin-left: 3px"></image> -->
+								</text>
+							</view>
+							<view class="kpi-target"><text>本周平均: </text> 90</view>
+						</view>
+						<view class="kpi-card" style="justify-content: flex-start;margin: 0 0 15px 0;">
+							<view class="kpi-title">平均修复时间MTTR</view>
+							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
+								100s
+							</view>
+							<view class="kpi-target"><text>本周平均: </text> 90</view>
+						</view>
+					</view>
+					<view class="footer-devices" style="flex: 4;padding: 0;">
+						<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 0px;">
+							<view class="state-num-container">
+								<view class="state-num-item state-num-item-3010">
+									<view class="state-num-name">待机：{{state_3010_len}}</view>
+								</view>
+								<view class="state-num-item state-num-item-3020">
+									<view class="state-num-name">生产：{{state_3020_len}}</view>
+								</view>
+								<view class="state-num-item state-num-item-3030">
+									<view class="state-num-name">故障：{{state_3030_len}}</view>
+								</view>
+								<view class="state-num-item state-num-item-3040">
+									<view class="state-num-name">离线：{{state_3040_len}}</view>
+								</view>
+							</view>
+							<view class='state-block-container'>
+								<view class="state-block-item state-block-item-purple">
+									<view class="state-block-num">10</view>
+									<view>待生产</view>
+								</view>
+								<view class="state-block-item state-block-item-green1">
+									<view class="state-block-num">30</view>
+									<view>生产中</view>
+								</view>
+								<view class="state-block-item state-block-item-orange">
+									<view class="state-block-num">5</view>
+									<view>暂停中</view>
+								</view>
+								<view class="state-block-item state-block-item-gray1">
+									<view class="state-block-num">20</view>
+									<view>已完成</view>
+								</view>
+							</view>
+							<view class="kpi-title">设备监控
+							</view>
+							<view v-if="displayList.length>0"
+								style=" display: flex;flex-wrap: wrap;margin-top: 54px;position: relative;margin-bottom: 6px;overflow: hidden;">
+								<view class="device-card" v-for="(device, index) in displayList" :key="index"
+									:state="device.WorkCenterStatus">
+									<view style="text-align: center;">{{ device.WorkCenterName }}</view>
+									<view class="device-img-placeholder1">
+										<!-- :src="getImg(device.WorkCenterImage)" -->
+										<image mode="aspectFit" style="width: 100%;height: 100%;"
+											v-if="device.WorkCenterImage" :src="getImg(device.WorkCenterImage)"
+											class='eq-img'>
+										</image>
+									</view>
+									<view class='device-state-line' :state='device.WorkCenterStatus'></view>
+									<view class="device-bottom"
+										style="flex-direction: row;    justify-content: space-around;">
+										<view class="detail-item">
+											<view class='detail-item-text1'>OEE</view>
+											<view class='detail-item-text2'>
+												{{ parseFloat((device.Oee*100).toFixed(1)) }}%
+											</view>
+										</view>
+										<view class="detail-item">
+											<view class='detail-item-text1'>CT</view>
+											<view class='detail-item-text2'>{{ device.Ct }}s</view>
+										</view>
+										<view class="detail-item">
+											<view class='detail-item-text1'>产量</view>
+											<view class='detail-item-text2'>{{ device.CalcQty }}</view>
+										</view>
+
+
+									</view>
+
+								</view>
+							</view>
+							<view v-else class='no-data-chart' style="margin-top: 44px;">暂无数据</view>
+						</view>
+					</view>
+
+				</view>
+
+				<view class="left-panel" style="width: 420px;">
+
+					<view class="kpi-card">
+						<view class="kpi-title">设备报警分布</view>
+						<view class="chart-content">
+							<l-echart ref="deviceAlarmChart"></l-echart>
+							<!-- <view v-show="AlarmList.length==0" class='no-data-chart'>暂无报警</view> -->
+						</view>
+
+					</view>
+					<view class="kpi-card" style="flex:2;margin-bottom: 0;">
+						<view class="kpi-title">设备报警分布</view>
+						<view class="table-out">
+							<view class='table-head'>
+								<view class='table-col' style="flex:1">设备</view>
+								<view class='table-col' style="flex:1">警告</view>
+								<view class='table-col' style="flex:1">时间</view>
+							</view>
+							<view class="table-body" v-show="list1.length>0">
+								<view class="table-row" v-for="item,index in list1" :key="index">
+									<view class="table-col" style="flex:1">#10</view>
+									<view class="table-col" style="flex:1">料管温度过高</view>
+									<view class="table-col" style="flex:1">2026/05/01 10:00:00</view>
+								</view>
+							</view>
+						</view>
+					</view>
+
+				</view>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script>
+	let timerDevice;
+	let timerOee;
+	let timerOutPut;
+	let timerAlarm;
+	let durationTime0 = 5000;
+	import moment from "@/common/js/moment.js"
+	let backLine = require("@/common/images/icon9.png")
+	let chartIcon = require("@/common/images/icon7.png")
+	let green0Icon = require("@/common/images/green0.png")
+	let red0Icon = require("@/common/images/red0.png")
+	import * as echarts from 'echarts';
+	const colorList = ['#3b82f6', '#fe69b8', '#ffd23e', '#afb6c8', '#55dc79', '#8b5cf6', '#c23531', '#00ff00', '#55007f',
+		'#d48265',
+		'#91c7ae', '#749f83', '#ca8622', '#bda29a', '#c4ccd3', '#224c90', '#ff5500', '#ffff00', '#55ffff', '#6e7074',
+		'#546570',
+	];
+	let img1 = require("@/common/images/eq1.png")
+	import {
+		optionLine1
+	} from "@/common/echartOptions/optionLine1.js"
+	import {
+		optionLine2
+	} from "@/common/echartOptions/optionLine2.js"
+	import {
+		optionBar1
+	} from "@/common/echartOptions/optionBar1.js"
+	import {
+		optionBar2
+	} from "@/common/echartOptions/optionBar2.js"
+	export default {
+		name: 'Dashboard',
+		data() {
+			return {
+				state_3010_len: 0,
+				state_3020_len: 0,
+				state_3030_len: 0,
+				state_3040_len: 0,
+				img1: img1,
+				list1: [{}, {}],
+				loadingDevice: true,
+				startIndex: 0,
+				// 定时器引用
+				timer: null,
+				// 轮播间隔（毫秒）
+				intervalDevice: 10 * 1000,
+				AlarmList: [],
+				chartIcon: chartIcon,
+				green0Icon: green0Icon,
+				red0Icon: red0Icon,
+				backLine: backLine,
+				showPage: false,
+				scaleStyle: 'transform: translate(-50%, -50%) scale(1, 1);', // 初始强制为1，防止图表变小
+
+				timer: null,
+				charts: {},
+				tabs: {
+					oee: 'day',
+					output: 'day',
+					energy: 'day'
+				},
+
+
+				deviceList: [],
+				WorkOrderList: [],
+				currentSkin: uni.getStorageSync('currentSkin') ? uni.getStorageSync('currentSkin') : 2, //1 深色 ；2 浅色
+				boardName: ""
+			};
+		},
+		computed: {
+			displayList() {
+				const len = this.deviceList.length;
+				// 1. 如果长度小于等于20，直接返回全部
+				if (len <= 20) {
+					return this.deviceList;
+				}
+
+				// 2. 如果超过20个，利用取模运算实现循环读取
+				const result = [];
+				for (let i = 0; i < 20; i++) {
+					const targetIndex = (this.startIndex + i) % len;
+					result.push(this.deviceList[targetIndex]);
+				}
+				return result;
+			}
+		},
+		onLoad(option) {
+			this.boardName = option.name
+		},
+		mounted() {
+			// 使用严谨的渲染顺序：先恢复比例1:1加载图表，再进行自适应拉伸
+			this.$nextTick(() => {
+				this.reRenderScaleAndCharts();
+			});
+
+			// 监听屏幕尺寸变化
+			uni.onWindowResize(this.reRenderScaleAndCharts);
+			uni.$on("changeSkin", e => {
+				this.currentSkin = e
+				this.updateSkin()
+			})
+		},
+		beforeUnmount() {
+			this.stopRolling();
+			uni.$off('changeSkin')
+		},
+		beforeDestroy() {
+			this.stopRolling();
+			uni.offWindowResize(this.reRenderScaleAndCharts);
+			Object.values(this.charts).forEach(chart => chart && chart.dispose());
+		},
+		methods: {
+			updateSkin() {
+				this.initOeeChart()
+				this.initStateChart(this.state_3010_len, this.state_3020_len, this.state_3030_len, this.state_3040_len)
+				this.charts.alarm.setOption({
+					title: {
+						textStyle: {
+							rich: {
+								name: {
+									color: this.$store.state.getTextColor,
+
+								},
+								val: {
+									color: this.$store.state.getTextColor,
+								}
+							},
+						},
+					},
+					legend: {
+						textStyle: {
+							color: this.$store.state.getTextColor,
+						},
+					},
+					series: [{
+						labelLine: {
+							lineStyle: {
+								color: this.$store.state.getLineColor
+							}
+						},
+						label: {
+							color: this.$store.state.getTextColor
+						}
+					}]
+				})
+			},
+			// 【核心解决：大屏图表变小/错位问题】
+			reRenderScaleAndCharts() {
+				// 1. 瞬间将画布比例恢复到原始 1920*1080
+				this.scaleStyle = `transform: translate(-50%, -50%) scale(1, 1);`;
+
+				setTimeout(() => {
+					// 2. 此时让图表初始化或重绘，它们会获取到完美的真实分辨率
+					if (Object.keys(this.charts).length === 0) {
+						this.initAllCharts();
+					} else {
+						Object.values(this.charts).forEach(chart => chart && chart.resize());
+					}
+
+					// 3. 绘制完毕后，立刻根据实际屏幕宽高拉伸铺满
+					setTimeout(() => {
+						this.handleScale();
+						this.showPage = true
+					}, 100);
+				}, 100);
+			},
+			handleScale() {
+				try {
+					const info = uni.getSystemInfoSync();
+					const ww = info.windowWidth;
+					const wh = info.windowHeight;
+					// 分别计算 X 和 Y 轴的缩放比例（独立拉伸铺满）
+					const scaleX = ww / 1920;
+					const scaleY = wh / 1080;
+					this.scaleStyle = `transform: translate(-50%, -50%) scale(${scaleX}, ${scaleY});`;
+				} catch (e) {
+					console.error('获取系统尺寸失败', e);
+				}
+			},
+
+			//获取两个日期之间所有的日期
+			getDaysBetween(startDate, endDate) {
+				let daysList = [];
+				let SDate = moment(startDate);
+				let EDate = moment(endDate);
+				let xt;
+				daysList.push(SDate.format("YYYY-MM-DD"));
+				while (SDate.add(1, "days").isBefore(EDate)) { // 注意这里add方法处理后SDate对象已经改变。      
+					daysList.push(SDate.format("YYYY-MM-DD"));
+				}
+				daysList.push(EDate.format("YYYY-MM-DD"));
+				return daysList
+			},
+			initAllCharts() {
+				this.initOeeChart();
+				this.initStateChart(this.state_3010_len, this.state_3020_len, this.state_3030_len, this.state_3040_len)
+				this.initAlarmChart();
+				this.getDevices(1)
+				// this.getWorkerOrder()
+			},
+			getImg(item) {
+				let EqImage = this.$getPathByServerPath(item)
+				return EqImage
+			},
+
+			startRolling() {
+				// 如果数据不够，没必要开定时器
+				// if (this.deviceList.length <= 3) return;
+				if (this.timer) {
+					clearTimeout(this.timer)
+				}
+				this.timer = setInterval(() => {
+					if (this.startIndex + 20 >= this.deviceList.length) {
+						this.startIndex = 0;
+					} else {
+						this.startIndex += 1;
+					}
+				}, this.intervalDevice);
+			},
+			stopRolling() {
+				if (this.timer) {
+					clearInterval(this.timer);
+					this.timer = null;
+				}
+
+				if (timerDevice) {
+					clearTimeout(timerDevice)
+				}
+				if (timerOee) {
+					clearTimeout(timerOee)
+				}
+				if (timerOutPut) {
+					clearTimeout(timerOutPut)
+				}
+				if (timerAlarm) {
+					clearTimeout(timerAlarm)
+				}
+			},
+			getChartRef(refName) {
+				const ref = this.$refs[refName];
+				return Array.isArray(ref) ? ref[0] : ref;
+			},
+			initAlarmChart() {
+				const chartNode = this.getChartRef('deviceAlarmChart');
+				if (!chartNode || !chartNode.init) return;
+
+				// const alarmData = [{
+				// 		value: 15,
+				// 		name: '传感器异常'
+				// 	},
+				// 	{
+				// 		value: 10,
+				// 		name: '机械故障'
+				// 	},
+				// 	{
+				// 		value: 15,
+				// 		name: '电气问题'
+				// 	},
+				// 	{
+				// 		value: 22,
+				// 		name: '物料问题'
+				// 	},
+				// 	{
+				// 		value: 30,
+				// 		name: '其他'
+				// 	}
+				// ];
+				const alarmData = [];
+				chartNode.init(echarts, chart => {
+					chart.setOption({
+						animation: false,
+						// color: ['#3b82f6', '#ef4444', '#f59e0b', '#0ea5e9', '#8b5cf6'],
+						color: [],
+						title: {
+							text: '{name|今日报警}\n{val|0}',
+							left: '35%',
+							top: '50%',
+							textAlign: 'center',
+							textBaseline: 'middle',
+							textStyle: {
+								rich: {
+									name: {
+										color: this.$store.state.getTextColor,
+										fontSize: 12,
+										lineHeight: 20
+									},
+									val: {
+										fontSize: 24,
+										fontWeight: 'bold',
+										color: this.$store.state.getTextColor,
+										padding: [4, 0, 0, 0]
+									}
+								}
+							}
+						},
+						tooltip: {
+							trigger: 'item'
+						},
+						legend: {
+							orient: 'vertical',
+							right: '2%',
+							top: 'center',
+							itemGap: 12,
+							itemWidth: 10,
+							itemHeight: 10,
+							icon: 'rect',
+							textStyle: {
+								color: this.$store.state.getTextColor,
+								fontSize: 12
+							},
+							formatter: function(name) {
+								const target = alarmData.find(item => item.name === name);
+								if (target) {
+									return name + ' (' + target.value + '%)';
+								}
+							}
+						},
+						series: [{
+							name: '报警分类',
+							type: 'pie',
+							roseType: 'radius',
+							radius: ['45%', '75%'],
+							center: ['35%', '50%'],
+							avoidLabelOverlap: true,
+							itemStyle: {
+								borderRadius: 0
+							},
+							label: {
+								show: true,
+								color: this.$store.state.getTextColor,
+								fontSize: 11,
+								formatter: '{b}'
+							},
+							labelLine: {
+								show: true,
+								length: 8,
+								length2: 12,
+								lineStyle: {
+									color: this.$store.state.getLineColor
+								}
+							},
+							data: alarmData
+						}]
+					});
+					this.charts.alarm = chart;
+					this.getAlarmData()
+				});
+			},
+			getAlarmData() {
+				if (timerAlarm) {
+					clearTimeout(timerAlarm)
+				}
+				timerAlarm = setTimeout(() => {
+					this.getAlarmData()
+				}, durationTime0)
+				let start = moment().add(-6, 'days').format("YYYY-MM-DD 00:00:00")
+				let end = moment().format("YYYY-MM-DD 23:59:59")
+				let dateArr = this.$getDaysBetween(start, end)
+				let url = "/api/FactoryModel/getEqParamRealTimeData?eqParamTypeId=" + this.$store.state
+					.BaoJingParamTypeId + "&EqId=0"
+				this.$http
+					.post(url)
+					.then(res => {
+						if (res.data.status == 200) {
+							let result = JSON.parse(res.data.data) != null ? JSON.parse(res.data.data) : []
+							result = result.filter(a => {
+								return a.TagValue == 1 || a.TagValue == "1"
+							})
+							result = [{ //////
+								ParamName: "传感器异常"
+							}, {
+								ParamName: "传感器异常"
+							}, {
+								ParamName: "传感器异常"
+							}, {
+								ParamName: "传感器异常"
+							}, {
+								ParamName: "机械故障"
+							}, {
+								ParamName: "机械故障"
+							}, {
+								ParamName: "机械故障"
+							}, {
+								ParamName: "电气问题"
+							}, {
+								ParamName: "电气问题"
+							}, {
+								ParamName: "电气问题"
+							}, {
+								ParamName: "电气问题"
+							}, {
+								ParamName: "其他"
+							}, {
+								ParamName: "其他"
+							}]
+							let result1 = result ? result : []
+							let newList = this.$groupArr(result1, 'ParamName')
+							// console.log(newList)
+							this.AlarmList = result1
+							let datas = []
+							let colors = []
+							for (let n in newList) {
+								datas.push({
+									name: n,
+									value: newList[n].length
+								})
+							}
+							datas.forEach((item, index) => {
+								colors.push(colorList[index] ? colorList[index] : this.$getRandomColor())
+							})
+							this.charts.alarm.setOption({
+								title: {
+									text: '{name|今日报警}\n{val|' + datas.length + '}',
+									left: result1.length == 0 ? '50%' : '35%'
+								},
+								legend: {
+									formatter: function(name) {
+										const target = datas.find(item => item.name === name);
+										if (target) {
+											return name + ' (' + target.value + '%)';
+										}
+									}
+								},
+								color: colors,
+								series: [{
+									data: datas,
+									center: result1.length == 0 ? ['50%', '50%'] : ['35%', '50%']
+								}]
+							});
+						}
+					})
+			},
+			initOeeChart() {
+				let options = {
+
+					animation: false,
+					series: [{
+						name: "",
+						type: "gauge",
+						startAngle: 180,
+						endAngle: 0,
+						min: 0,
+						max: 100,
+						radius: "130%",
+						center: ["50%", "70%"],
+						axisTick: {
+							show: false,//刻度线
+							distance: 0,
+							lineStyle: {
+								width: 1,
+							},
+							length: 8,
+							lineStyle: {
+								color: this.$store.state.getLineColor, // 颜色
+								width: 1 // 宽度
+							}
+						},
+						axisLabel: {
+							show: true,
+							color: this.$store.state.getTextColor,
+							distance: -2,
+							textStyle: {
+								fontSize: 11
+							},
+							formatter: function(v) {
+								switch (v + "") {
+									case "0":
+										return "0";
+									case "20":
+										return "20";
+									case "40":
+										return "40";
+									case "60":
+										return "60";
+									case "80":
+										return "80";
+									case "100":
+										return "100";
+
+								}
+							}
+						},
+						axisLine: {
+							show: true,
+							lineStyle: {
+								width: 7,
+								shadowBlur: 0,
+								color: [
+									[0.33, "#ff73ca"],
+									[0.66, "#ffd23e"],
+									[1, "#07a16e"],
+								],
+							},
+						},
+						splitLine: {
+							show: false,
+
+						},
+						pointer: {
+							width: 2,
+							itemStyle: {
+								color: '#ff73ca' // 十六进制
+							}
+						},
+						itemStyle: {
+							normal: {
+								shadowBlur: 1,
+							},
+						},
+						detail: {
+							formatter: "{value}%",
+							offsetCenter: [0, "30%"],
+							textStyle: {
+								color: '#ff73ca',
+								fontSize: 18,
+								fontWeight: 'bold',
+							},
+						},
+						data: [{
+							value: 60,
+							name: ""
+						}],
+					}]
+				}
+				//时间开动率 
+				const chartNodeTimeState = this.getChartRef('timeState');
+				if (!chartNodeTimeState || !chartNodeTimeState.init) return;
+				let optionsTimeState = JSON.parse(JSON.stringify(options))
+				optionsTimeState.series[0].axisLine.lineStyle.color = [
+					[0.72, "#ff73ca"],
+					[0.85, "#ffd23e"],//黄字 #e7be38
+					[1, "#07a16e"],
+				]
+				optionsTimeState.series[0].data[0].value=80//值
+				optionsTimeState.series[0].detail.textStyle.color='#e7be38'//字颜色
+				optionsTimeState.series[0].axisLabel.formatter=function(v) {
+						switch (v + "") {
+							case "0":
+								return "0";
+							case "20":
+								return "20";
+							case "40":
+								return "40";
+							case "60":
+								return "60";
+							case "80":
+								return "80";
+							case "100":
+								return "100";
+						}
+					}
+				if (this.charts.timeState) {
+					this.charts.timeState.setOption(optionsTimeState)
+					return
+				}
+				chartNodeTimeState.init(echarts, chart => {
+					chart.setOption(optionsTimeState)
+					this.charts.timeState = chart;
+				})
+				//性能开动率 
+				const chartNodePerformance = this.getChartRef('performanceState');
+				if (!chartNodePerformance || !chartNodePerformance.init) return;
+				let optionsPerformance = JSON.parse(JSON.stringify(options))
+				optionsPerformance.series[0].axisLine.lineStyle.color = [
+					[0.85, "#ff73ca"],
+					[0.92, "#ffd23e"],//黄字 #e7be38
+					[1, "#07a16e"],
+				]
+				optionsPerformance.series[0].data[0].value=92//值
+				optionsPerformance.series[0].detail.textStyle.color='#07a16e'//字颜色
+				optionsPerformance.series[0].axisLabel.formatter=function(v) {
+						switch (v + "") {
+							case "0":
+								return "0";
+							case "20":
+								return "20";
+							case "40":
+								return "40";
+							case "60":
+								return "60";
+							case "80":
+								return "80";
+							case "100":
+								return "100";
+						}
+					}
+				if (this.charts.performanceState) {
+					this.charts.performanceState.setOption(optionsPerformance)
+					return
+				}
+				chartNodePerformance.init(echarts, chart => {
+					chart.setOption(optionsPerformance)
+					this.charts.performanceState = chart;
+				})
+				//稼动率
+				const chartNode = this.getChartRef('chartOee');
+				if (!chartNode || !chartNode.init) return;
+				let optionsOee = JSON.parse(JSON.stringify(options))
+				optionsOee.series[0].axisLine.lineStyle.color = [
+					[0.85, "#ff73ca"],
+					[0.93, "#ffd23e"],//黄字 #e7be38
+					[1, "#07a16e"],
+				]
+				optionsOee.series[0].data[0].value=94//值
+				optionsOee.series[0].detail.textStyle.color='#07a16e'//字颜色
+				optionsOee.series[0].axisLabel.formatter=function(v) {
+						switch (v + "") {
+							case "0":
+								return "0";
+							case "20":
+								return "20";
+							case "40":
+								return "40";
+							case "60":
+								return "60";
+							case "80":
+								return "80";
+							case "100":
+								return "100";
+						}
+					}
+				if (this.charts.chartOee) {
+					this.charts.chartOee.setOption(optionsOee)
+					return
+				}
+				chartNode.init(echarts, chart => {
+					chart.setOption(optionsOee)
+					this.charts.chartOee = chart;
+				})
+			},
+			initStateChart(num1, num2, num3, num4) {
+				return
+				const chartNode = this.getChartRef('chartState');
+				if (!chartNode || !chartNode.init) return;
+
+				let statelist = [{
+					name: "待机",
+					value: num1
+				}, {
+					name: "生产",
+					value: num2
+				}, {
+					name: "故障",
+					value: num3
+				}, {
+					name: "离线",
+					value: num4
+				}, {
+					name: "",
+					value: "0"
+				}]
+				let sum = 0;
+				statelist.map((item, index) => {
+					sum += parseInt(item.value)
+				})
+				if (sum == 0) {
+					sum = 1
+				}
+
+				let colors = ['#388dff', '#10b981', '#ef4444', '#9aa7ba',
+					'rgba(0,0,0,0)'
+				] //3010 待机;3020 生产; 3030 故障; 3040 离线
+				statelist[statelist.length - 1].value = sum
+				let options = {
+					animation: false,
+					color: colors,
+					series: [{
+						name: "",
+						type: "pie",
+						hoverAnimation: false,
+						startAngle: -180,
+						radius: ["90%", "120%"],
+						center: ["50%", "70%"],
+						label: {
+							color: this.$store.state.getTextColor,
+							fontSize: 11,
+							// formatter: '{b}：{c}'
+							formatter: function(data) {
+								if (data.name == '') {
+									return ''
+								} else {
+									return data.name + "：" + data.value
+								}
+							}
+						},
+						labelLine: {
+							show: true,
+							length: 2,
+							length2: 25,
+							lineStyle: {
+								// color: this.$store.state.getLineColor
+							}
+						},
+						data: statelist,
+
+					}, ],
+				}
+				if (this.charts.stateOee) {
+					this.charts.stateOee.setOption(options)
+					return
+				}
+				chartNode.init(echarts, chart => {
+					chart.setOption(options)
+					this.charts.stateOee = chart;
+				})
+			},
+			getDevices(n) {
+				// let testData = [{
+				// 	WorkCenterName: "1#机台",
+				// 	WorkCenterStatus: 3020,
+				// 	CalcQty: 10719,
+				// 	Ct: 16.34,
+				// 	CycleCount: 304647,
+				// 	Oee: 1,
+				// 	Qty: 5000,
+				// 	WorkOrderNo: "WO20261045",
+				// 	WorkCenterImage: img1,
+				// }, {
+				// 	WorkCenterName: "2#机台",
+				// 	WorkCenterStatus: 3010,
+				// 	CalcQty: 10719,
+				// 	Ct: 16.34,
+				// 	CycleCount: 304647,
+				// 	Oee: 1,
+				// 	Qty: 5000,
+				// 	WorkOrderNo: "WO20261045",
+				// 	WorkCenterImage: img1,
+				// }, {
+				// 	WorkCenterName: "3#机台",
+				// 	WorkCenterStatus: 3020,
+				// 	CalcQty: 10719,
+				// 	Ct: 16.34,
+				// 	CycleCount: 304647,
+				// 	Oee: 1,
+				// 	Qty: 5000,
+				// 	WorkOrderNo: "WO20261045",
+				// 	WorkCenterImage: img1,
+				// }, {
+				// 	WorkCenterName: "3#机台",
+				// 	WorkCenterStatus: 3020,
+				// 	CalcQty: 10719,
+				// 	Ct: 16.34,
+				// 	CycleCount: 304647,
+				// 	Oee: 1,
+				// 	Qty: 5000,
+				// 	WorkOrderNo: "WO20261045",
+				// 	WorkCenterImage: img1,
+				// }, {
+				// 	WorkCenterName: "3#机台",
+				// 	WorkCenterStatus: 3020,
+				// 	CalcQty: 10719,
+				// 	Ct: 16.34,
+				// 	CycleCount: 304647,
+				// 	Oee: 1,
+				// 	Qty: 5000,
+				// 	WorkOrderNo: "WO20261045",
+				// 	WorkCenterImage: img1,
+				// }, {
+				// 	WorkCenterName: "3#机台",
+				// 	WorkCenterStatus: 3020,
+				// 	CalcQty: 10719,
+				// 	Ct: 16.34,
+				// 	CycleCount: 304647,
+				// 	Oee: 1,
+				// 	Qty: 5000,
+				// 	WorkOrderNo: "WO20261045",
+				// 	WorkCenterImage: img1,
+				// }, {
+				// 	WorkCenterName: "3#机台",
+				// 	WorkCenterStatus: 3020,
+				// 	CalcQty: 10719,
+				// 	Ct: 16.34,
+				// 	CycleCount: 304647,
+				// 	Oee: 1,
+				// 	Qty: 5000,
+				// 	WorkOrderNo: "WO20261045",
+				// 	WorkCenterImage: img1,
+				// }, {
+				// 	WorkCenterName: "3#机台",
+				// 	WorkCenterStatus: 3020,
+				// 	CalcQty: 10719,
+				// 	Ct: 16.34,
+				// 	CycleCount: 304647,
+				// 	Oee: 1,
+				// 	Qty: 5000,
+				// 	WorkOrderNo: "WO20261045",
+				// 	WorkCenterImage: img1,
+				// }, {
+				// 	WorkCenterName: "3#机台",
+				// 	WorkCenterStatus: 3020,
+				// 	CalcQty: 10719,
+				// 	Ct: 16.34,
+				// 	CycleCount: 304647,
+				// 	Oee: 1,
+				// 	Qty: 5000,
+				// 	WorkOrderNo: "WO20261045",
+				// 	WorkCenterImage: img1,
+				// }]
+				// this.deviceList = testData
+
+				if (timerDevice) {
+					clearTimeout(timerDevice)
+				}
+				timerDevice = setTimeout(() => {
+					this.getDevices()
+				}, durationTime0)
+				this.$http.post("/api/FactoryModel/GetAreaList", "{}").then(res => {
+					if (res.data.status == 200) {
+						let result = JSON.parse(res.data.data).Collection
+						if (result.length > 0) {
+							let areaId = result[0].AreaId
+							let url = "/Api/FactoryModel/GetWorkCenterSummaryByAreaId?areaId=" + areaId
+							this.$http.post(url).then(res1 => {
+								this.loadingDevice = false
+								if (res1.data.status == 200) {
+									let result1 = JSON.parse(res1.data.data)
+									console.log(result1)
+									// 3010 待机;3020 生产; 3030 故障; 3040 离线
+									let state_3010 = result1.filter(a => {
+										return a.WorkCenterStatus == 3010
+									})
+									let state_3020 = result1.filter(a => {
+										return a.WorkCenterStatus == 3020
+									})
+									let state_3030 = result1.filter(a => {
+										return a.WorkCenterStatus == 3030
+									})
+									let state_3040 = result1.filter(a => {
+										return a.WorkCenterStatus == 3040
+									})
+									this.state_3010_len = state_3010.length
+									this.state_3020_len = state_3020.length
+									this.state_3030_len = state_3030.length
+									this.state_3040_len = state_3040.length
+									this.initStateChart(this.state_3010_len, this.state_3020_len, this
+										.state_3030_len, this.state_3040_len)
+									this.deviceList = result1
+									if (n == 1) {
+										this.startRolling();
+									}
+								}
+							}).catch(e => {
+								this.loadingDevice = false
+							})
+						}
+					}
+				})
+			},
+
+		}
+	};
+</script>
+<style lang="less">
+	@import '@/common/css/skin.less';
+
+	// 深色模式
+	.screen-wrapper-1 {
+		.operation-list-item {
+			background-color: #47476b;
+		}
+	}
+</style>
+<style>
+	.kpi-card {
+		border: none;
+		padding: 11px 15px;
+		background-color: #262639;
+		border-radius: 10px;
+		margin-bottom: 12px;
+	}
+
+	.kpi-title {
+		position: absolute !important;
+		top: 18px;
+	}
+
+	.kpi-value {
+
+		height: 100%;
+		margin-top: 30px;
+	}
+
+	.table-body {
+		height: 816px;
+		overflow: auto;
+		font-weight: normal;
+	}
+
+	.device-card {
+		border: 1px solid #d3d3d3;
+		box-sizing: border-box;
+		width: calc(20% - 12px);
+		margin-right: 6px;
+		margin-left: 6px;
+		margin-bottom: 10px;
+		padding: 8px 20px;
+		border-radius: 10px;
+	}
+
+	.screen-wrapper-1 .device-card {
+		border: 1px solid #333;
+	}
+
+	.screen-wrapper-2 .device-card {
+		border-top: 1px solid #d3d3d3;
+	}
+
+	.screen-wrapper-2 .device-card:after,
+	.screen-wrapper-1 .device-card:after {
+		display: none;
+	}
+
+	.screen-wrapper-2 .device-card:before,
+	.screen-wrapper-1 .device-card:before {
+		position: absolute;
+		content: '';
+		width: 6px;
+		left: 0;
+		top: 0;
+		bottom: 0;
+		height: 100%;
+		background: #262639;
+	}
+
+	.device-card[state='3010']:before {
+		background: #388dff;
+	}
+
+	.device-card[state='3020']:before {
+		background: #10b981;
+	}
+
+	.device-card[state='3030']:before {
+		background: #ef4444;
+	}
+
+	.device-card[state='3040']:before {
+		background: #9aa7ba;
+	}
+
+	.device-img-placeholder1 {
+		position: relative;
+		width: 145px;
+		height: 50px;
+		margin: auto;
+		margin-top: 10px;
+	}
+
+	.device-bottom {
+		margin-top: 10px;
+	}
+
+	.detail-item-text1 {
+		margin-bottom: 10px;
+	}
+
+	.detail-item-text1,
+	.detail-item-text2 {
+		font-size: 14px;
+		text-align: center;
+	}
+
+	.table-out {
+		height: calc(100% - 56px);
+	}
+
+	.table-body {
+		height: 100%;
+	}
+
+	.table-row {
+		line-height: 20px;
+		padding: 10px 0;
+		align-items: center;
+	}
+
+	.table-head {
+		font-weight: bold;
+		background-color: #edf3fa;
+	}
+
+	.screen-wrapper-2 .table-head {
+		color: #000;
+	}
+
+	.chart-content {
+		margin-top: 40px;
+		padding: 0;
+	}
+
+	.screen-wrapper-1 .left-panel {
+		background: inherit;
+	}
+
+	.state-num-container {
+		position: absolute;
+		left: 124px;
+		top: 18px;
+		display: flex;
+	}
+
+	.state-num-item {
+		position: relative;
+		margin-right: 30px;
+		font-size: 17px;
+	}
+
+	.state-num-item:before {
+		position: absolute;
+		content: '';
+		width: 10px;
+		top: 8px;
+		bottom: 6px;
+		left: -15px;
+		border-radius: 16px;
+	}
+
+	.state-num-item-3010:before {
+		background-color: #388dff;
+	}
+
+	.state-num-item-3020:before {
+		background-color: #10b981;
+	}
+
+	.state-num-item-3030:before {
+		background-color: #ef4444;
+	}
+
+	.state-num-item-3040:before {
+		background-color: #9aa7ba;
+	}
+
+	.state-block-container {
+		position: absolute;
+		right: 17px;
+		top: 6px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-top: 4px;
+		width: 220px;
+	}
+
+	.state-block-item {
+		padding: 4px 0;
+		width: 53px;
+		color: #fff;
+		font-size: 14px;
+		font-weight: normal;
+		text-align: center;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+	}
+
+	.state-block-num {
+		width: 100%;
+		font-size: 18px;
+		overflow: hidden;
+		font-weight: bold;
+		line-height: 18px;
+	}
+
+	.state-block-item-blue {
+		background-color: #4496ff;
+	}
+
+	.state-block-item-green {
+		background-color: #75bd42;
+	}
+
+	.state-block-item-red {
+		background-color: #ff5757;
+	}
+
+	.state-block-item-gray {
+		background-color: #909090;
+	}
+
+	.state-block-item-purple {
+		background-color: #7a5fee;
+
+	}
+
+	.state-block-item-green1,
+	.action-green {
+		background-color: #30c177;
+
+	}
+
+	.state-block-item-orange,
+	.action-orange {
+		background-color: #fe9d3e;
+	}
+
+	.state-block-item-gray1,
+	.action-gray {
+		background-color: #595f72;
+		color: #fff;
+	}
+</style>

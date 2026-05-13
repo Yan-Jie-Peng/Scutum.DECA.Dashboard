@@ -1,0 +1,87 @@
+body {
+	background-color: #f3f3f3;
+}
+
+.fr {
+	float: right;
+}
+
+@font-face {
+	font-family: "lcdd";
+	src: url("~@/common/font/LcdD.ttf");
+}
+
+@font-face {
+	font-family: "alibaba";
+	src: url("~@/common/font/ALIBABA.OTF");
+}
+.active-btn:focus,.active-btn:active{
+	border: 6px solid #ffffff;
+	line-height: 100px;
+	box-sizing: border-box;
+}
+/* 合并弹层 */
+.combinedate .uni-drawer__content {
+	width: 300px !important;
+	height: 200px;
+	top: 50% !important;
+	left: 50%;
+	transform: translate3d(-50%, -50%, 0) !important;
+}
+
+.combinedate .filterflex {
+	height: 35px;
+	line-height: 35px;
+}
+
+.combinedate uni-picker {
+	width: 200px;
+	height: 100%;
+	font-size: 16px;
+	line-height: 36px;
+}
+
+/* 质检单选按钮 */
+uni-radio .uni-radio-input {
+	margin-right: 0;
+}
+
+	>>>.uni-popup-message-text{
+		font-size: 45px  !important;
+		line-height: 100px;
+	}
+.tab_item,
+.tab-item {
+	color: #CECECE !important
+}
+
+.tab_item_current,
+.tab-item-current {
+	color: #FFFFFF !important
+}
+
+.tab_item_current2 {
+	color: #FFFFFF !important
+}
+
+/* loading遮罩层 */
+uni-toast .uni-toast {
+	width: 100%;
+	height: 100%;
+	align-items: center;
+	display: flex;
+}
+
+uni-toast .uni-icon_toast.uni-loading {
+	margin: auto;
+}
+
+	.board-top {
+		position: absolute;
+		text-align: center;
+		color: #ffffff;
+		z-index: 1;
+		left: 0;
+		top:0;
+	}
+

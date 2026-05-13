@@ -1,0 +1,82 @@
+{
+	"pages": [ //pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
+		{
+			"path": "pages/reportForm/showBoard", //
+			"style": {
+				// "enablePullDownRefresh": true,
+				"app-plus": {
+					"titleNView": false //打包app 要加上这个 禁用原生导航栏  
+				}
+			}
+		},{
+			"path": "pages/boardPages/planBoard", //计划部门
+			"style": {
+				"app-plus": {
+					"titleNView": false //打包app 要加上这个 禁用原生导航栏  
+				}
+			}
+		},{
+			"path": "pages/boardPages/planBoard2", //计划部门
+			"style": {
+				"app-plus": {
+					"titleNView": false //打包app 要加上这个 禁用原生导航栏  
+				}
+			}
+		},{
+			"path": "pages/boardPages/deviceBoard", //设备部门
+			"style": {
+				"app-plus": {
+					"titleNView": false //打包app 要加上这个 禁用原生导航栏  
+				}
+			}
+		},{
+			"path": "pages/boardPages/deviceBoard2", //设备部门-进联-新
+			"style": {
+				"app-plus": {
+					"titleNView": false //打包app 要加上这个 禁用原生导航栏  
+				}
+			}
+		},{
+			"path": "pages/boardPages/productBoard", //生产部门
+			"style": {
+				"app-plus": {
+					"titleNView": false //打包app 要加上这个 禁用原生导航栏  
+				}
+			}
+		},{
+			"path": "pages/boardPages/productBoard2", //生产部门-进联-新
+			"style": {
+				"app-plus": {
+					"titleNView": false //打包app 要加上这个 禁用原生导航栏  
+				}
+			}
+		},{
+			"path": "pages/boardPages/qualityBoard", //质检部门
+			"style": {
+				"app-plus": {
+					"titleNView": false //打包app 要加上这个 禁用原生导航栏  
+				}
+			}
+		},{
+			"path": "pages/boardPages/OverviewBoard", //总览概览
+			"style": {
+				"app-plus": {
+					"titleNView": false //打包app 要加上这个 禁用原生导航栏  
+				}
+			}
+		},{
+			"path": "pages/reportForm/home", //首页
+			"style": {
+				// "enablePullDownRefresh": true,
+				"app-plus": {
+					"titleNView": false //打包app 要加上这个 禁用原生导航栏  
+				}
+			}
+		} 
+	],
+	"globalStyle": {
+		// "navigationBarTitleText": "uni-app",
+		"navigationBarBackgroundColor": "#303841",
+		"backgroundColor": "#F8F8F8"
+	}
+}

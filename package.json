@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "echarts": "^5.4.3",
+    "jquery": "^3.7.0",
+    "rgbcolor": "^1.0.1",
+    "stackblur-canvas": "^2.6.0"
+  }
+}
