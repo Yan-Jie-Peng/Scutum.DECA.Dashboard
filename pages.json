@@ -58,6 +58,13 @@
 				}
 			}
 		},{
+			"path": "pages/boardPages/qualityBoard2", //质检部门
+			"style": {
+				"app-plus": {
+					"titleNView": false //打包app 要加上这个 禁用原生导航栏  
+				}
+			}
+		},{
 			"path": "pages/boardPages/OverviewBoard", //总览概览
 			"style": {
 				"app-plus": {

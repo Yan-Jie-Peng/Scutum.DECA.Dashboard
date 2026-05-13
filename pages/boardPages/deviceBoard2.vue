@@ -646,7 +646,7 @@
 								width: 7,
 								shadowBlur: 0,
 								color: [
-									[0.33, "#ff73ca"],
+									[0.33, "#ff4b54"],
 									[0.66, "#ffd23e"],
 									[1, "#07a16e"],
 								],
@@ -659,7 +659,7 @@
 						pointer: {
 							width: 2,
 							itemStyle: {
-								color: '#ff73ca' // 十六进制
+								color: '#ff4b54' // 十六进制
 							}
 						},
 						itemStyle: {
@@ -671,7 +671,7 @@
 							formatter: "{value}%",
 							offsetCenter: [0, "30%"],
 							textStyle: {
-								color: '#ff73ca',
+								color: '#ff4b54',
 								fontSize: 18,
 								fontWeight: 'bold',
 							},
@@ -687,7 +687,7 @@
 				if (!chartNodeTimeState || !chartNodeTimeState.init) return;
 				let optionsTimeState = JSON.parse(JSON.stringify(options))
 				optionsTimeState.series[0].axisLine.lineStyle.color = [
-					[0.72, "#ff73ca"],
+					[0.72, "#ff4b54"],
 					[0.85, "#ffd23e"],//黄字 #e7be38
 					[1, "#07a16e"],
 				]
@@ -722,7 +722,7 @@
 				if (!chartNodePerformance || !chartNodePerformance.init) return;
 				let optionsPerformance = JSON.parse(JSON.stringify(options))
 				optionsPerformance.series[0].axisLine.lineStyle.color = [
-					[0.85, "#ff73ca"],
+					[0.85, "#ff4b54"],
 					[0.92, "#ffd23e"],//黄字 #e7be38
 					[1, "#07a16e"],
 				]
@@ -757,7 +757,7 @@
 				if (!chartNode || !chartNode.init) return;
 				let optionsOee = JSON.parse(JSON.stringify(options))
 				optionsOee.series[0].axisLine.lineStyle.color = [
-					[0.85, "#ff73ca"],
+					[0.85, "#ff4b54"],
 					[0.93, "#ffd23e"],//黄字 #e7be38
 					[1, "#07a16e"],
 				]

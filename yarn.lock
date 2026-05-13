@@ -2,11 +2,6 @@
 # yarn lockfile v1
 
 
-"@aspnet/signalr@^1.0.27":
-  version "1.0.27"
-  resolved "https://registry.npmmirror.com/@aspnet/signalr/-/signalr-1.0.27.tgz#0bb44faa7d1e131a2c9b17c064c1792d41dcd4d9"
-  integrity sha512-utZvBF9snjdwIBpvcFa6htqFTVaTN50QIZUoiznKpYSZImew1a1Ci7VYmK8HODqwRqUtj0o5/xR1nzt8xex5sA==
-
 echarts@^5.4.3:
   version "5.4.3"
   resolved "https://registry.npmjs.org/echarts/-/echarts-5.4.3.tgz#f5522ef24419164903eedcfd2b506c6fc91fb20c"

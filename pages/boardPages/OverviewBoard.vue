@@ -382,29 +382,29 @@
 					yAxis: {
 						splitLine: this.getSplitLine(),
 						axisLabel: {
-							color: this.getTextColor(),
+							color: this.$store.state.getTextColor,
 						}
 					},
 					xAxis: {
 						axisLabel: {
-							color: this.getTextColor()
+							color: this.$store.state.getTextColor
 						}
 					}
 				})
 				this.charts.output.setOption({
 					yAxis: {
 						axisLabel: {
-							color: this.getTextColor(),
+							color: this.$store.state.getTextColor,
 						}
 					},
 					xAxis: {
 						axisLabel: {
-							color: this.getTextColor()
+							color: this.$store.state.getTextColor
 						}
 					},
 					series: [{
 						itemStyle: {
-							color: this.currentSkin == 1 ? barBackDark : barBackLight,
+							color: this.currentSkin == 1 ?  this.$store.state.barBackDark :  this.$store.state.barBackLight,
 							borderRadius: 0
 						},
 					}, ]
@@ -412,17 +412,17 @@
 				this.charts.timeOee.setOption({
 					yAxis: {
 						axisLabel: {
-							color: this.getTextColor(),
+							color: this.$store.state.getTextColor,
 						}
 					},
 					xAxis: {
 						axisLabel: {
-							color: this.getTextColor()
+							color: this.$store.state.getTextColor
 						}
 					},
 					series: [{
 						itemStyle: {
-							color: this.currentSkin == 1 ? barBackDark : barBackLight,
+							color: this.currentSkin == 1 ?  this.$store.state.barBackDark :  this.$store.state.barBackLight,
 							borderRadius: 0
 						},
 					}, ]
@@ -430,17 +430,17 @@
 				this.charts.performanceOee.setOption({
 					yAxis: {
 						axisLabel: {
-							color: this.getTextColor(),
+							color: this.$store.state.getTextColor,
 						}
 					},
 					xAxis: {
 						axisLabel: {
-							color: this.getTextColor()
+							color: this.$store.state.getTextColor
 						}
 					},
 					series: [{
 						itemStyle: {
-							color: this.currentSkin == 1 ? barBackDark : barBackLight,
+							color: this.currentSkin == 1 ?  this.$store.state.barBackDark :  this.$store.state.barBackLight,
 							borderRadius: 0
 						},
 					}, ]
@@ -449,12 +449,12 @@
 					yAxis: {
 						splitLine: this.getSplitLine(),
 						axisLabel: {
-							color: this.getTextColor(),
+							color: this.$store.state.getTextColor,
 						}
 					},
 					xAxis: {
 						axisLabel: {
-							color: this.getTextColor()
+							color: this.$store.state.getTextColor
 						}
 					}
 				})
@@ -462,16 +462,16 @@
 
 					yAxis: {
 						axisLabel: {
-							color: this.getTextColor()
+							color: this.$store.state.getTextColor
 						}
 					},
 					series: [{
 						itemStyle: {
-							color: this.currentSkin == 1 ? barBackDark : barBackLight,
+							color: this.currentSkin == 1 ?  this.$store.state.barBackDark :  this.$store.state.barBackLight,
 							borderRadius: 0
 						},
 						label: {
-							color: this.getTextColor()
+							color: this.$store.state.getTextColor
 						}
 					}]
 				})
@@ -480,18 +480,18 @@
 						textStyle: {
 							rich: {
 								name: {
-									color: this.getTextColor(),
+									color: this.$store.state.getTextColor,
 
 								},
 								val: {
-									color: this.getTextColor(),
+									color: this.$store.state.getTextColor,
 								}
 							},
 						},
 					},
 					legend: {
 						textStyle: {
-							color: this.getTextColor(),
+							color: this.$store.state.getTextColor,
 						},
 					},
 					series: [{
@@ -501,7 +501,7 @@
 							}
 						},
 						label: {
-							color: this.getTextColor()
+							color: this.$store.state.getTextColor
 						}
 					}]
 				})
@@ -510,18 +510,18 @@
 						textStyle: {
 							rich: {
 								name: {
-									color: this.getTextColor(),
+									color: this.$store.state.getTextColor,
 
 								},
 								val: {
-									color: this.getTextColor(),
+									color: this.$store.state.getTextColor,
 								}
 							},
 						},
 					},
 					legend: {
 						textStyle: {
-							color: this.getTextColor(),
+							color: this.$store.state.getTextColor,
 						},
 					},
 					series: [{
@@ -531,7 +531,7 @@
 							}
 						},
 						label: {
-							color: this.getTextColor()
+							color: this.$store.state.getTextColor
 						}
 					}]
 				})
@@ -989,14 +989,14 @@
 							type: 'category',
 							data: dataX,
 							axisLabel: {
-								color: this.getTextColor()
+								color: this.$store.state.getTextColor
 							}
 						},
 
 						yAxis: {
 							type: 'value',
 							axisLabel: {
-								color: this.getTextColor(),
+								color: this.$store.state.getTextColor,
 								formatter: '{value}%'
 							},
 							splitLine: this.getSplitLine(),
@@ -1118,8 +1118,8 @@
 				dateArr.forEach(item => {
 					arrX.push(moment(item).format("MM/DD"))
 				})
-				arrY = [200, 330, 305, 360, 300, 440, 370] ///////
-				let maxY = Math.max(...arrY) * 1.1
+							arrY = [90, 95, 92, 95, 93, 91, 90] ///////
+							let maxY = 100 
 				let maxArr = []
 				arrY.forEach(a => {
 					maxArr.push(maxY)
@@ -1172,8 +1172,8 @@
 				dateArr.forEach(item => {
 					arrX.push(moment(item).format("MM/DD"))
 				})
-				arrY = [200, 330, 305, 360, 300, 440, 370] ///////
-				let maxY = Math.max(...arrY) * 1.1
+							arrY = [90, 95, 92, 95, 93, 91, 90] ///////
+							let maxY = 100 
 				let maxArr = []
 				arrY.forEach(a => {
 					maxArr.push(maxY)
@@ -1234,13 +1234,13 @@
 						type: 'category',
 						data: dataX,
 						axisLabel: {
-							color: this.getTextColor()
+							color: this.$store.state.getTextColor
 						}
 					},
 					yAxis: {
 						type: 'value',
 						axisLabel: {
-							color: this.getTextColor()
+							color: this.$store.state.getTextColor
 						},
 						splitLine: false
 					},
@@ -1251,7 +1251,7 @@
 							barWidth: '25%',
 							barGap: '-100%', // 调整柱形间的距离
 							itemStyle: {
-								color: this.currentSkin == 1 ? barBackDark : barBackLight,
+								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store.state.barBackLight,
 								borderRadius: 0
 							},
 							z: 1
@@ -1302,8 +1302,10 @@
 				//时间开动率趋势
 				const chartNodeTimeOee = this.getChartRef('timeOeeChart');
 				if (!chartNodeTimeOee || !chartNodeTimeOee.init) return;
+				let option1=JSON.parse(JSON.stringify(option))
+				option1.yAxis.axisLabel.formatter='{value}%'
 				chartNodeTimeOee.init(echarts, chart => {
-					chart.setOption(option);
+					chart.setOption(option1);
 					this.charts.timeOee = chart;
 					this.getTimeOeeData()
 				});
@@ -1311,8 +1313,10 @@
 
 				const chartNodePerformance = this.getChartRef('performanceChart');
 				if (!chartNodePerformance || !chartNodePerformance.init) return;
+				let option2=JSON.parse(JSON.stringify(option))
+				option2.yAxis.axisLabel.formatter='{value}%'
 				chartNodePerformance.init(echarts, chart => {
-					chart.setOption(option);
+					chart.setOption(option2);
 					this.charts.performanceOee = chart;
 					this.getPerformanceOeeData()
 				});
@@ -1336,7 +1340,7 @@
 							type: 'category',
 							data: arrX,
 							axisLabel: {
-								color: this.getTextColor()
+								color: this.$store.state.getTextColor
 							}
 						},
 						yAxis: {
@@ -1345,10 +1349,10 @@
 							name: "",
 							nameGap: 20,
 							nameTextStyle: {
-								color: this.getTextColor() // 设置Y轴名称的颜色为红色
+								color: this.$store.state.getTextColor // 设置Y轴名称的颜色为红色
 							},
 							axisLabel: {
-								color: this.getTextColor(),
+								color: this.$store.state.getTextColor,
 								formatter: '{value}%'
 							},
 						},
@@ -1435,7 +1439,7 @@
 								show: false
 							},
 							axisLabel: {
-								color: this.getTextColor()
+								color: this.$store.state.getTextColor
 							}
 						},
 						series: [{
@@ -1444,7 +1448,7 @@
 							barWidth: '25%',
 							barGap: '-100%', // 调整柱形间的距离
 							itemStyle: {
-								color: this.currentSkin == 1 ? barBackDark : barBackLight,
+								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store.state.barBackLight,
 								borderRadius: [1, 1, 1, 1]
 							},
 							label: {
@@ -1472,7 +1476,7 @@
 								show: true,
 								position: ['100%', -15],
 								offset: [-20, 0],
-								color: this.getTextColor(),
+								color: this.$store.state.getTextColor,
 								formatter: '{c}%'
 							}
 						}]
@@ -1682,14 +1686,14 @@
 							textStyle: {
 								rich: {
 									name: {
-										color: this.getTextColor(),
+										color: this.$store.state.getTextColor,
 										fontSize: 12,
 										lineHeight: 20
 									},
 									val: {
 										fontSize: 24,
 										fontWeight: 'bold',
-										color: this.getTextColor(),
+										color: this.$store.state.getTextColor,
 										padding: [4, 0, 0, 0]
 									}
 								}
@@ -1707,7 +1711,7 @@
 							itemHeight: 10,
 							icon: 'rect',
 							textStyle: {
-								color: this.getTextColor(),
+								color: this.$store.state.getTextColor,
 								fontSize: 12
 							},
 							formatter: function(name) {
@@ -1730,7 +1734,7 @@
 							},
 							label: {
 								show: true,
-								color: this.getTextColor(),
+								color: this.$store.state.getTextColor,
 								fontSize: 11,
 								formatter: '{b}'
 							},
@@ -1789,14 +1793,14 @@
 							textStyle: {
 								rich: {
 									name: {
-										color: this.getTextColor(),
+										color: this.$store.state.getTextColor,
 										fontSize: 12,
 										lineHeight: 20
 									},
 									val: {
 										fontSize: 24,
 										fontWeight: 'bold',
-										color: this.getTextColor(),
+										color: this.$store.state.getTextColor,
 										padding: [4, 0, 0, 0]
 									}
 								}
@@ -1814,7 +1818,7 @@
 							itemHeight: 10,
 							icon: 'rect',
 							textStyle: {
-								color: this.getTextColor(),
+								color: this.$store.state.getTextColor,
 								fontSize: 12
 							},
 							formatter: function(name) {
@@ -1837,7 +1841,7 @@
 							},
 							label: {
 								show: true,
-								color: this.getTextColor(),
+								color: this.$store.state.getTextColor,
 								fontSize: 11,
 								formatter: '{b}'
 							},

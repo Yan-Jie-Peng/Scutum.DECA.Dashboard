@@ -310,7 +310,7 @@
 							url = "/pages/boardPages/planBoard2";
 							break;
 						case "quality":
-							url = "/pages/boardPages/qualityBoard";
+							url = "/pages/boardPages/qualityBoard2";
 							break;
 							//总览
 						case "WuJinTotal":

@@ -508,7 +508,7 @@
 						radius: "130%",
 						center: ["50%", "70%"],
 						axisTick: {
-							show: true,
+							show: false,//刻度线
 							distance: 0,
 							lineStyle: {
 								width: 1,
@@ -547,10 +547,10 @@
 						axisLine: {
 							show: true,
 							lineStyle: {
-								width: 3,
+								width: 7,
 								shadowBlur: 0,
 								color: [
-									[0.33, "#ff73ca"],
+									[0.33, "#ff4b54"],
 									[0.66, "#ffd23e"],
 									[1, "#07a16e"],
 								],
@@ -563,7 +563,7 @@
 						pointer: {
 							width: 2,
 							itemStyle: {
-								color: '#ff73ca' // 十六进制
+								color: '#ff4b54' // 十六进制
 							}
 						},
 						itemStyle: {
@@ -575,7 +575,7 @@
 							formatter: "{value}%",
 							offsetCenter: [0, "30%"],
 							textStyle: {
-								color: '#ff73ca',
+								color: '#ff4b54',
 								fontSize: 18,
 								fontWeight: 'bold',
 							},
@@ -591,7 +591,7 @@
 				if (!chartNodeAchievement || !chartNodeAchievement.init) return;
 				let optionsAchievement = JSON.parse(JSON.stringify(options))
 				optionsAchievement.series[0].axisLine.lineStyle.color = [
-					[0.72, "#ff73ca"],
+					[0.72, "#ff4b54"],
 					[0.85, "#ffd23e"],//黄字 #e7be38
 					[1, "#07a16e"],
 				]
@@ -626,7 +626,7 @@
 				if (!chartNodeTotal || !chartNodeTotal.init) return;
 				let optionsTotal = JSON.parse(JSON.stringify(options))
 				optionsTotal.series[0].axisLine.lineStyle.color = [
-					[0.85, "#ff73ca"],
+					[0.85, "#ff4b54"],
 					[0.92, "#ffd23e"],//黄字 #e7be38
 					[1, "#07a16e"],
 				]
@@ -661,7 +661,7 @@
 				if (!chartNode || !chartNode.init) return;
 				let optionsGoodState = JSON.parse(JSON.stringify(options))
 				optionsGoodState.series[0].axisLine.lineStyle.color = [
-					[0.99, "#ff73ca"],
+					[0.99, "#ff4b54"],
 					[0.995, "#ffd23e"],//黄字 #e7be38
 					[1, "#07a16e"],
 				]

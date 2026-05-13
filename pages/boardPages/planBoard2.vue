@@ -43,7 +43,7 @@
 					<view class="kpi-card" style="justify-content: flex-start;margin:0 15px 0 0px;">
 						<view class="kpi-title">直通率</view>
 						<view class="chart-content" style="padding: 0;">
-							<l-echart ref="chartOee"></l-echart>
+							<l-echart ref="ZtOee"></l-echart>
 						</view>
 					</view>
 					<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 0;">
@@ -65,27 +65,43 @@
 						</view>
 						<view class="table-out" style="padding-top: 0;height: calc(100% - 50px);overflow: hidden;">
 							<view class='table-head'>
-								<view class='table-col' style="flex:1">销售订单号</view>
-								<view class='table-col' style="flex:1">交货日期</view>
-								<view class='table-col' style="flex:1">下单日期</view>
-								<view class='table-col' style="flex:2">产品名称</view>
-								<view class='table-col' style="flex:2">产品规格</view>
-								<view class='table-col' style="flex:1">订单数量</view>
-								<view class='table-col' style="flex:1">已派单数量</view>
+								<view class='table-col' style="flex:1">工单号</view>
+								<view class='table-col' style="flex:2">产品</view>
+								<view class='table-col' style="flex:1">数量</view>
+								<view class='table-col' style="flex:1">状态</view>
+								<view class='table-col' style="flex:1">设备</view>
+								<view class='table-col' style="flex:1">预计开始</view>
+								<view class='table-col' style="flex:1">预计结束</view>
+								<view class='table-col' style="flex:1">耗时(H)</view>
+								<view class='table-col' style="flex:1">UPH</view>
 								<view class='table-col' style="flex:1">完工数量</view>
-								<view class='table-col' style="flex:1">预计完成时间</view>
+								<view class='table-col' style="flex:1">合格数量</view>
+								<view class='table-col' style="flex:1">达成率</view>
 							</view>
 							<view class="table-body" v-show="displayList.length>0">
 								<view class="table-row" v-for="item,index in displayList" :key="index">
-									<view class="table-col" style="flex:1">{{item.SalesNo}}</view>
-									<view class="table-col" style="flex:1">{{item.DeliveryData}}</view>
-									<view class="table-col" style="flex:1">{{item.OrderData}}</view>
+											<view class="table-col" style="flex:1">WO100{{index}}</view>
 									<view class="table-col" style="flex:2">{{item.ProductName}}</view>
-									<view class="table-col" style="flex:2">{{item.ProductSpc}}</view>
 									<view class="table-col" style="flex:1">{{item.Quantity}}</view>
-									<view class="table-col" style="flex:1">{{item.Quantity1}}</view>
-									<view class="table-col" style="flex:1">{{item.Quantity2}}</view>
+									<view class="table-col" style="flex:1">
+										<view :class="'status-name status-'+item.statusColor">
+											{{item.StatusName}}
+										</view>
+									</view>
+								<view class='table-col' style="flex:1">#{{index+1}}</view>
+									<view class="table-col" style="flex:1">{{item.OrderData}}</view>
 									<view class="table-col" style="flex:1">{{item.EndTime}}</view>
+									<view class="table-col" style="flex:1">100</view>
+									<view class="table-col" style="flex:1">80</view>
+									<view class="table-col" style="flex:1">{{item.Quantity2}}</view>
+									<view class="table-col" style="flex:1">140</view>
+									<view class="table-col" style="flex:1;display: block;">
+										<view style="">
+											<progress :percent="90" stroke-width="7"
+												state='green' :show-info="true" activeColor='#07a16e'/>
+										</view>
+									
+									</view>
 								</view>
 							</view>
 						</view>
@@ -103,7 +119,7 @@
 			
 					</view>
 					<view class="chart-content">
-						<l-echart ref="oeeChart"></l-echart>
+						<l-echart ref="outputChart"></l-echart>
 					</view>
 				</view>
 			
@@ -128,87 +144,8 @@
 						<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>今日不良TOP</text>
 			
 					</view>
-					<view class="chart-content sort-item-container">
-						<view class='sort-item' style="height: 10%;">
-							<view class='sort-num '>1</view>
-							<view class='sort-name'>产品1</view>
-							<view class='sort-line'>
-								<view class='sort-line-in' style="width: 90%;"></view>
-							</view>
-							<view class='sort-info'>达成率：90%，准时率：90%</view>
-						</view>
-						<view class='sort-item' style="height: 10%;">
-							<view class='sort-num sort-num'>2</view>
-							<view class='sort-name'>产品2</view>
-							<view class='sort-line'>
-								<view class='sort-line-in' style="width: 80%;"></view>
-							</view>
-							<view class='sort-info'>达成率：90%，准时率：90%</view>
-						</view>
-						<view class='sort-item' style="height: 10%;">
-							<view class='sort-num sort-num'>3</view>
-							<view class='sort-name'>产品3</view>
-							<view class='sort-line'>
-								<view class='sort-line-in' style="width: 75%;"></view>
-							</view>
-							<view class='sort-info'>达成率：90%，准时率：90%</view>
-						</view>
-						<view class='sort-item' style="height: 10%;">
-							<view class='sort-num sort-num'>4</view>
-							<view class='sort-name'>产品4</view>
-							<view class='sort-line'>
-								<view class='sort-line-in' style="width: 65%;"></view>
-							</view>
-							<view class='sort-info'>达成率：90%，准时率：90%</view>
-						</view>
-						<view class='sort-item' style="height: 10%;">
-							<view class='sort-num sort-num'>5</view>
-							<view class='sort-name'>产品5</view>
-							<view class='sort-line'>
-								<view class='sort-line-in' style="width: 55%;"></view>
-							</view>
-							<view class='sort-info'>达成率：90%，准时率：90%</view>
-						</view>
-						<view class='sort-item' style="height: 10%;">
-							<view class='sort-num sort-num'>6</view>
-							<view class='sort-name'>产品6</view>
-							<view class='sort-line'>
-								<view class='sort-line-in' style="width: 45%;"></view>
-							</view>
-							<view class='sort-info'>达成率：90%，准时率：90%</view>
-						</view>
-						<view class='sort-item' style="height: 10%;">
-							<view class='sort-num sort-num'>7</view>
-							<view class='sort-name'>产品7</view>
-							<view class='sort-line'>
-								<view class='sort-line-in' style="width: 35%;"></view>
-							</view>
-							<view class='sort-info'>达成率：90%，准时率：90%</view>
-						</view>
-						<view class='sort-item' style="height: 10%;">
-							<view class='sort-num sort-num'>8</view>
-							<view class='sort-name'>产品8</view>
-							<view class='sort-line'>
-								<view class='sort-line-in' style="width: 25%;"></view>
-							</view>
-							<view class='sort-info'>达成率：90%，准时率：90%</view>
-						</view>
-						<view class='sort-item' style="height: 10%;">
-							<view class='sort-num sort-num'>9</view>
-							<view class='sort-name'>产品9</view>
-							<view class='sort-line'>
-								<view class='sort-line-in' style="width: 15%;"></view>
-							</view>
-							<view class='sort-info'>达成率：90%，准时率：90%</view>
-						</view>
-						<view class='sort-item' style="height: 10%;">
-							<view class='sort-num sort-num'>10</view>
-							<view class='sort-name'>产品10</view>
-							<view class='sort-line'>
-								<view class='sort-line-in' style="width: 10%;"></view>
-							</view>
-							<view class='sort-info'>达成率：90%，准时率：90%</view>
-						</view>
+					<view class="chart-content">
+						<l-echart ref="andonChart"></l-echart>
 					</view>
 				</view>
 			</view>
@@ -357,8 +294,43 @@
 		},
 		methods: {
 			updateSkin() {
-				this.charts.oee.setOption(optionLine1())
 				this.charts.energy.setOption(optionLine2())
+				
+				this.charts.andon.setOption({
+				
+					yAxis: {
+						axisLabel: {
+							color: this.getTextColor()
+						}
+					},
+					series: [{
+						itemStyle: {
+							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store.state.barBackLight,
+							borderRadius: 0
+						},
+						label: {
+							color: this.getTextColor()
+						}
+					}]
+				})
+				this.charts.output.setOption({
+					yAxis: {
+						axisLabel: {
+							color: this.getTextColor(),
+						}
+					},
+					xAxis: {
+						axisLabel: {
+							color: this.getTextColor()
+						}
+					},
+					series: [{
+						itemStyle: {
+							color: this.currentSkin == 1 ?this.$store.state.barBackDark : this.$store.state.barBackLight,
+							borderRadius: 0
+						},
+					}, ]
+				})
 				this.$forceUpdate()
 			},
 			// 【核心解决：大屏图表变小/错位问题】
@@ -409,11 +381,281 @@
 				return daysList
 			},
 			initAllCharts() {
-				this.initOEEChart([], [])
 				this.initTopChart()
 				this.initEnergyChart();
+				this.initOutputChart([], []);
+				this.initAndonChart();
 				this.getDevices(1)
 				// this.getWorkerOrder()
+			},
+			
+			initAndonChart() {
+				let color1 = new echarts.graphic.LinearGradient(0, 0, 1, 0, [{
+						offset: 0,
+						color: '#73E5F8'
+					}, // 左颜色
+					{
+						offset: 1,
+						color: '#38B6EE'
+					} // 右颜色
+				])
+				let color2 = new echarts.graphic.LinearGradient(0, 0, 1, 0, [{
+						offset: 0,
+						color: '#57E17C'
+					}, // 左颜色
+					{
+						offset: 1,
+						color: '#16DA70'
+					} // 右颜色
+				])
+				let color3 = new echarts.graphic.LinearGradient(0, 0, 1, 0, [{
+						offset: 0,
+						color: '#FFA0A0'
+					}, // 左颜色
+					{
+						offset: 1,
+						color: '#FF66BA'
+					} // 右颜色
+				])
+				const chartNode = this.getChartRef('andonChart');
+				if (!chartNode || !chartNode.init) return;
+				chartNode.init(echarts, chart => {
+					chart.setOption({
+						// 【调整】压缩安灯呼叫留白
+						grid: {
+							top: '2%',
+							left: '0%',
+							right: '10%',
+							bottom: '2%',
+							containLabel: true
+						},
+						animation: false,
+						xAxis: {
+							type: 'value',
+							splitLine: false,
+							axisLabel: {
+								show: false
+							}
+						},
+						yAxis: {
+							type: 'category',
+							data: ['设备故障', '物料短缺', '人员操作', '工艺调整', '其他原因'],
+							axisLine: {
+								show: false
+							},
+							axisTick: {
+								show: false
+							},
+							axisLabel: {
+								color: this.getTextColor()
+							}
+						},
+						series: [{
+							type: 'bar',
+							data: [100, 100, 100, 100, 100],
+							barWidth: '25%',
+							barGap: '-100%', // 调整柱形间的距离
+							itemStyle: {
+								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store.state.barBackLight,
+								borderRadius: [1, 1, 1, 1]
+							},
+							label: {
+								show: false,
+							}
+						}, {
+							type: 'bar',
+							data: [5, 10, 15, 28, 42],
+							barWidth: '25%',
+							itemStyle: {
+								color: function(params) {
+									// 5种蓝色由深到浅
+									const colorList = [
+										color1, // 最浅 (对应最后一个数据 5)
+										color1, // 浅色
+										color1, // 中等
+										color2, // 稍浅
+										color3, // 最深 (对应第一个数据 42)
+									];
+									return colorList[params.dataIndex];
+								},
+								borderRadius: [1, 1, 1, 1]
+							},
+							label: {
+								show: true,
+								position: ['100%', -15],
+								offset: [-20, 0],
+								color: this.getTextColor(),
+								formatter: '{c}%'
+							}
+						}]
+					});
+					this.charts.andon = chart;
+				});
+			},
+			initOutputChart(dataX, dataY) {
+				// let dataY1 = [350, 360, 300, 380, 340, 350, 400]
+				let dataY1 = [0, 0, 0, 0, 0, 0, 0]
+				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
+				let end = moment().format("YYYY-MM-DD")
+				let dateArr = this.$getDaysBetween(start, end)
+				let arrX = []
+				dateArr.forEach(item => {
+					arrX.push(moment(item).format("MM/DD"))
+				})
+				dataX = arrX
+				let option = {
+					grid: this.getCommonGrid(),
+					animation: false,
+					xAxis: {
+						type: 'category',
+						data: dataX,
+						axisLabel: {
+							color: this.getTextColor()
+						}
+					},
+					yAxis: {
+						type: 'value',
+						axisLabel: {
+							color: this.getTextColor()
+						},
+						splitLine: false
+					},
+					series: [{
+							// data: [800, 800, 800, 800, 800, 800, 800],
+							data: [0, 0, 0, 0, 0, 0, 0],
+							type: 'bar',
+							barWidth: '25%',
+							barGap: '-100%', // 调整柱形间的距离
+							itemStyle: {
+								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store.state.barBackLight,
+								borderRadius: 0
+							},
+							z: 1
+						},
+						{
+							data: dataY1,
+							type: 'bar',
+							barWidth: '25%',
+			
+							itemStyle: {
+								color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+										offset: 0,
+										color: '#B98BFF'
+									},
+									{
+										offset: 1,
+										color: '#9798FF'
+									} // 底部颜色（
+								]),
+								borderRadius: 0
+							},
+							label: {
+								show: false
+							},
+							z: 2
+						},
+						{ //顶部的白色横杠
+							type: 'pictorialBar',
+							symbol: 'rect',
+							symbolSize: [15, 0],
+							symbolOffset: [0, -6],
+							symbolPosition: 'end',
+							data: dataY1,
+							itemStyle: {
+								color: '#7318FF',
+							},
+						},
+					]
+				}
+				//产量趋势
+				const chartNodeOutput = this.getChartRef('outputChart');
+				if (!chartNodeOutput || !chartNodeOutput.init) return;
+				chartNodeOutput.init(echarts, chart => {
+					chart.setOption(option);
+					this.charts.output = chart;
+					this.getOutputData()
+				});
+				
+			},
+			//产量趋势
+			getOutputData() {
+				if (timerOutPut) {
+					clearTimeout(timerOutPut)
+				}
+				timerOutPut = setTimeout(() => {
+					this.getOutputData()
+				}, durationTime0)
+				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
+				let end = moment().format("YYYY-MM-DD")
+				let dateArr = this.$getDaysBetween(start, end)
+			
+				let url = "/api/PerfAnalysis/getEqOutPutStatistic?beginDateTime=" + start + "&endDateTime=" +
+					end + "&eqId=0"
+				this.$http
+					.post(url)
+					.then(res => {
+						if (res.data.status == 200) {
+							let result0 = JSON.parse(res.data.data)
+							let dataList = result0
+							let arrX = []
+							let arrY = []
+							dateArr.forEach(item => {
+								arrX.push(moment(item).format("MM/DD"))
+								let arr = dataList.filter(a => {
+									return moment(a.Day).format("YYYY-MM-DD") == item
+								})
+								let numAll = 0
+								arr.forEach(a => {
+									numAll = numAll + parseFloat((a.CycleCount).toFixed(1))
+								})
+								let avg = arr.length == 0 ? 0 : numAll / arr.length
+								arrY.push(parseFloat(avg.toFixed(1)))
+							})
+							arrY = [200, 330, 305, 360, 300, 440, 370] ///////
+							let maxY = Math.max(...arrY) * 1.1
+							let maxArr = []
+							arrY.forEach(a => {
+								maxArr.push(maxY)
+							})
+							let symbolY = []
+							arrY.forEach(a => {
+								if (a > 0) {
+									symbolY.push({
+										value: a,
+										symbol: 'rect',
+										symbolSize: [15, 3],
+										symbolOffset: [0, -5],
+										symbolPosition: 'end',
+			
+									})
+								} else {
+									symbolY.push({
+										value: a,
+										symbol: 'rect',
+										symbolSize: [15, 3],
+										symbolOffset: [0, -1],
+										symbolPosition: 'end',
+			
+									})
+								}
+							})
+							this.charts.output.setOption({
+								xAxis: {
+									data: arrX,
+								},
+								series: [{
+										data: maxArr
+									},
+									{
+										data: arrY
+									},
+									{ //顶部的白色横杠
+										data: symbolY,
+									},
+								]
+							});
+						}
+					})
 			},
 			getImg(item) {
 				let EqImage = this.$getPathByServerPath(item)
@@ -458,122 +700,86 @@
 					SalesNo: "SN1001",
 					DeliveryData: "2026-05-18",
 					OrderData: "2026-04-13",
-					ProductName:"多功能插排",
-					ProductSpc:"白色，3个五孔，2个两孔",
-					Quantity:200,
-					Quantity1:100,
-					Quantity2:150,
-					EndTime:"2026-04-25"
-				},{
+					ProductName: "多功能插排",
+					ProductSpc: "白色，3个五孔，2个两孔",
+					Quantity: 200,
+					Quantity1: 100,
+					Quantity2: 150,
+					EndTime: "2026-04-25",
+					StatusName: '待生产',
+					statusColor: 'blue'
+				}, {
 					SalesNo: "SN1001",
 					DeliveryData: "2026-05-18",
 					OrderData: "2026-04-13",
-					ProductName:"多功能插排",
-					ProductSpc:"白色，3个五孔，2个两孔",
-					Quantity:200,
-					Quantity1:100,
-					Quantity2:150,
-					EndTime:"2026-04-25"
-				},{
+					ProductName: "多功能插排",
+					ProductSpc: "白色，3个五孔，2个两孔",
+					Quantity: 200,
+					Quantity1: 100,
+					Quantity2: 150,
+					EndTime: "2026-04-25",
+					StatusName: '待生产',
+					statusColor: 'blue'
+				}, {
 					SalesNo: "SN1001",
 					DeliveryData: "2026-05-18",
 					OrderData: "2026-04-13",
-					ProductName:"多功能插排",
-					ProductSpc:"白色，3个五孔，2个两孔",
-					Quantity:200,
-					Quantity1:100,
-					Quantity2:150,
-					EndTime:"2026-04-25"
-				},{
+					ProductName: "多功能插排",
+					ProductSpc: "白色，3个五孔，2个两孔",
+					Quantity: 200,
+					Quantity1: 100,
+					Quantity2: 150,
+					EndTime: "2026-04-25",
+					StatusName: '待生产',
+					statusColor: 'blue'
+				}, {
 					SalesNo: "SN1001",
 					DeliveryData: "2026-05-18",
 					OrderData: "2026-04-13",
-					ProductName:"多功能插排",
-					ProductSpc:"白色，3个五孔，2个两孔",
-					Quantity:200,
-					Quantity1:100,
-					Quantity2:150,
-					EndTime:"2026-04-25"
-				},{
+					ProductName: "多功能插排",
+					ProductSpc: "白色，3个五孔，2个两孔",
+					Quantity: 200,
+					Quantity1: 100,
+					Quantity2: 150,
+					EndTime: "2026-04-25",
+					StatusName: '生产中',
+					statusColor: 'green'
+				}, {
 					SalesNo: "SN1001",
 					DeliveryData: "2026-05-18",
 					OrderData: "2026-04-13",
-					ProductName:"多功能插排",
-					ProductSpc:"白色，3个五孔，2个两孔",
-					Quantity:200,
-					Quantity1:100,
-					Quantity2:150,
-					EndTime:"2026-04-25"
-				},{
+					ProductName: "多功能插排",
+					ProductSpc: "白色，3个五孔，2个两孔",
+					Quantity: 200,
+					Quantity1: 100,
+					Quantity2: 150,
+					EndTime: "2026-04-25",
+					StatusName: '生产中',
+					statusColor: 'green'
+				}, {
 					SalesNo: "SN1001",
 					DeliveryData: "2026-05-18",
 					OrderData: "2026-04-13",
-					ProductName:"多功能插排",
-					ProductSpc:"白色，3个五孔，2个两孔",
-					Quantity:200,
-					Quantity1:100,
-					Quantity2:150,
-					EndTime:"2026-04-25"
-				},{
+					ProductName: "多功能插排",
+					ProductSpc: "白色，3个五孔，2个两孔",
+					Quantity: 200,
+					Quantity1: 100,
+					Quantity2: 150,
+					EndTime: "2026-04-25",
+					StatusName: '生产中',
+					statusColor: 'green'
+				}, {
 					SalesNo: "SN1001",
 					DeliveryData: "2026-05-18",
 					OrderData: "2026-04-13",
-					ProductName:"多功能插排",
-					ProductSpc:"白色，3个五孔，2个两孔",
-					Quantity:200,
-					Quantity1:100,
-					Quantity2:150,
-					EndTime:"2026-04-25"
-				},{
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName:"多功能插排",
-					ProductSpc:"白色，3个五孔，2个两孔",
-					Quantity:200,
-					Quantity1:100,
-					Quantity2:150,
-					EndTime:"2026-04-25"
-				},{
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName:"多功能插排",
-					ProductSpc:"白色，3个五孔，2个两孔",
-					Quantity:200,
-					Quantity1:100,
-					Quantity2:150,
-					EndTime:"2026-04-25"
-				},{
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName:"多功能插排",
-					ProductSpc:"白色，3个五孔，2个两孔",
-					Quantity:200,
-					Quantity1:100,
-					Quantity2:150,
-					EndTime:"2026-04-25"
-				},{
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName:"多功能插排",
-					ProductSpc:"白色，3个五孔，2个两孔",
-					Quantity:200,
-					Quantity1:100,
-					Quantity2:150,
-					EndTime:"2026-04-25"
-				},{
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName:"多功能插排",
-					ProductSpc:"白色，3个五孔，2个两孔",
-					Quantity:200,
-					Quantity1:100,
-					Quantity2:150,
-					EndTime:"2026-04-25"
+					ProductName: "多功能插排",
+					ProductSpc: "白色，3个五孔，2个两孔",
+					Quantity: 200,
+					Quantity1: 100,
+					Quantity2: 150,
+					EndTime: "2026-04-25",
+					StatusName: '生产中',
+					statusColor: 'green'
 				}]
 				// if (timerDevice) {
 				// 	clearTimeout(timerDevice)
@@ -701,7 +907,7 @@
 						radius: "130%",
 						center: ["50%", "70%"],
 						axisTick: {
-							show: true,
+							show: false,//刻度线
 							distance: 0,
 							lineStyle: {
 								width: 1,
@@ -740,10 +946,10 @@
 						axisLine: {
 							show: true,
 							lineStyle: {
-								width: 3,
+								width: 7,
 								shadowBlur: 0,
 								color: [
-									[0.33, "#ff73ca"],
+									[0.33, "#ff4b54"],
 									[0.66, "#ffd23e"],
 									[1, "#07a16e"],
 								],
@@ -756,7 +962,7 @@
 						pointer: {
 							width: 2,
 							itemStyle: {
-								color: '#ff73ca' // 十六进制
+								color: '#ff4b54' // 十六进制
 							}
 						},
 						itemStyle: {
@@ -768,7 +974,7 @@
 							formatter: "{value}%",
 							offsetCenter: [0, "30%"],
 							textStyle: {
-								color: '#ff73ca',
+								color: '#ff4b54',
 								fontSize: 18,
 								fontWeight: 'bold',
 							},
@@ -779,17 +985,17 @@
 						}],
 					}]
 				}
-				//时间开动率 
+				//达标率 
 				const chartNodeTimeState = this.getChartRef('timeState');
 				if (!chartNodeTimeState || !chartNodeTimeState.init) return;
 				let optionsTimeState = JSON.parse(JSON.stringify(options))
 				optionsTimeState.series[0].axisLine.lineStyle.color = [
-					[0.72, "#ff73ca"],
+					[0.72, "#ff4b54"],
 					[0.85, "#ffd23e"],//黄字 #e7be38
 					[1, "#07a16e"],
 				]
-				optionsTimeState.series[0].data[0].value=80//值
-				optionsTimeState.series[0].detail.textStyle.color='#e7be38'//字颜色
+				optionsTimeState.series[0].data[0].value=95//值
+				optionsTimeState.series[0].detail.textStyle.color='#07a16e'//字颜色
 				optionsTimeState.series[0].axisLabel.formatter=function(v) {
 						switch (v + "") {
 							case "0":
@@ -814,12 +1020,12 @@
 					chart.setOption(optionsTimeState)
 					this.charts.timeState = chart;
 				})
-				//性能开动率 
+				//结案率
 				const chartNodePerformance = this.getChartRef('performanceState');
 				if (!chartNodePerformance || !chartNodePerformance.init) return;
 				let optionsPerformance = JSON.parse(JSON.stringify(options))
 				optionsPerformance.series[0].axisLine.lineStyle.color = [
-					[0.85, "#ff73ca"],
+					[0.85, "#ff4b54"],
 					[0.92, "#ffd23e"],//黄字 #e7be38
 					[1, "#07a16e"],
 				]
@@ -849,12 +1055,47 @@
 					chart.setOption(optionsPerformance)
 					this.charts.performanceState = chart;
 				})
+				//直通率 
+				const chartNodeZt = this.getChartRef('ZtOee');
+				if (!chartNodeZt || !chartNodeZt.init) return;
+				let optionsZtOee = JSON.parse(JSON.stringify(options))
+				optionsZtOee.series[0].axisLine.lineStyle.color = [
+					[0.85, "#ff4b54"],
+					[0.93, "#ffd23e"],//黄字 #e7be38
+					[1, "#07a16e"],
+				]
+				optionsZtOee.series[0].data[0].value=96//值
+				optionsZtOee.series[0].detail.textStyle.color='#07a16e'//字颜色
+				optionsZtOee.series[0].axisLabel.formatter=function(v) {
+						switch (v + "") {
+							case "0":
+								return "0";
+							case "20":
+								return "20";
+							case "40":
+								return "40";
+							case "60":
+								return "60";
+							case "80":
+								return "80";
+							case "100":
+								return "100";
+						}
+					}
+				if (this.charts.ZtOee) {
+					this.charts.ZtOee.setOption(optionsZtOee)
+					return
+				}
+				chartNodeZt.init(echarts, chart => {
+					chart.setOption(optionsZtOee)
+					this.charts.ZtOee = chart;
+				})
 				//稼动率
 				const chartNode = this.getChartRef('chartOee');
 				if (!chartNode || !chartNode.init) return;
 				let optionsOee = JSON.parse(JSON.stringify(options))
 				optionsOee.series[0].axisLine.lineStyle.color = [
-					[0.85, "#ff73ca"],
+					[0.85, "#ff4b54"],
 					[0.93, "#ffd23e"],//黄字 #e7be38
 					[1, "#07a16e"],
 				]
@@ -885,18 +1126,6 @@
 					this.charts.chartOee = chart;
 				})
 			},
-			initOEEChart(dataX, dataY) {
-				const chartNode = this.getChartRef('oeeChart');
-				if (!chartNode || !chartNode.init) return;
-				let optionLine = optionLine1()
-				optionLine.yAxis.axisLabel.formatter = '{value}%'
-				optionLine.yAxis.max = 100
-				chartNode.init(echarts, chart => {
-					chart.setOption(optionLine);
-					this.charts.oee = chart;
-					this.getOeeData()
-				});
-			},
 			initEnergyChart() {
 				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
 				let end = moment().format("YYYY-MM-DD")
@@ -923,4 +1152,27 @@
 </script>
 <style lang="less">
 	@import '@/common/css/skin.less';
+.status-name{
+    padding: 0px 4px;
+    border-radius: 4px;
+    font-size: 13px;
+    height: 26px;
+    width: 45px;
+    line-height: 28px;
+    color: #fff;
+}
+.status-blue{
+		background-color: #7a5fee;
+}
+.status-green{
+		background-color: #30c177;
+}
+.status-orange{
+		background-color: #fe9d3e;
+}
+	.table-col {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
 </style>
