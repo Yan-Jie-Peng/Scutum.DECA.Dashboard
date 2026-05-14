@@ -382,19 +382,19 @@
 			},
 			// 下载并更新 APK 的主函数
 			downUpload() {
-				if (!this.formData.ConfigHttpIP) {
-					uni.showToast({
-						title: '请先配置IP地址',
-						icon: 'none'
-					});
-					return
-				}
+				// if (!this.formData.ConfigHttpIP) {
+				// 	uni.showToast({
+				// 		title: '请先配置IP地址',
+				// 		icon: 'none'
+				// 	});
+				// 	return
+				// }
 				this.percentNum = 0
 				// #ifdef APP-PLUS
 				let doc = this
 				// 1. 创建下载任务
 				doc.showPopDownLoad = true
-				let downUrl = this.formData.ConfigHttpIP + "/10.0.2.230/mes/KanBan_APP/TV.apk" //'http://192.168.2.199:8081/static/TV.apk'
+				let downUrl = "file://10.0.2.230/mes/KanBan_APP/TV.apk" //'http://192.168.2.199:8081/static/TV.apk'
 				let lastDownloadedSize = 0; // 记录上次下载的数据量
 				let hasProgressed = false; // 是否有进度产生的标志
 				clearTimeout(timeoutTimer);
