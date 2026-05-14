@@ -2,12 +2,15 @@
 	<view class="board-out-config"
 		:style="{width: '3840px',height: '2160px',transform: 'scale('+xScaleIn +','+yScaleIn +')','transform-origin': '0px 0px'}">
 		<view class="board-out-line"></view>
-		<view class='settingContainer' :style="{zIndex:2}">
+		<view class='settingContainer' :style="{zIndex:2}" v-if="!showPopDownLoad">
 			<view class='setting-in'>
-			<!-- 	<view
+				<view tabindex='0' @click style="width: 0; height: 0; position: absolute; opacity: 0;">
+					<!-- 这是一个隐形的焦点陷阱 -->
+				</view>
+				<view tabindex='0'
 					style="position: absolute;z-index: 1;top:20px;left:20px;color: #81abea;font-size: 34px;text-decoration: underline;"
 					@click="downUpload"> <i style="font-size: 30px;" class="scutumfont scutum-xitongguanli"></i> 程式更新
-				</view> -->
+				</view>
 				<view class="setting-in-border">
 					<view class='setting-title'>{{$t('Message.Access_Service')}}</view>
 					<view class='setting-input-container'>
@@ -100,7 +103,15 @@
 				</view>
 			</view>
 		</view>
-
+		<view class="tip-pop" v-show="showPopDownLoad">
+			<view class='tip-content'>
+				<view style="width: 600px;">
+					<progress :percent="percentNum" stroke-width="35" state='green' :show-info="true" />
+				</view>
+				<view class='pop-text'>正在下载。下载并安装完成后，不要直接点击“打开”,请手动重启，以确保系统优化生效。</view>
+				<view class='tip-btn' tabindex="0" @click="stopDownLoad">取消下载</view>
+			</view>
+		</view>
 		<uni-popup ref="popup" type="message">
 			<uni-popup-message :type="type" :message="message"></uni-popup-message>
 		</uni-popup>
@@ -108,6 +119,8 @@
 </template>
 <script>
 	let timerRefresh;
+	let dtask;
+	let timeoutTimer; // 超时定时器
 	import moment from '@/common/js/moment.js';
 
 	let timerResize, timer, timerFocus;
@@ -121,6 +134,8 @@
 		},
 		data(doc) {
 			return {
+				showPopDownLoad: false,
+				percentNum: 0,
 				showError: false,
 				formData: {
 					ConfigHttpIP: "",
@@ -330,13 +345,13 @@
 							break;
 							//详情-设备   
 						case "ChongYaDevice":
-							url = "/pages/boardPages/deviceBoard2?name=ChongYaDevice";
+							url = "/pages/boardPages/deviceBoard2?name=ChongYaDevice&AreaCode=CYCJ";
 							break;
 						case "GongYaDevice":
-							url = "/pages/boardPages/deviceBoard2?name=GongYaDevice";
+							url = "/pages/boardPages/deviceBoard2?name=GongYaDevice&AreaCode=GYCJ";
 							break;
 						case "ZhuSuDevice":
-							url = "/pages/boardPages/deviceBoard2?name=ZhuSuDevice";
+							url = "/pages/boardPages/deviceBoard2?name=ZhuSuDevice&AreaCode=ZSCJ";
 							break;
 							//详情-生产   
 						case "ZiDongProduct":
@@ -365,8 +380,133 @@
 					doc.showError = true
 				})
 			},
+			// 下载并更新 APK 的主函数
 			downUpload() {
+				if (!this.formData.ConfigHttpIP) {
+					uni.showToast({
+						title: '请先配置IP地址',
+						icon: 'none'
+					});
+					return
+				}
+				this.percentNum = 0
+				// #ifdef APP-PLUS
+				let doc = this
+				// 1. 创建下载任务
+				doc.showPopDownLoad = true
+				let downUrl = this.formData.ConfigHttpIP + "/10.0.2.230/mes/KanBan_APP/TV.apk" //'http://192.168.2.199:8081/static/TV.apk'
+				let lastDownloadedSize = 0; // 记录上次下载的数据量
+				let hasProgressed = false; // 是否有进度产生的标志
+				clearTimeout(timeoutTimer);
+				dtask = plus.downloader.createDownload(downUrl, {
+					filename: "_doc/update/" + new Date().getTime() + ".apk" // 指定下载路径
+				}, (d, status) => {
+					if (status == 200) {
+						doc.showPopDownLoad = false
+						console.log("下载成功: " + d.filename);
+						// 使用 plus.io 转换成平台绝对路径
+						let path = plus.io.convertLocalFileSystemURL(d.filename);
+						this.installApk(path);
+						// 2. 下载完成，执行安装
+						doc.installApk(d.filename);
+					} else {
+						console.log("下载失败1 ");
+						doc.showPopDownLoad = false
+						uni.showToast({
+							title: '下载失败',
+							icon: 'none'
+						});
+					}
+				});
+				timeoutTimer = setTimeout(() => {
+					if (!hasProgressed) {
+						dtask.abort(); // 10秒内完全没进度，强行掐断
+						doc.showPopDownLoad = false
+						uni.showModal({
+							title: '下载提示',
+							content: '无法连接到下载服务器，请检查地址是否正确',
+							showCancel: false
+						});
+					}
+				}, 10000);
 
+				// 监听下载进度（可选，用于在界面展示进度条）
+				dtask.addEventListener("statechanged", (task, status) => {
+					switch (task.state) {
+						case 3: // 正在下载
+							let progress = (task.downloadedSize / task.totalSize) * 100;
+							doc.percentNum = parseFloat(progress.toFixed(0))
+							if (task.downloadedSize > 0) {
+								hasProgressed = true; // 只要有数据流过，就说明地址是通的
+								// 可以在这里更新进度条
+							}
+							// console.log("当前进度：" + progress.toFixed(2) + "%");
+							break;
+						case 4: //取消下载或下载结束
+							console.log("取消下载-4");
+							doc.showPopDownLoad = false
+							break;
+						case 5: //取消下载了
+							console.log("取消下载-5");
+							doc.showPopDownLoad = false
+
+							break;
+					}
+				});
+
+				dtask.start(); // 开始下载
+				// #endif
+
+			},
+			// 调用系统安装界面
+			installApk(path) {
+				// 检查路径是否包含 .apk
+				if (path.indexOf('.apk') === -1) {
+					console.error("路径识别异常，请检查文件后缀");
+				}
+				plus.runtime.install(path, {
+					force: true // 强制安装，跳过版本校验
+				}, () => {
+					console.log('安装成功');
+				}, (e) => {
+					console.error('安装失败详情：', JSON.stringify(e));
+
+					// 如果 plus.runtime.install 依然报 WGT 错误，使用 Android 原生 Intent 兜底
+					if (uni.getSystemInfoSync().platform === 'android') {
+						this.androidInstall(path);
+					}
+				});
+			},
+			androidInstall(path) {
+				dtask = plus.downloader.createDownload(url, {}, function(d, status) {
+					if (status == 200) {
+						plus.runtime.openFile(d.filename); // 利用系统自动关联 APK 开启安装
+					}
+				});
+			},
+			stopDownLoad() {
+				if (dtask) {
+					if (timeoutTimer) {
+						clearTimeout(timeoutTimer)
+					}
+					let fileName = dtask.filename; // 记录文件名
+					this.showPopDownLoad = false
+					dtask.abort();
+					// 执行 abort() 后，上面的 statechanged 会触发 state === 5 的逻辑
+					dtask = null;
+					// 可选：物理删除下载了一半的文件
+					if (fileName) {
+						plus.io.resolveLocalFileSystemURL(fileName, (entry) => {
+							entry.remove(() => {
+								console.log("临时残留文件已清理");
+							});
+						});
+					}
+					uni.showToast({
+						title: '已停止下载',
+						icon: 'none'
+					});
+				}
 			},
 			login() {
 
@@ -818,5 +958,81 @@
 
 	>>>uni-radio .uni-radio-input.uni-radio-input-checked:before {
 		font-size: 28px;
+	}
+
+	.tip-pop {
+		position: fixed;
+		width: 3840px;
+		height: 2160px;
+		left: 0;
+		top: 0;
+		background-color: rgba(0, 0, 0, 0.8);
+		z-index: 10;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.tip-content {
+		width: 40%;
+		height: 300px;
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		justify-content: center;
+
+	}
+
+	.tip-btn {
+		margin-top: 30px;
+		width: 278px;
+		height: 98px;
+		background: #434343;
+		color: #fff;
+		font-size: 34px;
+		margin-right: 40px;
+		text-align: center;
+		line-height: 98px;
+		border-radius: 5px;
+		font-weight: bold;
+	}
+
+	.pop-text {
+		width: 100%;
+		text-align: center;
+		color: #fff;
+		font-size: 34px;
+	}
+
+	>>>.uni-progress {
+		width: 100%;
+		padding-right: 5px;
+	}
+
+	>>>.uni-progress-info {
+		font-size: 24px;
+		color: #fff;
+	}
+
+	>>>.uni-progress-bar {
+		background-color: #fff;
+	}
+
+	>>>.uni-progress[state="green"] .uni-progress-inner-bar {
+		background-color: #5555ff !important;
+	}
+
+	>>>.uni-progress-bar {
+		/* height: 30px !important; */
+		border-radius: 8px;
+	}
+
+	>>>.uni-progress-inner-bar {
+		border-radius: 6px;
+		background-image: repeating-linear-gradient(45deg,
+				transparent,
+				transparent 5px,
+				rgba(0, 0, 0, 0.1) 6px,
+				rgba(0, 0, 0, 0.1) 15px);
 	}
 </style>

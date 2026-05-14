@@ -119,9 +119,9 @@
 				<view class="left-panel" style="width: 420px;">
 					<view class="kpi-card" style="margin-bottom: 0;">
 						<view class="kpi-title">生产异常TOP</view>
-							<view class="chart-content">
-								<l-echart ref="andonChart"></l-echart>
-							</view>
+						<view class="chart-content">
+							<l-echart ref="andonChart"></l-echart>
+						</view>
 					</view>
 					<view class="kpi-card" style="margin-bottom: 0;flex:3;margin-top: 15px;">
 						<view class="kpi-title">生产异常</view>
@@ -313,6 +313,7 @@
 		},
 		methods: {
 			updateSkin() {
+				this.initOeeChart()
 				// this.initStateChart()
 			},
 			// 【核心解决：大屏图表变小/错位问题】
@@ -493,10 +494,10 @@
 				// 	}
 				// })
 			},
-			
+
 			initOeeChart() {
 				let options = {
-			
+
 					animation: false,
 					series: [{
 						name: "",
@@ -508,7 +509,7 @@
 						radius: "130%",
 						center: ["50%", "70%"],
 						axisTick: {
-							show: false,//刻度线
+							show: false, //刻度线
 							distance: 0,
 							lineStyle: {
 								width: 1,
@@ -540,7 +541,7 @@
 										return "80";
 									case "100":
 										return "100";
-			
+
 								}
 							}
 						},
@@ -558,7 +559,7 @@
 						},
 						splitLine: {
 							show: false,
-			
+
 						},
 						pointer: {
 							width: 2,
@@ -592,105 +593,110 @@
 				let optionsAchievement = JSON.parse(JSON.stringify(options))
 				optionsAchievement.series[0].axisLine.lineStyle.color = [
 					[0.72, "#ff4b54"],
-					[0.85, "#ffd23e"],//黄字 #e7be38
+					[0.85, "#ffd23e"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
-				optionsAchievement.series[0].data[0].value=94//值
-				optionsAchievement.series[0].detail.textStyle.color='#07a16e'//字颜色
-				optionsAchievement.series[0].axisLabel.formatter=function(v) {
-						switch (v + "") {
-							case "0":
-								return "0";
-							case "20":
-								return "20";
-							case "40":
-								return "40";
-							case "60":
-								return "60";
-							case "80":
-								return "80";
-							case "100":
-								return "100";
-						}
+				optionsAchievement.series[0].data[0].value = 94 //值
+				optionsAchievement.series[0].detail.textStyle.color = '#07a16e' //字颜色
+				optionsAchievement.series[0].axisLabel.formatter = function(v) {
+					switch (v + "") {
+						case "0":
+							return "0";
+						case "20":
+							return "20";
+						case "40":
+							return "40";
+						case "60":
+							return "60";
+						case "80":
+							return "80";
+						case "100":
+							return "100";
 					}
+				}
 				if (this.charts.achievement) {
 					this.charts.achievement.setOption(optionsAchievement)
-					return
+				} else {
+					chartNodeAchievement.init(echarts, chart => {
+						chart.setOption(optionsAchievement)
+						this.charts.achievement = chart;
+					})
+
 				}
-				chartNodeAchievement.init(echarts, chart => {
-					chart.setOption(optionsAchievement)
-					this.charts.achievement = chart;
-				})
 				//综合 
 				const chartNodeTotal = this.getChartRef('totalState');
 				if (!chartNodeTotal || !chartNodeTotal.init) return;
 				let optionsTotal = JSON.parse(JSON.stringify(options))
 				optionsTotal.series[0].axisLine.lineStyle.color = [
 					[0.85, "#ff4b54"],
-					[0.92, "#ffd23e"],//黄字 #e7be38
+					[0.92, "#ffd23e"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
-				optionsTotal.series[0].data[0].value=90//值
-				optionsTotal.series[0].detail.textStyle.color='#07a16e'//字颜色
-				optionsTotal.series[0].axisLabel.formatter=function(v) {
-						switch (v + "") {
-							case "0":
-								return "0";
-							case "20":
-								return "20";
-							case "40":
-								return "40";
-							case "60":
-								return "60";
-							case "80":
-								return "80";
-							case "100":
-								return "100";
-						}
+				optionsTotal.series[0].data[0].value = 90 //值
+				optionsTotal.series[0].detail.textStyle.color = '#07a16e' //字颜色
+				optionsTotal.series[0].axisLabel.formatter = function(v) {
+					switch (v + "") {
+						case "0":
+							return "0";
+						case "20":
+							return "20";
+						case "40":
+							return "40";
+						case "60":
+							return "60";
+						case "80":
+							return "80";
+						case "100":
+							return "100";
 					}
+				}
 				if (this.charts.total) {
 					this.charts.total.setOption(optionsTotal)
-					return
+
+				} else {
+					chartNodeTotal.init(echarts, chart => {
+						chart.setOption(optionsTotal)
+						this.charts.total = chart;
+					})
+
 				}
-				chartNodeTotal.init(echarts, chart => {
-					chart.setOption(optionsTotal)
-					this.charts.total = chart;
-				})
 				//良品率
 				const chartNode = this.getChartRef('goodState');
 				if (!chartNode || !chartNode.init) return;
 				let optionsGoodState = JSON.parse(JSON.stringify(options))
 				optionsGoodState.series[0].axisLine.lineStyle.color = [
 					[0.99, "#ff4b54"],
-					[0.995, "#ffd23e"],//黄字 #e7be38
+					[0.995, "#ffd23e"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
-				optionsGoodState.series[0].data[0].value=99.6//值
-				optionsGoodState.series[0].detail.textStyle.color='#07a16e'//字颜色
-				optionsGoodState.series[0].axisLabel.formatter=function(v) {
-						switch (v + "") {
-							case "0":
-								return "0";
-							case "20":
-								return "20";
-							case "40":
-								return "40";
-							case "60":
-								return "60";
-							case "80":
-								return "80";
-							case "100":
-								return "100";
-						}
+				optionsGoodState.series[0].data[0].value = 99.6 //值
+				optionsGoodState.series[0].detail.textStyle.color = '#07a16e' //字颜色
+				optionsGoodState.series[0].axisLabel.formatter = function(v) {
+					switch (v + "") {
+						case "0":
+							return "0";
+						case "20":
+							return "20";
+						case "40":
+							return "40";
+						case "60":
+							return "60";
+						case "80":
+							return "80";
+						case "100":
+							return "100";
 					}
+				}
 				if (this.charts.chartOee) {
 					this.charts.chartOee.setOption(optionsGoodState)
-					return
+
+				} else {
+					chartNode.init(echarts, chart => {
+						chart.setOption(optionsGoodState)
+						this.charts.chartOee = chart;
+					})
+
 				}
-				chartNode.init(echarts, chart => {
-					chart.setOption(optionsGoodState)
-					this.charts.chartOee = chart;
-				})
 			},
 			initStateChart() {
 				return
@@ -945,7 +951,7 @@
 								show: false
 							},
 							axisLabel: {
-								color:this.$store.state.getTextColor
+								color: this.$store.state.getTextColor
 							}
 						},
 						series: [{
@@ -954,7 +960,8 @@
 							barWidth: '25%',
 							barGap: '-100%', // 调整柱形间的距离
 							itemStyle: {
-								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store.state.barBackLight,
+								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this
+									.$store.state.barBackLight,
 								borderRadius: [1, 1, 1, 1]
 							},
 							label: {
@@ -982,7 +989,7 @@
 								show: true,
 								position: ['100%', -15],
 								offset: [-20, 0],
-								color:this.$store.state.getTextColor,
+								color: this.$store.state.getTextColor,
 								formatter: '{c}%'
 							}
 						}]
@@ -1479,7 +1486,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
-    margin: 0 2px;
+		margin: 0 2px;
 	}
 
 	.state-block-num {
@@ -1527,5 +1534,4 @@
 		background-color: #595f72;
 		color: #fff;
 	}
-
 </style>

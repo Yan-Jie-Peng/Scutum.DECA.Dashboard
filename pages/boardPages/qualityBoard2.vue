@@ -425,40 +425,22 @@
 				let options = {
 
 					grid: {
-						top: '1%',
+						top: '2%',
 						left: '1%',
 						right: '2%',
-						bottom: '2%',
+						bottom: '13%',
 						containLabel: true
+					},
+					legend:{
+						left:"center",
+						bottom:20,
+						 textStyle: {
+						            color:this.$store.state.getTextColor
+						        }
 					},
 					animation: false,
 
-					xAxis: [{
-							type: 'category',
-							axisTick: {
-								alignWithLabel: true
-							},
-							axisLine: {
-								onZero: false,
-								lineStyle: {
-									color: this.$store.state.getTextColor
-								}
-							},
-							axisPointer: {
-								label: {
-									formatter: function(params) {
-										return (
-											'Precipitation  ' +
-											params.value +
-											(params.seriesData.length ? '：' + params.seriesData[0].data :
-												'')
-										);
-									}
-								}
-							},
-							// prettier-ignore
-							data: ['20:00', '22:00', '00:00', '02:00', '04:00', '06:00', '08:00']
-						},
+					xAxis: [
 						{
 							type: 'category',
 							axisTick: {
@@ -484,14 +466,43 @@
 							},
 							// prettier-ignore
 							data: ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00']
-						}
+						},
+						{
+								type: 'category',
+								axisTick: {
+									alignWithLabel: true
+								},
+								axisLine: {
+									onZero: false,
+									lineStyle: {
+										color: this.$store.state.getTextColor
+									}
+								},
+								axisPointer: {
+									label: {
+										formatter: function(params) {
+											return (
+												'Precipitation  ' +
+												params.value +
+												(params.seriesData.length ? '：' + params.seriesData[0].data :
+													'')
+											);
+										}
+									}
+								},
+								// prettier-ignore
+								data: ['20:00', '22:00', '00:00', '02:00', '04:00', '06:00', '08:00']
+							},
 					],
 					yAxis: [{
 						type: 'value',
 						splitLine: this.getSplitLine(),
+						axisLabel: {
+							color: this.$store.state.getTextColor
+						}
 					}],
 					series: [{
-							name: 'A',
+							name: 'Previous Shift',
 							type: 'line',
 							xAxisIndex: 1,
 							smooth: false,
@@ -506,7 +517,7 @@
 							]
 						},
 						{
-							name: 'B',
+							name: 'Current Shift',
 							type: 'line',
 							itemStyle: {
 								color: 'rgba(12, 231, 255, 1.0)'

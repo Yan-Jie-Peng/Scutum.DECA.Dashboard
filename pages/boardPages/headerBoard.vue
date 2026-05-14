@@ -159,4 +159,7 @@
     padding-bottom: 20px;
     box-sizing: border-box;
 	}
+	.screen-wrapper-1 .board-name{
+		top:14px
+	}
 </style>

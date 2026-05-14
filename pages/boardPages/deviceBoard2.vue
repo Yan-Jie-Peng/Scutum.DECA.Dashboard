@@ -224,7 +224,8 @@
 				deviceList: [],
 				WorkOrderList: [],
 				currentSkin: uni.getStorageSync('currentSkin') ? uni.getStorageSync('currentSkin') : 2, //1 深色 ；2 浅色
-				boardName: ""
+				boardName: "",
+				AreaCode:""
 			};
 		},
 		computed: {
@@ -246,6 +247,7 @@
 		},
 		onLoad(option) {
 			this.boardName = option.name
+			this.AreaCode=option.AreaCode
 		},
 		mounted() {
 			// 使用严谨的渲染顺序：先恢复比例1:1加载图表，再进行自适应拉伸
@@ -604,7 +606,7 @@
 						radius: "130%",
 						center: ["50%", "70%"],
 						axisTick: {
-							show: false,//刻度线
+							show: false, //刻度线
 							distance: 0,
 							lineStyle: {
 								width: 1,
@@ -688,105 +690,111 @@
 				let optionsTimeState = JSON.parse(JSON.stringify(options))
 				optionsTimeState.series[0].axisLine.lineStyle.color = [
 					[0.72, "#ff4b54"],
-					[0.85, "#ffd23e"],//黄字 #e7be38
+					[0.85, "#ffd23e"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
-				optionsTimeState.series[0].data[0].value=80//值
-				optionsTimeState.series[0].detail.textStyle.color='#e7be38'//字颜色
-				optionsTimeState.series[0].axisLabel.formatter=function(v) {
-						switch (v + "") {
-							case "0":
-								return "0";
-							case "20":
-								return "20";
-							case "40":
-								return "40";
-							case "60":
-								return "60";
-							case "80":
-								return "80";
-							case "100":
-								return "100";
-						}
+				optionsTimeState.series[0].data[0].value = 80 //值
+				optionsTimeState.series[0].detail.textStyle.color = '#e7be38' //字颜色
+				optionsTimeState.series[0].axisLabel.formatter = function(v) {
+					switch (v + "") {
+						case "0":
+							return "0";
+						case "20":
+							return "20";
+						case "40":
+							return "40";
+						case "60":
+							return "60";
+						case "80":
+							return "80";
+						case "100":
+							return "100";
 					}
+				}
 				if (this.charts.timeState) {
 					this.charts.timeState.setOption(optionsTimeState)
-					return
+
+				} else {
+
+					chartNodeTimeState.init(echarts, chart => {
+						chart.setOption(optionsTimeState)
+						this.charts.timeState = chart;
+					})
 				}
-				chartNodeTimeState.init(echarts, chart => {
-					chart.setOption(optionsTimeState)
-					this.charts.timeState = chart;
-				})
 				//性能开动率 
 				const chartNodePerformance = this.getChartRef('performanceState');
 				if (!chartNodePerformance || !chartNodePerformance.init) return;
 				let optionsPerformance = JSON.parse(JSON.stringify(options))
 				optionsPerformance.series[0].axisLine.lineStyle.color = [
 					[0.85, "#ff4b54"],
-					[0.92, "#ffd23e"],//黄字 #e7be38
+					[0.92, "#ffd23e"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
-				optionsPerformance.series[0].data[0].value=92//值
-				optionsPerformance.series[0].detail.textStyle.color='#07a16e'//字颜色
-				optionsPerformance.series[0].axisLabel.formatter=function(v) {
-						switch (v + "") {
-							case "0":
-								return "0";
-							case "20":
-								return "20";
-							case "40":
-								return "40";
-							case "60":
-								return "60";
-							case "80":
-								return "80";
-							case "100":
-								return "100";
-						}
+				optionsPerformance.series[0].data[0].value = 92 //值
+				optionsPerformance.series[0].detail.textStyle.color = '#07a16e' //字颜色
+				optionsPerformance.series[0].axisLabel.formatter = function(v) {
+					switch (v + "") {
+						case "0":
+							return "0";
+						case "20":
+							return "20";
+						case "40":
+							return "40";
+						case "60":
+							return "60";
+						case "80":
+							return "80";
+						case "100":
+							return "100";
 					}
+				}
 				if (this.charts.performanceState) {
 					this.charts.performanceState.setOption(optionsPerformance)
-					return
+
+				} else {
+					chartNodePerformance.init(echarts, chart => {
+						chart.setOption(optionsPerformance)
+						this.charts.performanceState = chart;
+					})
+
 				}
-				chartNodePerformance.init(echarts, chart => {
-					chart.setOption(optionsPerformance)
-					this.charts.performanceState = chart;
-				})
 				//稼动率
 				const chartNode = this.getChartRef('chartOee');
 				if (!chartNode || !chartNode.init) return;
 				let optionsOee = JSON.parse(JSON.stringify(options))
 				optionsOee.series[0].axisLine.lineStyle.color = [
 					[0.85, "#ff4b54"],
-					[0.93, "#ffd23e"],//黄字 #e7be38
+					[0.93, "#ffd23e"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
-				optionsOee.series[0].data[0].value=94//值
-				optionsOee.series[0].detail.textStyle.color='#07a16e'//字颜色
-				optionsOee.series[0].axisLabel.formatter=function(v) {
-						switch (v + "") {
-							case "0":
-								return "0";
-							case "20":
-								return "20";
-							case "40":
-								return "40";
-							case "60":
-								return "60";
-							case "80":
-								return "80";
-							case "100":
-								return "100";
-						}
+				optionsOee.series[0].data[0].value = 94 //值
+				optionsOee.series[0].detail.textStyle.color = '#07a16e' //字颜色
+				optionsOee.series[0].axisLabel.formatter = function(v) {
+					switch (v + "") {
+						case "0":
+							return "0";
+						case "20":
+							return "20";
+						case "40":
+							return "40";
+						case "60":
+							return "60";
+						case "80":
+							return "80";
+						case "100":
+							return "100";
 					}
+				}
 				if (this.charts.chartOee) {
 					this.charts.chartOee.setOption(optionsOee)
-					return
+
+				} else {
+
+					chartNode.init(echarts, chart => {
+						chart.setOption(optionsOee)
+						this.charts.chartOee = chart;
+					})
 				}
-				chartNode.init(echarts, chart => {
-					chart.setOption(optionsOee)
-					this.charts.chartOee = chart;
-				})
 			},
 			initStateChart(num1, num2, num3, num4) {
 				return
@@ -968,13 +976,19 @@
 					if (res.data.status == 200) {
 						let result = JSON.parse(res.data.data).Collection
 						if (result.length > 0) {
+							let obj=result.find(a=>{
+								return a.AreaCode==this.AreaCode
+							})
+							if(!obj){
+								this.loadingDevice = false
+								return
+							}
 							let areaId = result[0].AreaId
-							let url = "/Api/FactoryModel/GetWorkCenterSummaryByAreaId?areaId=" + areaId
+							let url = "/Api/FactoryModel/GetWorkCenterSummaryByAreaId?areaId=" + obj.AreaId
 							this.$http.post(url).then(res1 => {
 								this.loadingDevice = false
 								if (res1.data.status == 200) {
 									let result1 = JSON.parse(res1.data.data)
-									console.log(result1)
 									// 3010 待机;3020 生产; 3030 故障; 3040 离线
 									let state_3010 = result1.filter(a => {
 										return a.WorkCenterStatus == 3010
@@ -1134,14 +1148,6 @@
 		align-items: center;
 	}
 
-	.table-head {
-		font-weight: bold;
-		background-color: #edf3fa;
-	}
-
-	.screen-wrapper-2 .table-head {
-		color: #000;
-	}
 
 	.chart-content {
 		margin-top: 40px;
