@@ -1,6 +1,6 @@
 <template>
 	<view :class="'screen-wrapper '+'screen-wrapper-'+currentSkin" :style="{opacity:showPage?1:0}">
-		<view class="dashboard-container" :style="scaleStyle">
+		<view :class="showSubtitle?'dashboard-container-subtitle dashboard-container':'dashboard-container'" :style="scaleStyle">
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
 			left: 0;top:0px;transform: rotateX(180deg);"></image>
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
@@ -151,6 +151,7 @@
 			</view>
 			</view>
 		</view>
+			<subtitle @visibleSubtitle="setVisibleSubtitle"></subtitle>
 	</view>
 </template>
 
@@ -251,6 +252,7 @@
 				deviceList: [],
 				WorkOrderList: [],
 				currentSkin: uni.getStorageSync('currentSkin') ? uni.getStorageSync('currentSkin') : 2, //1 深色 ；2 浅色
+				showSubtitle:false,
 			};
 		},
 		computed: {
@@ -293,6 +295,9 @@
 			Object.values(this.charts).forEach(chart => chart && chart.dispose());
 		},
 		methods: {
+			setVisibleSubtitle(val){
+				this.showSubtitle=val
+			},
 			updateSkin() {
 				this.charts.energy.setOption(optionLine2())
 				

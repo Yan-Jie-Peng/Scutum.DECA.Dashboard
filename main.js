@@ -5,13 +5,15 @@ import uniPopup from '@/js_sdk/uni-popup/uni-popup.vue'
 import uniPopupMessage from '@/js_sdk/uni-popup/uni-popup-message.vue'
 import i18n from './common/lang/index'
 import headerBoard from '@/pages/boardPages/headerBoard.vue'
-
+import subtitle from '@/pages/boardPages/subtitle.vue'
+import moment from './common/js/moment.js'
 import {
 		errorMsg,getPathByFile,getPathByServerPath,getRandomInRange,
 	getDaysBetween,groupArr,getRandomColor} from "@/common/js/tools.js";
 Vue.component('uniPopup', uniPopup)
 Vue.component('uniPopupMessage', uniPopupMessage)
 Vue.component('headerBoard', headerBoard)
+Vue.component('subtitle', subtitle)
 import store from './store/index.js'
 Vue.prototype.$store = store;
 Vue.config.productionTip = false
@@ -26,6 +28,7 @@ Vue.prototype.$getDaysBetween = getDaysBetween
 Vue.prototype.$groupArr = groupArr
 Vue.prototype.$getPathByServerPath = getPathByServerPath
 Vue.prototype.$getRandomColor = getRandomColor
+Vue.prototype.$moment = moment
 // 获取manifest.json文件里的版本号.
 //#ifdef APP-PLUS
 //#endif

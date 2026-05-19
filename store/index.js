@@ -65,6 +65,8 @@ const store = new Vuex.Store({
 		currentSkin:uni.getStorageSync('currentSkin')?uni.getStorageSync('currentSkin'):2,//1 深色 ；2 浅色;默认浅色
 		getTextColor:uni.getStorageSync('currentSkin')==1?'#8fa0b5':'#42567e',//1 深色 ；2 浅色;默认浅色
 		getLineColor:uni.getStorageSync('currentSkin')==1?'#26354c':'#e8e9eb',//1 深色 ；2 浅色;默认浅色
+		PeriodTime:5000,//定时刷新kpi曲线图数据的频率
+		dailyTime:5000,//定时刷新kpi数据的频率
 	},
 	mutations: {
 		onLaunchSuccess() {

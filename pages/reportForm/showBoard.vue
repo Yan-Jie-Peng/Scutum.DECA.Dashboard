@@ -332,7 +332,7 @@
 							url = "/pages/boardPages/OverviewBoard?name=WuJinTotal";
 							break;
 						case "ZhuSuTotal":
-							url = "/pages/boardPages/OverviewBoard?name=ZhuSuTotal";
+							url = "/pages/boardPages/OverviewBoard?name=ZhuSuTotal&&AreaCode=ZSCJ";
 							break;
 						case "ZiDongTotal":
 							url = "/pages/boardPages/OverviewBoard?name=ZiDongTotal";
@@ -394,7 +394,7 @@
 				let doc = this
 				// 1. 创建下载任务
 				doc.showPopDownLoad = true
-				let downUrl = "file://10.0.2.230/mes/KanBan_APP/TV.apk" //'http://192.168.2.199:8081/static/TV.apk'
+				let downUrl = "http://192.168.76.110/TV.apk" //'http://192.168.2.199:8081/static/TV.apk'
 				let lastDownloadedSize = 0; // 记录上次下载的数据量
 				let hasProgressed = false; // 是否有进度产生的标志
 				clearTimeout(timeoutTimer);

@@ -1,6 +1,7 @@
 <template>
 	<view :class="'screen-wrapper '+'screen-wrapper-'+currentSkin" :style="{opacity:showPage?1:0}">
-		<view class="dashboard-container" :style="scaleStyle">
+		<view :class="showSubtitle?'dashboard-container-subtitle dashboard-container':'dashboard-container'"
+			:style="scaleStyle">
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
 			left: 0;top:0px;transform: rotateX(180deg);"></image>
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
@@ -222,6 +223,7 @@
 				</view>
 			</view>
 		</view>
+		<subtitle @visibleSubtitle="setVisibleSubtitle"></subtitle>
 	</view>
 </template>
 
@@ -232,6 +234,8 @@
 	let timerOutPut;
 	let timerAlarm;
 	let timerDefectType;
+	let timerPeriod;
+	let timerDaily;
 	let durationTime0 = 5000;
 	import moment from "@/common/js/moment.js"
 	let logImg = require("@/common/images/JinLian.png")
@@ -327,7 +331,11 @@
 				deviceList: [],
 				WorkOrderList: [],
 				currentSkin: 2, //1 深色 ；2 浅色
-				boardName: ""
+				boardName: "",
+				showSubtitle: false,
+				AreaList: [],
+				AreaCode: '',
+				AreaId: ""
 			};
 		},
 		computed: {
@@ -350,6 +358,8 @@
 		},
 		onLoad(option) {
 			this.boardName = option.name
+			this.AreaCode = option.AreaCode
+
 		},
 		mounted() {
 			this.currentSkin = uni.getStorageSync('currentSkin') ? uni.getStorageSync('currentSkin') : 2
@@ -369,13 +379,124 @@
 		beforeUnmount() {
 			uni.$off('changeSkin')
 			this.stopRolling();
+			if (timerPeriod) {
+				clearTimeout(timerPeriod)
+			}
+			if (timerDaily) {
+				clearTimeout(timerDaily)
+			}
 		},
 		beforeDestroy() {
 			this.stopRolling();
 			uni.offWindowResize(this.reRenderScaleAndCharts);
 			Object.values(this.charts).forEach(chart => chart && chart.dispose());
+			if (timerPeriod) {
+				clearTimeout(timerPeriod)
+			}
+			if (timerDaily) {
+				clearTimeout(timerDaily)
+			}
 		},
 		methods: {
+			getArea() {
+				if (!this.AreaCode) {
+					return
+				}
+				this.$http.post("/api/FactoryModel/GetAreaList", "{}").then(res => {
+					if (res.data.status == 200) {
+						let result = JSON.parse(res.data.data).Collection
+						this.AreaList = result
+						let obj = this.AreaList.find(a => {
+							return a.AreaCode == this.AreaCode
+						})
+						if (!obj) {
+							return
+						} else {
+							this.AreaId = obj.AreaId
+							this.getAreaDailyKpi()
+							this.getAreaPeriodKpi()
+						}
+					}
+				})
+			},
+			getAreaDailyKpi() {
+
+			},
+			getAreaPeriodKpi() {
+				let start = this.$moment().add(-6, "days").format("YYYY-MM-DD")
+				let end = this.$moment().format("YYYY-MM-DD")
+				return new Promise(resolve => {
+					this.$http.post("/api/PerfAnalysis/GetAreaPeriodKpi?areaId=" + this.AreaId +
+						"&beginDateTime=" + start + "&endDateTime=" + end).then(res => {
+						if (timerPeriod) {
+							clearTimeout(timerPeriod)
+						}
+						timerPeriod = setTimeout(() => {
+							this.getAreaPeriodKpi()
+						}, this.$store.state.PeriodTime)
+						if (res.data.status == 200) {
+							let result = JSON.parse(res.data.data)
+							console.log(result)
+							let dataX = this.$getDaysBetween(start, end)
+							let dataX1 = []
+							let dataY_Oee = []
+							let dataY_good=[]
+							let dataY_RealQty=[]
+							let dataY_Availability=[]
+							let dataY_Performance=[] 
+							dataX.forEach(item0 => {
+								dataX1.push(this.$moment(item0).format("MM/DD"))
+								let obj = result.find(a => {
+									return this.$moment(a.StatsDate).format(
+										"YYYY-MM-DD") ==
+										item0
+								})
+								if (obj) {
+									dataY_Oee.push(parseFloat((obj.Oee).toFixed(1)))
+									dataY_good.push(parseFloat((obj.QualityRate).toFixed(1)))
+									dataY_RealQty.push(parseFloat((obj.RealQty)))
+									dataY_Availability.push(parseFloat((obj.AvailabilityRate)))
+									dataY_Performance.push(parseFloat((obj.PerformanceRate)))
+								} else {
+									dataY_Oee.push(0)
+									dataY_good.push(0)
+									dataY_RealQty.push(0)
+									dataY_Availability.push(0)
+									dataY_Performance.push(0)
+								}
+							})
+							//稼动率
+							this.charts.oee.setOption({
+								xAxis: {
+									data: dataX1,
+								},
+								series: [{
+									data: dataY_Oee
+								}]
+							});
+							//良品率
+								this.charts.goodRate.setOption({
+								xAxis: {
+									data: dataX1,
+								},
+								series: [{
+									data: dataY_good
+								}]
+							});
+							//产量趋势
+							this.getOutputData(dataX1,dataY_RealQty)
+							//时间开动率趋势
+							this.getTimeOeeData(dataX1,dataY_Availability)
+							//性能开动率
+							this.getPerformanceOeeData(dataX1,dataY_Performance)
+						}
+					})
+				})
+
+			},
+			setVisibleSubtitle(val) {
+				this.showSubtitle = val
+			},
 			updateSkin() {
 				this.initTotalChart()
 				this.charts.oee.setOption({
@@ -404,7 +525,8 @@
 					},
 					series: [{
 						itemStyle: {
-							color: this.currentSkin == 1 ?  this.$store.state.barBackDark :  this.$store.state.barBackLight,
+							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store
+								.state.barBackLight,
 							borderRadius: 0
 						},
 					}, ]
@@ -422,7 +544,8 @@
 					},
 					series: [{
 						itemStyle: {
-							color: this.currentSkin == 1 ?  this.$store.state.barBackDark :  this.$store.state.barBackLight,
+							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store
+								.state.barBackLight,
 							borderRadius: 0
 						},
 					}, ]
@@ -440,7 +563,8 @@
 					},
 					series: [{
 						itemStyle: {
-							color: this.currentSkin == 1 ?  this.$store.state.barBackDark :  this.$store.state.barBackLight,
+							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store
+								.state.barBackLight,
 							borderRadius: 0
 						},
 					}, ]
@@ -467,7 +591,8 @@
 					},
 					series: [{
 						itemStyle: {
-							color: this.currentSkin == 1 ?  this.$store.state.barBackDark :  this.$store.state.barBackLight,
+							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store
+								.state.barBackLight,
 							borderRadius: 0
 						},
 						label: {
@@ -570,35 +695,29 @@
 					console.error('获取系统尺寸失败', e);
 				}
 			},
-			//获取两个日期之间所有的日期
-			getDaysBetween(startDate, endDate) {
-				let daysList = [];
-				let SDate = moment(startDate);
-				let EDate = moment(endDate);
-				let xt;
-				daysList.push(SDate.format("YYYY-MM-DD"));
-				while (SDate.add(1, "days").isBefore(EDate)) { // 注意这里add方法处理后SDate对象已经改变。      
-					daysList.push(SDate.format("YYYY-MM-DD"));
-				}
-				daysList.push(EDate.format("YYYY-MM-DD"));
-				return daysList
-			},
+			
 			initAllCharts() {
+				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
+				let end = moment().format("YYYY-MM-DD")
+				let dateArr = this.$getDaysBetween(start, end)
+				let arrX = []
+				dateArr.forEach(item => {
+					arrX.push(moment(item).format("MM/DD"))
+				})
 				this.initTotalChart()
 				this.initOEEChart([], [])
-				this.initOutputChart([], []);
+				this.initOutputChart(arrX, []);
 				this.initgoodRateChart();
 				this.initAndonChart();
 				this.initAlarmChart();
 				this.initDefectTypeChart();
-				this.getDevices(1)
 				// this.getWorkerOrder()
+				this.getArea()
 			},
 			getImg(item) {
 				let EqImage = this.$getPathByServerPath(item)
 				return EqImage
 			},
-
 			// getWorkerOrder() {
 			// 	var doc = this;
 			// 	var sortFilter = {};
@@ -899,7 +1018,7 @@
 							},
 						],
 						center: ["50%", "50%"],
-						radius: 80,
+						radius: 70,
 						splitNumber: 4,
 						splitArea: {
 							// 坐标轴在 grid 区域中的分隔区域，默认不显示。
@@ -907,7 +1026,8 @@
 							areaStyle: {
 								// 分隔区域的样式设置。
 								color: ["rgba(0,0,0,0)",
-								"rgba(100,100,100,0.1)"], // 分隔区域颜色。分隔区域会按数组中颜色的顺序依次循环设置颜色。默认是一个深浅的间隔色。
+									"rgba(100,100,100,0.1)"
+								], // 分隔区域颜色。分隔区域会按数组中颜色的顺序依次循环设置颜色。默认是一个深浅的间隔色。
 							},
 						},
 						name: {
@@ -1025,104 +1145,59 @@
 						}]
 					});
 					this.charts.oee = chart;
-					this.getOeeData()
+					// this.getOeeData()
 				});
 			},
 			//产量趋势
-			getOutputData() {
-				if (timerOutPut) {
-					clearTimeout(timerOutPut)
-				}
-				timerOutPut = setTimeout(() => {
-					this.getOutputData()
-				}, durationTime0)
-				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
-				let end = moment().format("YYYY-MM-DD")
-				let dateArr = this.$getDaysBetween(start, end)
-
-				let url = "/api/PerfAnalysis/getEqOutPutStatistic?beginDateTime=" + start + "&endDateTime=" +
-					end + "&eqId=0"
-				this.$http
-					.post(url)
-					.then(res => {
-						if (res.data.status == 200) {
-							let result0 = JSON.parse(res.data.data)
-							let dataList = result0
-							let arrX = []
-							let arrY = []
-							dateArr.forEach(item => {
-								arrX.push(moment(item).format("MM/DD"))
-								let arr = dataList.filter(a => {
-									return moment(a.Day).format("YYYY-MM-DD") == item
-								})
-								let numAll = 0
-								arr.forEach(a => {
-									numAll = numAll + parseFloat((a.CycleCount).toFixed(1))
-								})
-								let avg = arr.length == 0 ? 0 : numAll / arr.length
-								arrY.push(parseFloat(avg.toFixed(1)))
+			getOutputData(arrX,arrY) {
+					let maxY = Math.max(...arrY) * 1
+					let maxArr = []
+					arrY.forEach(a => {
+						maxArr.push(maxY)
+					})
+					let symbolY = []
+					arrY.forEach(a => {
+						if (a > 0) {
+							symbolY.push({
+								value: a,
+								symbol: 'rect',
+								symbolSize: [15, 3],
+								symbolOffset: [0, -5],
+								symbolPosition: 'end',
+				
 							})
-							arrY = [200, 330, 305, 360, 300, 440, 370] ///////
-							let maxY = Math.max(...arrY) * 1.1
-							let maxArr = []
-							arrY.forEach(a => {
-								maxArr.push(maxY)
+						} else {
+							symbolY.push({
+								value: a,
+								symbol: 'rect',
+								symbolSize: [15, 3],
+								symbolOffset: [0, -1],
+								symbolPosition: 'end',
+				
 							})
-							let symbolY = []
-							arrY.forEach(a => {
-								if (a > 0) {
-									symbolY.push({
-										value: a,
-										symbol: 'rect',
-										symbolSize: [15, 3],
-										symbolOffset: [0, -5],
-										symbolPosition: 'end',
-
-									})
-								} else {
-									symbolY.push({
-										value: a,
-										symbol: 'rect',
-										symbolSize: [15, 3],
-										symbolOffset: [0, -1],
-										symbolPosition: 'end',
-
-									})
-								}
-							})
-							this.charts.output.setOption({
-								xAxis: {
-									data: arrX,
-								},
-								series: [{
-										data: maxArr
-									},
-									{
-										data: arrY
-									},
-									{ //顶部的白色横杠
-										data: symbolY,
-									},
-								]
-							});
 						}
 					})
+					this.charts.output.setOption({
+						xAxis: {
+							data: arrX,
+						},
+						series: [{
+								data: maxArr
+							},
+							{
+								data: arrY
+							},
+							{ //顶部的白色横杠
+								data: symbolY,
+							},
+						]
+					});
 			},
 			//时间开动率趋势
-			getTimeOeeData() {
-				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
-				let end = moment().format("YYYY-MM-DD")
-				let dateArr = this.$getDaysBetween(start, end)
-				let arrX = []
-				let arrY = []
-				dateArr.forEach(item => {
-					arrX.push(moment(item).format("MM/DD"))
-				})
-							arrY = [90, 95, 92, 95, 93, 91, 90] ///////
-							let maxY = 100 
+			getTimeOeeData(arrX,arrY) {
 				let maxArr = []
 				arrY.forEach(a => {
-					maxArr.push(maxY)
+					maxArr.push(100)
 				})
 				let symbolY = []
 				arrY.forEach(a => {
@@ -1163,20 +1238,10 @@
 				});
 			},
 			// 性能开动率趋势 
-			getPerformanceOeeData() {
-				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
-				let end = moment().format("YYYY-MM-DD")
-				let dateArr = this.$getDaysBetween(start, end)
-				let arrX = []
-				let arrY = []
-				dateArr.forEach(item => {
-					arrX.push(moment(item).format("MM/DD"))
-				})
-							arrY = [90, 95, 92, 95, 93, 91, 90] ///////
-							let maxY = 100 
+			getPerformanceOeeData(arrX,arrY) {
 				let maxArr = []
 				arrY.forEach(a => {
-					maxArr.push(maxY)
+					maxArr.push(100)
 				})
 				let symbolY = []
 				arrY.forEach(a => {
@@ -1219,14 +1284,14 @@
 			initOutputChart(dataX, dataY) {
 				// let dataY1 = [350, 360, 300, 380, 340, 350, 400]
 				let dataY1 = [0, 0, 0, 0, 0, 0, 0]
-				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
-				let end = moment().format("YYYY-MM-DD")
-				let dateArr = this.$getDaysBetween(start, end)
-				let arrX = []
-				dateArr.forEach(item => {
-					arrX.push(moment(item).format("MM/DD"))
-				})
-				dataX = arrX
+				// let start = moment().add(-6, 'days').format("YYYY-MM-DD")
+				// let end = moment().format("YYYY-MM-DD")
+				// let dateArr = this.$getDaysBetween(start, end)
+				// let arrX = []
+				// dateArr.forEach(item => {
+				// 	arrX.push(moment(item).format("MM/DD"))
+				// })
+				// dataX = arrX
 				let option = {
 					grid: this.getCommonGrid(),
 					animation: false,
@@ -1236,7 +1301,7 @@
 						axisLabel: {
 							color: this.$store.state.getTextColor
 						}
-					},
+					},					
 					yAxis: {
 						type: 'value',
 						axisLabel: {
@@ -1251,7 +1316,8 @@
 							barWidth: '25%',
 							barGap: '-100%', // 调整柱形间的距离
 							itemStyle: {
-								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store.state.barBackLight,
+								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store.state
+									.barBackLight,
 								borderRadius: 0
 							},
 							z: 1
@@ -1297,28 +1363,30 @@
 				chartNodeOutput.init(echarts, chart => {
 					chart.setOption(option);
 					this.charts.output = chart;
-					this.getOutputData()
+					// this.getOutputData()
 				});
 				//时间开动率趋势
 				const chartNodeTimeOee = this.getChartRef('timeOeeChart');
 				if (!chartNodeTimeOee || !chartNodeTimeOee.init) return;
-				let option1=JSON.parse(JSON.stringify(option))
-				option1.yAxis.axisLabel.formatter='{value}%'
+				let option1 = JSON.parse(JSON.stringify(option))
+				option1.yAxis.max=100
+				option1.yAxis.axisLabel.formatter = '{value}%'
 				chartNodeTimeOee.init(echarts, chart => {
 					chart.setOption(option1);
 					this.charts.timeOee = chart;
-					this.getTimeOeeData()
+					// this.getTimeOeeData()
 				});
 				//性能开动率趋势
 
 				const chartNodePerformance = this.getChartRef('performanceChart');
 				if (!chartNodePerformance || !chartNodePerformance.init) return;
-				let option2=JSON.parse(JSON.stringify(option))
-				option2.yAxis.axisLabel.formatter='{value}%'
+				let option2 = JSON.parse(JSON.stringify(option))
+				option2.yAxis.max=100
+				option2.yAxis.axisLabel.formatter = '{value}%'
 				chartNodePerformance.init(echarts, chart => {
 					chart.setOption(option2);
 					this.charts.performanceOee = chart;
-					this.getPerformanceOeeData()
+					// this.getPerformanceOeeData()
 				});
 			},
 			initgoodRateChart() {
@@ -1357,7 +1425,8 @@
 							},
 						},
 						series: [{
-							data: [80, 85, 72, 80, 88, 96, 90],
+							// data: [80, 85, 72, 80, 88, 96, 90],
+							data: [0, 0, 0, 0, 0, 0, 0],
 							type: 'line',
 							smooth: true,
 							symbol: 'none',
@@ -1448,7 +1517,8 @@
 							barWidth: '25%',
 							barGap: '-100%', // 调整柱形间的距离
 							itemStyle: {
-								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store.state.barBackLight,
+								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this
+									.$store.state.barBackLight,
 								borderRadius: [1, 1, 1, 1]
 							},
 							label: {
@@ -1887,6 +1957,10 @@
 		transform-origin: center center;
 		padding: 20px 45px;
 		box-sizing: border-box;
+	}
+
+	.dashboard-container-subtitle {
+		padding-bottom: 60px;
 	}
 
 	.header {

@@ -1,6 +1,6 @@
 <template>
 	<view :class="'screen-wrapper '+'screen-wrapper-'+currentSkin" :style="{opacity:showPage?1:0}">
-		<view class="dashboard-container" :style="scaleStyle">
+		<view :class="showSubtitle?'dashboard-container-subtitle dashboard-container':'dashboard-container'" :style="scaleStyle">
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
 			left: 0;top:0px;transform: rotateX(180deg);"></image>
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
@@ -155,6 +155,7 @@
 				</view>
 			</view>
 		</view>
+			<subtitle @visibleSubtitle="setVisibleSubtitle"></subtitle>
 	</view>
 </template>
 
@@ -200,6 +201,7 @@
 				list1: [{}, {}],
 				loadingDevice: true,
 				startIndex: 0,
+				visibleNum:20,//每页显示多少条设备数据
 				// 定时器引用
 				timer: null,
 				// 轮播间隔（毫秒）
@@ -225,20 +227,23 @@
 				WorkOrderList: [],
 				currentSkin: uni.getStorageSync('currentSkin') ? uni.getStorageSync('currentSkin') : 2, //1 深色 ；2 浅色
 				boardName: "",
-				AreaCode:""
+				AreaCode: "",
+				AreaList: [],
+				AreaId: "",
+				showSubtitle:false,
 			};
 		},
 		computed: {
 			displayList() {
 				const len = this.deviceList.length;
 				// 1. 如果长度小于等于20，直接返回全部
-				if (len <= 20) {
+				if (len <= this.visibleNum) {
 					return this.deviceList;
 				}
 
 				// 2. 如果超过20个，利用取模运算实现循环读取
 				const result = [];
-				for (let i = 0; i < 20; i++) {
+				for (let i = 0; i < this.visibleNum; i++) {
 					const targetIndex = (this.startIndex + i) % len;
 					result.push(this.deviceList[targetIndex]);
 				}
@@ -247,7 +252,7 @@
 		},
 		onLoad(option) {
 			this.boardName = option.name
-			this.AreaCode=option.AreaCode
+			this.AreaCode = option.AreaCode
 		},
 		mounted() {
 			// 使用严谨的渲染顺序：先恢复比例1:1加载图表，再进行自适应拉伸
@@ -272,6 +277,9 @@
 			Object.values(this.charts).forEach(chart => chart && chart.dispose());
 		},
 		methods: {
+			setVisibleSubtitle(val){
+				this.showSubtitle=val
+			},
 			updateSkin() {
 				this.initOeeChart()
 				this.initStateChart(this.state_3010_len, this.state_3020_len, this.state_3030_len, this.state_3040_len)
@@ -357,7 +365,7 @@
 				this.initOeeChart();
 				this.initStateChart(this.state_3010_len, this.state_3020_len, this.state_3030_len, this.state_3040_len)
 				this.initAlarmChart();
-				this.getDevices(1)
+				this.getArea()
 				// this.getWorkerOrder()
 			},
 			getImg(item) {
@@ -372,10 +380,10 @@
 					clearTimeout(this.timer)
 				}
 				this.timer = setInterval(() => {
-					if (this.startIndex + 20 >= this.deviceList.length) {
+					if (this.startIndex + this.visibleNum >= this.deviceList.length) {
 						this.startIndex = 0;
 					} else {
-						this.startIndex += 1;
+						this.startIndex += this.visibleNum;
 					}
 				}, this.intervalDevice);
 			},
@@ -872,6 +880,25 @@
 					this.charts.stateOee = chart;
 				})
 			},
+			getArea() {
+				this.$http.post("/api/FactoryModel/GetAreaList", "{}").then(res => {
+					if (res.data.status == 200) {
+						let result = JSON.parse(res.data.data).Collection
+						this.AreaList = result
+						let obj = this.AreaList.find(a => {
+							return a.AreaCode == this.AreaCode
+						})
+						if (!obj) {
+							this.loadingDevice = false
+							return
+						} else {
+							this.AreaId = obj.AreaId
+							this.getDevices(1)
+						}
+
+					}
+				})
+			},
 			getDevices(n) {
 				// let testData = [{
 				// 	WorkCenterName: "1#机台",
@@ -966,58 +993,44 @@
 				// }]
 				// this.deviceList = testData
 
-				if (timerDevice) {
-					clearTimeout(timerDevice)
-				}
-				timerDevice = setTimeout(() => {
-					this.getDevices()
-				}, durationTime0)
-				this.$http.post("/api/FactoryModel/GetAreaList", "{}").then(res => {
-					if (res.data.status == 200) {
-						let result = JSON.parse(res.data.data).Collection
-						if (result.length > 0) {
-							let obj=result.find(a=>{
-								return a.AreaCode==this.AreaCode
-							})
-							if(!obj){
-								this.loadingDevice = false
-								return
-							}
-							let areaId = result[0].AreaId
-							let url = "/Api/FactoryModel/GetWorkCenterSummaryByAreaId?areaId=" + obj.AreaId
-							this.$http.post(url).then(res1 => {
-								this.loadingDevice = false
-								if (res1.data.status == 200) {
-									let result1 = JSON.parse(res1.data.data)
-									// 3010 待机;3020 生产; 3030 故障; 3040 离线
-									let state_3010 = result1.filter(a => {
-										return a.WorkCenterStatus == 3010
-									})
-									let state_3020 = result1.filter(a => {
-										return a.WorkCenterStatus == 3020
-									})
-									let state_3030 = result1.filter(a => {
-										return a.WorkCenterStatus == 3030
-									})
-									let state_3040 = result1.filter(a => {
-										return a.WorkCenterStatus == 3040
-									})
-									this.state_3010_len = state_3010.length
-									this.state_3020_len = state_3020.length
-									this.state_3030_len = state_3030.length
-									this.state_3040_len = state_3040.length
-									this.initStateChart(this.state_3010_len, this.state_3020_len, this
-										.state_3030_len, this.state_3040_len)
-									this.deviceList = result1
-									if (n == 1) {
-										this.startRolling();
-									}
-								}
-							}).catch(e => {
-								this.loadingDevice = false
-							})
+
+				let url = "/Api/FactoryModel/GetWorkCenterSummaryByAreaId?areaId=" + this.AreaId
+				this.$http.post(url).then(res1 => {
+					if (timerDevice) {
+						clearTimeout(timerDevice)
+					}
+					timerDevice = setTimeout(() => {
+						this.getDevices()
+					}, durationTime0)
+					this.loadingDevice = false
+					if (res1.data.status == 200) {
+						let result1 = JSON.parse(res1.data.data)
+						// 3010 待机;3020 生产; 3030 故障; 3040 离线
+						let state_3010 = result1.filter(a => {
+							return a.WorkCenterStatus == 3010
+						})
+						let state_3020 = result1.filter(a => {
+							return a.WorkCenterStatus == 3020
+						})
+						let state_3030 = result1.filter(a => {
+							return a.WorkCenterStatus == 3030
+						})
+						let state_3040 = result1.filter(a => {
+							return a.WorkCenterStatus == 3040
+						})
+						this.state_3010_len = state_3010.length
+						this.state_3020_len = state_3020.length
+						this.state_3030_len = state_3030.length
+						this.state_3040_len = state_3040.length
+						this.initStateChart(this.state_3010_len, this.state_3020_len, this
+							.state_3030_len, this.state_3040_len)
+						this.deviceList = result1
+						if (n == 1) {
+							this.startRolling();
 						}
 					}
+				}).catch(e => {
+					this.loadingDevice = false
 				})
 			},
 
