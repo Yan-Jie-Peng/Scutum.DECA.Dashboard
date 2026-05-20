@@ -1,6 +1,7 @@
 <template>
 	<view :class="'screen-wrapper '+'screen-wrapper-'+currentSkin" :style="{opacity:showPage?1:0}">
-		<view :class="showSubtitle?'dashboard-container-subtitle dashboard-container':'dashboard-container'" :style="scaleStyle">
+		<view :class="showSubtitle?'dashboard-container-subtitle dashboard-container':'dashboard-container'"
+			:style="scaleStyle">
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
 			left: 0;top:0px;transform: rotateX(180deg);"></image>
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
@@ -30,21 +31,30 @@
 						<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 15px 15px; ">
 							<view class="kpi-title">平均故障间隔时间MTBF</view>
 							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
-								90
-								<text :class="['trend','up']">
-									2.8%
-									<image :src="green0Icon" style="width:8px;height:12px;margin-left: 3px;"></image>
-									<!-- <image :src="red0Icon" v-else style="width:8px;height:12px;margin-left: 3px"></image> -->
+								{{KpiObj.Mtbf}}
+								<text :class="['trend',KpiObj.MtbfTrend]">
+									{{KpiObj.MtbfTrendValue}}%
+									<image v-if="KpiObj.MtbfTrend=='up'" :src="green0Icon"
+										style="width:8px;height:12px;margin-left: 3px;"></image>
+									<image v-else :src="red0Icon" style="width:8px;height:12px;margin-left: 3px">
+									</image>
 								</text>
 							</view>
-							<view class="kpi-target"><text>本周平均: </text> 90</view>
+							<view class="kpi-target"><text>本周平均: </text> {{KpiObj.MtbfAvg}}</view>
 						</view>
 						<view class="kpi-card" style="justify-content: flex-start;margin: 0 0 15px 0;">
 							<view class="kpi-title">平均修复时间MTTR</view>
 							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
-								100s
+								{{KpiObj.Mttr}}
+								<text :class="['trend',KpiObj.MttrTrend]">
+									{{KpiObj.MttrTrendValue}}%
+									<image v-if="KpiObj.MttrTrend=='up'" :src="green0Icon"
+										style="width:8px;height:12px;margin-left: 3px;"></image>
+									<image v-else :src="red0Icon" style="width:8px;height:12px;margin-left: 3px">
+									</image>
+								</text>
 							</view>
-							<view class="kpi-target"><text>本周平均: </text> 90</view>
+							<view class="kpi-target"><text>本周平均: </text> {{KpiObj.MttrAvg}}</view>
 						</view>
 					</view>
 					<view class="footer-devices" style="flex: 4;padding: 0;">
@@ -65,19 +75,19 @@
 							</view>
 							<view class='state-block-container'>
 								<view class="state-block-item state-block-item-purple">
-									<view class="state-block-num">10</view>
+									<view class="state-block-num">{{WaitingNum}}</view>
 									<view>待生产</view>
 								</view>
 								<view class="state-block-item state-block-item-green1">
-									<view class="state-block-num">30</view>
+									<view class="state-block-num">{{RunningNum}}</view>
 									<view>生产中</view>
 								</view>
 								<view class="state-block-item state-block-item-orange">
-									<view class="state-block-num">5</view>
+									<view class="state-block-num">{{SuspendNum}}</view>
 									<view>暂停中</view>
 								</view>
 								<view class="state-block-item state-block-item-gray1">
-									<view class="state-block-num">20</view>
+									<view class="state-block-num">{{FinishNum}}</view>
 									<view>已完成</view>
 								</view>
 							</view>
@@ -118,7 +128,7 @@
 
 								</view>
 							</view>
-							<view v-else class='no-data-chart' style="margin-top: 44px;">暂无数据</view>
+							<view v-else class='no-data-chart' style="margin-top: 64px;">暂无数据</view>
 						</view>
 					</view>
 
@@ -155,7 +165,7 @@
 				</view>
 			</view>
 		</view>
-			<subtitle @visibleSubtitle="setVisibleSubtitle"></subtitle>
+		<subtitle @visibleSubtitle="setVisibleSubtitle"></subtitle>
 	</view>
 </template>
 
@@ -164,7 +174,8 @@
 	let timerOee;
 	let timerOutPut;
 	let timerAlarm;
-	let durationTime0 = 5000;
+	let timerDaily;
+	let timerWorkOrder;
 	import moment from "@/common/js/moment.js"
 	let backLine = require("@/common/images/icon9.png")
 	let chartIcon = require("@/common/images/icon7.png")
@@ -201,7 +212,7 @@
 				list1: [{}, {}],
 				loadingDevice: true,
 				startIndex: 0,
-				visibleNum:20,//每页显示多少条设备数据
+				visibleNum: 20, //每页显示多少条设备数据
 				// 定时器引用
 				timer: null,
 				// 轮播间隔（毫秒）
@@ -230,7 +241,12 @@
 				AreaCode: "",
 				AreaList: [],
 				AreaId: "",
-				showSubtitle:false,
+				showSubtitle: false,
+				KpiObj: {},
+				WaitingNum: 0,
+				RunningNum: 0,
+				SuspendNum: 0,
+				FinishNum: 0,
 			};
 		},
 		computed: {
@@ -277,12 +293,11 @@
 			Object.values(this.charts).forEach(chart => chart && chart.dispose());
 		},
 		methods: {
-			setVisibleSubtitle(val){
-				this.showSubtitle=val
+			setVisibleSubtitle(val) {
+				this.showSubtitle = val
 			},
 			updateSkin() {
 				this.initOeeChart()
-				this.initStateChart(this.state_3010_len, this.state_3020_len, this.state_3030_len, this.state_3040_len)
 				this.charts.alarm.setOption({
 					title: {
 						textStyle: {
@@ -363,7 +378,6 @@
 			},
 			initAllCharts() {
 				this.initOeeChart();
-				this.initStateChart(this.state_3010_len, this.state_3020_len, this.state_3030_len, this.state_3040_len)
 				this.initAlarmChart();
 				this.getArea()
 				// this.getWorkerOrder()
@@ -396,6 +410,9 @@
 				if (timerDevice) {
 					clearTimeout(timerDevice)
 				}
+				if (timerDaily) {
+					clearTimeout(timerDaily)
+				}
 				if (timerOee) {
 					clearTimeout(timerOee)
 				}
@@ -404,6 +421,9 @@
 				}
 				if (timerAlarm) {
 					clearTimeout(timerAlarm)
+				}
+				if (timerWorkOrder) {
+					clearTimeout(timerWorkOrder)
 				}
 			},
 			getChartRef(refName) {
@@ -522,7 +542,7 @@
 				}
 				timerAlarm = setTimeout(() => {
 					this.getAlarmData()
-				}, durationTime0)
+				}, this.$store.state.EqTime)
 				let start = moment().add(-6, 'days').format("YYYY-MM-DD 00:00:00")
 				let end = moment().format("YYYY-MM-DD 23:59:59")
 				let dateArr = this.$getDaysBetween(start, end)
@@ -565,7 +585,6 @@
 							}]
 							let result1 = result ? result : []
 							let newList = this.$groupArr(result1, 'ParamName')
-							// console.log(newList)
 							this.AlarmList = result1
 							let datas = []
 							let colors = []
@@ -681,7 +700,7 @@
 							formatter: "{value}%",
 							offsetCenter: [0, "30%"],
 							textStyle: {
-								color: '#ff4b54',
+								color: '',
 								fontSize: 18,
 								fontWeight: 'bold',
 							},
@@ -701,8 +720,8 @@
 					[0.85, "#ffd23e"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
-				optionsTimeState.series[0].data[0].value = 80 //值
-				optionsTimeState.series[0].detail.textStyle.color = '#e7be38' //字颜色
+				optionsTimeState.series[0].data[0].value = 0 //值
+				// optionsTimeState.series[0].detail.textStyle.color = '#e7be38' //字颜色
 				optionsTimeState.series[0].axisLabel.formatter = function(v) {
 					switch (v + "") {
 						case "0":
@@ -738,8 +757,8 @@
 					[0.92, "#ffd23e"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
-				optionsPerformance.series[0].data[0].value = 92 //值
-				optionsPerformance.series[0].detail.textStyle.color = '#07a16e' //字颜色
+				optionsPerformance.series[0].data[0].value = 0 //值
+				// optionsPerformance.series[0].detail.textStyle.color = '#07a16e' //字颜色
 				optionsPerformance.series[0].axisLabel.formatter = function(v) {
 					switch (v + "") {
 						case "0":
@@ -766,7 +785,7 @@
 					})
 
 				}
-				//稼动率
+				//稼动率 
 				const chartNode = this.getChartRef('chartOee');
 				if (!chartNode || !chartNode.init) return;
 				let optionsOee = JSON.parse(JSON.stringify(options))
@@ -775,8 +794,8 @@
 					[0.93, "#ffd23e"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
-				optionsOee.series[0].data[0].value = 94 //值
-				optionsOee.series[0].detail.textStyle.color = '#07a16e' //字颜色
+				optionsOee.series[0].data[0].value = 0 //值
+				// optionsOee.series[0].detail.textStyle.color = '#07a16e' //字颜色
 				optionsOee.series[0].axisLabel.formatter = function(v) {
 					switch (v + "") {
 						case "0":
@@ -885,155 +904,262 @@
 					if (res.data.status == 200) {
 						let result = JSON.parse(res.data.data).Collection
 						this.AreaList = result
-						let obj = this.AreaList.find(a => {
-							return a.AreaCode == this.AreaCode
+						let areaList = this.AreaCode.split(",")
+						let list = this.AreaList.filter(a => {
+							return areaList.indexOf(a.AreaCode) > -1
 						})
-						if (!obj) {
+						if (list.length == 0) {
 							this.loadingDevice = false
 							return
 						} else {
-							this.AreaId = obj.AreaId
+							this.AreaId = list.map(a => {
+								return a.AreaId
+							})
+							this.getAreaDailyKpi()
 							this.getDevices(1)
+							this.getWorkOrders()
 						}
 
 					}
 				})
 			},
+
+
+			getAreaDailyKpi() {
+				Promise.all([this.getTodayKpi(), this.getYesTodayKpi(), this.getWeekPeriodKpi()]).then(([result1, result2,
+					result3
+				]) => {
+					if (timerDaily) {
+						clearTimeout(timerDaily)
+					}
+					timerDaily = setTimeout(() => {
+						this.getAreaDailyKpi()
+					}, this.$store.state.dailyTime)
+
+					this.KpiObj = result1
+					//比较MTBF
+					let Mtbf0 = result1.Mtbf ? result1.Mtbf : 0
+					let Mtbf1 = result2.Mtbf ? result2.Mtbf : 0
+					let MtbfTrendValue = 0
+					if (Mtbf0 > Mtbf1) {
+						this.KpiObj.MtbfTrend = 'up'
+						MtbfTrendValue = Mtbf0 == 0 ? 0 : parseFloat((((Mtbf0 - Mtbf1) / Mtbf0) * 100).toFixed(1))
+					} else {
+						this.KpiObj.MtbfTrend = 'down'
+						MtbfTrendValue = Mtbf0 == 0 ? 0 : parseFloat((((Mtbf1 - Mtbf0) / Mtbf0) * 100).toFixed(1))
+					}
+					this.KpiObj.MtbfTrendValue = MtbfTrendValue
+					//本周平均MTBF
+					let arrMtbf = result3.map(a => {
+						return a.Mtbf ? a.Mtbf : 0
+					})
+					let MtbfAvg = arrMtbf.length == 0 ? 0 : arrMtbf.reduce((sum, current) => sum + current, 0) /
+						arrMtbf.length
+					this.KpiObj.MtbfAvg = MtbfAvg
+					//比较MTTR
+					let Mttr0 = result1.Mttr ? result1.Mttr : 0
+					let Mttr1 = result2.Mttr ? result2.Mttr : 0
+					let MttrTrendValue = 0
+					if (Mttr0 > Mttr1) {
+						this.KpiObj.MttrTrend = 'up'
+						MttrTrendValue = Mttr0 == 0 ? 0 : parseFloat((((Mttr0 - Mttr1) / Mttr0) * 100)
+							.toFixed(1))
+					} else {
+						this.KpiObj.MttrTrend = 'down'
+						MttrTrendValue = Mttr0 == 0 ? 0 : parseFloat((((Mttr1 - Mttr0) / Mttr0) * 100)
+							.toFixed(1))
+					}
+					this.KpiObj.MttrTrendValue = MttrTrendValue
+					//本周平均ct
+					let arrMttr = result3.map(a => {
+						return a.Mttr ? a.Mttr : 0
+					})
+					let MttrAvg = arrMttr.length == 0 ? 0 : arrMttr.reduce((sum, current) => sum + current,
+							0) /
+						arrMttr.length
+					this.KpiObj.MttrAvg = parseFloat(MttrAvg.toFixed((1)))
+				})
+			},
+			//今日
+			getTodayKpi() {
+				let start = this.$moment().format("YYYY-MM-DD")
+				return new Promise(resolve => {
+					this.$http.post("/api/PerfAnalysis/GetAreaDailyKpi?statsDateTime=" + start, JSON.stringify(this
+						.AreaId)).then(res => {
+						if (res.data.status == 200) {
+							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
+							//时间开动率 
+							let AvailabilityRate = result.AvailabilityRate ? result.AvailabilityRate : 0
+							this.charts.timeState.setOption({
+								series: [{
+									data: [{
+										value: parseFloat(AvailabilityRate.toFixed(
+											1))
+									}],
+								}]
+							})
+							//性能开动率
+							let PerformanceRate = result.PerformanceRate ? result.PerformanceRate : 0
+							this.charts.performanceState.setOption({
+								series: [{
+									data: [{
+										value: parseFloat(PerformanceRate.toFixed(
+											1))
+									}],
+
+
+								}]
+							})
+							//稼动率
+							let Oee = result.Oee ? result.Oee : 0
+							this.charts.chartOee.setOption({
+								series: [{
+									data: [{
+										value: parseFloat(Oee.toFixed(
+											1))
+									}],
+								}]
+							})
+							resolve(result)
+						}
+					})
+				})
+			},
+
+			//昨日
+			getYesTodayKpi() {
+				let start = this.$moment().add(-1, "days").format("YYYY-MM-DD")
+				return new Promise(resolve => {
+					this.$http.post("/api/PerfAnalysis/GetAreaDailyKpi?statsDateTime=" + start, JSON.stringify(this
+						.AreaId)).then(res => {
+						if (res.data.status == 200) {
+							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
+							resolve(result)
+						}
+					})
+				})
+
+			},
+
+			//本周
+			getWeekPeriodKpi() {
+				let start = this.$moment().startOf('week').format("YYYY-MM-DD") //本周第一天--从周日开始
+				let end = this.$moment().format("YYYY-MM-DD")
+				return new Promise(resolve => {
+					this.$http.post("/api/PerfAnalysis/GetAreaPeriodKpi?beginDateTime=" + start + "&endDateTime=" +
+						end, JSON.stringify(this.AreaId)).then(res => {
+						let result = res.data.data == 'null' ? [] : JSON.parse(res.data
+							.data)
+						resolve(result)
+					})
+				})
+			},
+
 			getDevices(n) {
-				// let testData = [{
-				// 	WorkCenterName: "1#机台",
-				// 	WorkCenterStatus: 3020,
-				// 	CalcQty: 10719,
-				// 	Ct: 16.34,
-				// 	CycleCount: 304647,
-				// 	Oee: 1,
-				// 	Qty: 5000,
-				// 	WorkOrderNo: "WO20261045",
-				// 	WorkCenterImage: img1,
-				// }, {
-				// 	WorkCenterName: "2#机台",
-				// 	WorkCenterStatus: 3010,
-				// 	CalcQty: 10719,
-				// 	Ct: 16.34,
-				// 	CycleCount: 304647,
-				// 	Oee: 1,
-				// 	Qty: 5000,
-				// 	WorkOrderNo: "WO20261045",
-				// 	WorkCenterImage: img1,
-				// }, {
-				// 	WorkCenterName: "3#机台",
-				// 	WorkCenterStatus: 3020,
-				// 	CalcQty: 10719,
-				// 	Ct: 16.34,
-				// 	CycleCount: 304647,
-				// 	Oee: 1,
-				// 	Qty: 5000,
-				// 	WorkOrderNo: "WO20261045",
-				// 	WorkCenterImage: img1,
-				// }, {
-				// 	WorkCenterName: "3#机台",
-				// 	WorkCenterStatus: 3020,
-				// 	CalcQty: 10719,
-				// 	Ct: 16.34,
-				// 	CycleCount: 304647,
-				// 	Oee: 1,
-				// 	Qty: 5000,
-				// 	WorkOrderNo: "WO20261045",
-				// 	WorkCenterImage: img1,
-				// }, {
-				// 	WorkCenterName: "3#机台",
-				// 	WorkCenterStatus: 3020,
-				// 	CalcQty: 10719,
-				// 	Ct: 16.34,
-				// 	CycleCount: 304647,
-				// 	Oee: 1,
-				// 	Qty: 5000,
-				// 	WorkOrderNo: "WO20261045",
-				// 	WorkCenterImage: img1,
-				// }, {
-				// 	WorkCenterName: "3#机台",
-				// 	WorkCenterStatus: 3020,
-				// 	CalcQty: 10719,
-				// 	Ct: 16.34,
-				// 	CycleCount: 304647,
-				// 	Oee: 1,
-				// 	Qty: 5000,
-				// 	WorkOrderNo: "WO20261045",
-				// 	WorkCenterImage: img1,
-				// }, {
-				// 	WorkCenterName: "3#机台",
-				// 	WorkCenterStatus: 3020,
-				// 	CalcQty: 10719,
-				// 	Ct: 16.34,
-				// 	CycleCount: 304647,
-				// 	Oee: 1,
-				// 	Qty: 5000,
-				// 	WorkOrderNo: "WO20261045",
-				// 	WorkCenterImage: img1,
-				// }, {
-				// 	WorkCenterName: "3#机台",
-				// 	WorkCenterStatus: 3020,
-				// 	CalcQty: 10719,
-				// 	Ct: 16.34,
-				// 	CycleCount: 304647,
-				// 	Oee: 1,
-				// 	Qty: 5000,
-				// 	WorkOrderNo: "WO20261045",
-				// 	WorkCenterImage: img1,
-				// }, {
-				// 	WorkCenterName: "3#机台",
-				// 	WorkCenterStatus: 3020,
-				// 	CalcQty: 10719,
-				// 	Ct: 16.34,
-				// 	CycleCount: 304647,
-				// 	Oee: 1,
-				// 	Qty: 5000,
-				// 	WorkOrderNo: "WO20261045",
-				// 	WorkCenterImage: img1,
-				// }]
-				// this.deviceList = testData
-
-
-				let url = "/Api/FactoryModel/GetWorkCenterSummaryByAreaId?areaId=" + this.AreaId
-				this.$http.post(url).then(res1 => {
-					if (timerDevice) {
-						clearTimeout(timerDevice)
-					}
-					timerDevice = setTimeout(() => {
-						this.getDevices()
-					}, durationTime0)
-					this.loadingDevice = false
-					if (res1.data.status == 200) {
-						let result1 = JSON.parse(res1.data.data)
-						// 3010 待机;3020 生产; 3030 故障; 3040 离线
-						let state_3010 = result1.filter(a => {
-							return a.WorkCenterStatus == 3010
-						})
-						let state_3020 = result1.filter(a => {
-							return a.WorkCenterStatus == 3020
-						})
-						let state_3030 = result1.filter(a => {
-							return a.WorkCenterStatus == 3030
-						})
-						let state_3040 = result1.filter(a => {
-							return a.WorkCenterStatus == 3040
-						})
-						this.state_3010_len = state_3010.length
-						this.state_3020_len = state_3020.length
-						this.state_3030_len = state_3030.length
-						this.state_3040_len = state_3040.length
-						this.initStateChart(this.state_3010_len, this.state_3020_len, this
-							.state_3030_len, this.state_3040_len)
-						this.deviceList = result1
-						if (n == 1) {
-							this.startRolling();
+				let result = []
+				let num = 0
+				let num_3010 = 0
+				let num_3020 = 0
+				let num_3030 = 0
+				let num_3040 = 0
+				this.AreaId.forEach(item => {
+					let url = "/Api/FactoryModel/GetWorkCenterSummaryByAreaId?areaId=" + item
+					this.$http.post(url).then(res1 => {
+						this.loadingDevice = false
+						if (res1.data.status == 200) {
+							let result1 = JSON.parse(res1.data.data)
+							// 3010 待机;3020 生产; 3030 故障; 3040 离线
+							let state_3010 = result1.filter(a => {
+								return a.WorkCenterStatus == 3010
+							})
+							let state_3020 = result1.filter(a => {
+								return a.WorkCenterStatus == 3020
+							})
+							let state_3030 = result1.filter(a => {
+								return a.WorkCenterStatus == 3030
+							})
+							let state_3040 = result1.filter(a => {
+								return a.WorkCenterStatus == 3040
+							})
+							num_3010 = num_3010 + state_3010.length
+							num_3020 = num_3020 + state_3020.length
+							num_3030 = num_3030 + state_3030.length
+							num_3040 = num_3040 + state_3040.length
+							result = result.concat(result1)
 						}
-					}
-				}).catch(e => {
-					this.loadingDevice = false
+						if (num == this.AreaId.length - 1) {
+							this.state_3010_len = num_3010
+							this.state_3020_len = num_3020
+							this.state_3030_len = num_3030
+							this.state_3040_len = num_3040
+							this.deviceList = result.sort((a,b)=>{
+								return String(a.WorkCenterCode).localeCompare(String(b.WorkCenterCode));
+							})
+							if (n == 1) {
+								this.startRolling();
+							}
+							if (timerDevice) {
+								clearTimeout(timerDevice)
+							}
+							timerDevice = setTimeout(() => {
+								this.getDevices()
+							}, this.$store.state.EqTime)
+						} else {
+							num = num + 1
+						}
+					}).catch(e => {})
 				})
 			},
 
+			getWorkOrders() {
+				var sortFilter = {};
+				var filters = [];
+				filters.push({
+					FieldName: 'AreaId',
+					FieldValues: this.AreaId,
+					Operator: 'or'
+				});
+				filters.push({
+					FieldName: 'WorkOrderStatus',
+					FieldValues: [200, 210, 220, 300],
+					Operator: 'Or'
+				});
+				sortFilter.FilterConditions = filters;
+				this.$http
+					.post('/api/OrderMgmt/GetWorkOrderList', JSON.stringify(sortFilter))
+					.then(res => {
+						if(timerWorkOrder){
+							clearTimeout(timerWorkOrder)
+						}
+						timerWorkOrder=setTimeout(()=>{
+							this.getWorkOrders()
+						},this.$store.state.WorkOrderTime)
+						if (res.data.status == 200) {
+							let result = JSON.parse(res.data.data).Collection
+
+							let wait = result.filter(a => {
+								return a.WorkOrderStatus == 200
+							})
+							this.WaitingNum = wait.length
+							let Running = result.filter(a => {
+								return a.WorkOrderStatus == 210
+							})
+							this.RunningNum = Running.length
+							let Suspend = result.filter(a => {
+								return a.WorkOrderStatus == 220
+							})
+							this.SuspendNum = Suspend.length
+							let today0 = this.$moment().format("YYYY-MM-DD ") + "00:00:00"
+							let today1 = this.$moment().format("YYYY-MM-DD ") + "23:59:59"
+							let Finish = result.filter(a => {
+								return a.WorkOrderStatus == 300 && a.EndDateTime && moment(a
+									.EndDateTime).isAfter(moment(today0)) && moment(today1).isAfter(a
+									.EndDateTime)
+							})
+							this.FinishNum = Finish.length
+						}
+					})
+			},
 		}
 	};
 </script>
@@ -1130,7 +1256,7 @@
 		width: 145px;
 		height: 50px;
 		margin: auto;
-		margin-top: 10px;
+		margin-top: 2px;
 	}
 
 	.device-bottom {

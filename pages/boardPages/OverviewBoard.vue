@@ -27,57 +27,60 @@
 					<view class="kpi-card" style="justify-content: flex-start;">
 						<view class="kpi-title">综合效率</view>
 						<view :class="['kpi-value' ,{ error: false }]">
-							92.5%
-							<text :class="['trend','up']">
-								2.8%
-								<image :src="green0Icon" style="width:8px;height:12px;margin-left: 3px;"></image>
-								<!-- <image :src="red0Icon" v-else style="width:8px;height:12px;margin-left: 3px"></image> -->
+							{{KpiObj.Ope}}%
+							<text :class="['trend',KpiObj.OpeTrend]">
+								{{KpiObj.OpeTrendValue}}%
+								<image v-if="KpiObj.OpeTrend=='up'" :src="green0Icon"
+									style="width:8px;height:12px;margin-left: 3px;"></image>
+								<image :src="red0Icon" v-else style="width:8px;height:12px;margin-left: 3px"></image>
 							</text>
 						</view>
-						<view class="kpi-target"><text>本周平均: </text> 91%</view>
+						<view class="kpi-target"><text>本周平均: </text> {{KpiObj.OpeAvg}}%</view>
 					</view>
 					<view class="kpi-card" style="justify-content: flex-start;">
 						<view class="kpi-title">稼动率</view>
 						<view :class="['kpi-value' ]">
-							82.5%
-							<text :class="['trend','up']">
-								2.8%
-								<image :src="green0Icon" style="width:8px;height:12px;margin-left: 3px;"></image>
-								<!-- <image :src="red0Icon" v-else style="width:8px;height:12px;margin-left: 3px"></image> -->
+							{{KpiObj.Oee}}%
+							<text :class="['trend',KpiObj.OeeTrend]">
+								{{KpiObj.OeeTrendValue}}%
+								<image v-if="KpiObj.OeeTrend=='up'" :src="green0Icon"
+									style="width:8px;height:12px;margin-left: 3px;"></image>
+								<image :src="red0Icon" v-else style="width:8px;height:12px;margin-left: 3px"></image>
 							</text>
 						</view>
-						<view class="kpi-target"><text>本周平均: </text> 90%</view>
+						<view class="kpi-target"><text>本周平均: </text> {{KpiObj.OeeAvg}}%</view>
 					</view>
 					<view class="kpi-card" style="justify-content: flex-start;">
 						<view class="kpi-title">良品率</view>
 						<view :class="['kpi-value' ]">
-							98%
-							<text :class="['trend','up']">
-								2.8%
-								<image :src="green0Icon" style="width:8px;height:12px;margin-left: 3px;"></image>
-								<!-- <image :src="red0Icon" v-else style="width:8px;height:12px;margin-left: 3px"></image> -->
+							{{KpiObj.QualityRate}}%
+							<text :class="['trend',KpiObj.QualityRateTrend]">
+								{{KpiObj.QualityRateTrendValue}}%
+								<image v-if="KpiObj.QualityRateTrend=='up'" :src="green0Icon"
+									style="width:8px;height:12px;margin-left: 3px;"></image>
+								<image :src="red0Icon" v-else style="width:8px;height:12px;margin-left: 3px"></image>
 							</text>
 						</view>
-						<view class="kpi-target"><text>本周平均: </text> 95%</view>
+						<view class="kpi-target"><text>本周平均: </text> {{KpiObj.QualityRateAvg}}%</view>
 					</view>
 					<view class="kpi-card" style="justify-content: flex-start;">
 						<view class="kpi-title">生产任务概览</view>
-						<view :class="['kpi-value']">
+						<view :class="['kpi-value']"> 
 							<view class='state-block-container'>
 								<view class="state-block-item state-block-item-purple">
-									<view class="state-block-num">10</view>
+									<view class="state-block-num">{{WaitingNum}}</view>
 									<view>待生产</view>
 								</view>
 								<view class="state-block-item state-block-item-green1">
-									<view class="state-block-num">30</view>
+									<view class="state-block-num">{{RunningNum}}</view>
 									<view>生产中</view>
 								</view>
 								<view class="state-block-item state-block-item-orange">
-									<view class="state-block-num">5</view>
+									<view class="state-block-num">{{SuspendNum}}</view>
 									<view>暂停中</view>
 								</view>
 								<view class="state-block-item state-block-item-gray1">
-									<view class="state-block-num">20</view>
+									<view class="state-block-num">{{FinishNum}}</view>
 									<view>已完成</view>
 								</view>
 							</view>
@@ -88,19 +91,19 @@
 						<view :class="['kpi-value' ]">
 							<view class='state-block-container'>
 								<view class="state-block-item state-block-item-blue">
-									<view class="state-block-num">1</view>
+									<view class="state-block-num">{{state_3010_len}}</view>
 									<view>待机</view>
 								</view>
 								<view class="state-block-item state-block-item-green">
-									<view class="state-block-num">5</view>
+									<view class="state-block-num">{{state_3020_len}}</view>
 									<view>生产</view>
 								</view>
 								<view class="state-block-item state-block-item-red">
-									<view class="state-block-num">0</view>
+									<view class="state-block-num">{{state_3030_len}}</view>
 									<view>故障</view>
 								</view>
 								<view class="state-block-item state-block-item-gray">
-									<view class="state-block-num">2</view>
+									<view class="state-block-num">{{state_3040_len}}</view>
 									<view>离线</view>
 								</view>
 							</view>
@@ -236,7 +239,7 @@
 	let timerDefectType;
 	let timerPeriod;
 	let timerDaily;
-	let durationTime0 = 5000;
+	let timerWorkOrder;
 	import moment from "@/common/js/moment.js"
 	let logImg = require("@/common/images/JinLian.png")
 	// let logImg = require("../common/images/HMD.png")
@@ -335,7 +338,16 @@
 				showSubtitle: false,
 				AreaList: [],
 				AreaCode: '',
-				AreaId: ""
+				AreaId: "",
+				KpiObj: {},
+				state_3010_len: 0,
+				state_3020_len: 0,
+				state_3030_len: 0,
+				state_3040_len: 0,
+				WaitingNum: 0,
+				RunningNum: 0,
+				SuspendNum: 0,
+				FinishNum: 0,
 			};
 		},
 		computed: {
@@ -379,23 +391,13 @@
 		beforeUnmount() {
 			uni.$off('changeSkin')
 			this.stopRolling();
-			if (timerPeriod) {
-				clearTimeout(timerPeriod)
-			}
-			if (timerDaily) {
-				clearTimeout(timerDaily)
-			}
+
 		},
 		beforeDestroy() {
 			this.stopRolling();
 			uni.offWindowResize(this.reRenderScaleAndCharts);
 			Object.values(this.charts).forEach(chart => chart && chart.dispose());
-			if (timerPeriod) {
-				clearTimeout(timerPeriod)
-			}
-			if (timerDaily) {
-				clearTimeout(timerDaily)
-			}
+
 		},
 		methods: {
 			getArea() {
@@ -406,28 +408,144 @@
 					if (res.data.status == 200) {
 						let result = JSON.parse(res.data.data).Collection
 						this.AreaList = result
-						let obj = this.AreaList.find(a => {
-							return a.AreaCode == this.AreaCode
+						let areaList = this.AreaCode.split(",")
+						let list = this.AreaList.filter(a => {
+							return areaList.indexOf(a.AreaCode) > -1
 						})
-						if (!obj) {
+						if (list.length == 0) {
 							return
 						} else {
-							this.AreaId = obj.AreaId
+							this.AreaId = list.map(a => {
+								return a.AreaId
+							})
 							this.getAreaDailyKpi()
 							this.getAreaPeriodKpi()
+							this.getDevices()
+							this.getWorkOrders()
 						}
 					}
 				})
 			},
 			getAreaDailyKpi() {
+				Promise.all([this.getTodayKpi(), this.getYesTodayKpi(), this.getWeekPeriodKpi()]).then(([result1, result2,
+					result3
+				]) => {
+					if (timerDaily) {
+						clearTimeout(timerDaily)
+					}
+					timerDaily = setTimeout(() => {
+						this.getAreaDailyKpi()
+					}, this.$store.state.dailyTime)
+					this.KpiObj = result1
+					//比较综合效率
+					let Ope0 = result1.Ope ? result1.Ope : 0
+					let Ope1 = result2.Ope ? result2.Ope : 0
+					let OpeTrendValue = 0
+					if (Ope0 > Ope1) {
+						this.KpiObj.OpeTrend = 'up'
+						OpeTrendValue = Ope0 == 0 ? 0 : parseFloat((((Ope0 - Ope1) / Ope0) * 100).toFixed(1))
+					} else {
+						this.KpiObj.OpeTrend = 'down'
+						OpeTrendValue = Ope0 == 0 ? 0 : parseFloat((((Ope1 - Ope0) / Ope0) * 100).toFixed(1))
+					}
+					this.KpiObj.OpeTrendValue = OpeTrendValue
+					//本周平均综合效率
+					let arrOpe = result3.map(a => {
+						return a.Ope ? a.Ope : 0
+					})
+					let OpeAvg = arrOpe.length == 0 ? 0 : arrOpe.reduce((sum, current) => sum + current, 0) /
+						arrOpe.length
+					this.KpiObj.OpeAvg = OpeAvg
+					//比较稼动率
+					let Oee0 = result1.Oee ? result1.Oee : 0
+					let Oee1 = result2.Oee ? result2.Oee : 0
+					let OeeTrendValue = 0
+					if (Oee0 > Oee1) {
+						this.KpiObj.OeeTrend = 'up'
+						OeeTrendValue = Oee0 == 0 ? 0 : parseFloat((((Oee0 - Oee1) / Oee0) * 100).toFixed(1))
+					} else {
+						this.KpiObj.OeeTrend = 'down'
+						OeeTrendValue = Oee0 == 0 ? 0 : parseFloat((((Oee1 - Oee0) / Oee0) * 100).toFixed(1))
+					}
+					this.KpiObj.OeeTrendValue = OeeTrendValue
+					//本周平均稼动率
+					let arrOee = result3.map(a => {
+						return a.Oee ? a.Oee : 0
+					})
+					let OeeAvg = arrOee.length == 0 ? 0 : arrOee.reduce((sum, current) => sum + current, 0) /
+						arrOee.length
+					this.KpiObj.OeeAvg = parseFloat(OeeAvg.toFixed((1)))
+					//比较良品率
+					let QualityRate0 = result1.QualityRate ? result1.QualityRate : 0
+					let QualityRate1 = result2.QualityRate ? result2.QualityRate : 0
+					let QualityRateTrendValue = 0
+					if (QualityRate0 > QualityRate1) {
+						this.KpiObj.QualityRateTrend = 'up'
+						QualityRateTrendValue = QualityRate0 == 0 ? 0 : parseFloat((((QualityRate0 -
+							QualityRate1) / QualityRate0) * 100).toFixed(1))
+					} else {
+						this.KpiObj.QualityRateTrend = 'down'
+						QualityRateTrendValue = QualityRate0 == 0 ? 0 : parseFloat((((QualityRate1 -
+							QualityRate0) / QualityRate0) * 100).toFixed(1))
+					}
+					this.KpiObj.QualityRateTrendValue = QualityRateTrendValue
+					//本周平均稼动率
+					let arrQualityRate = result3.map(a => {
+						return a.QualityRate ? a.QualityRate : 0
+					})
+					let QualityRateAvg = arrQualityRate.length == 0 ? 0 : arrQualityRate.reduce((sum, current) =>
+						sum + current, 0) / arrQualityRate.length
+					this.KpiObj.QualityRateAvg = parseFloat(QualityRateAvg.toFixed((1)))
+				})
+			},
+			//今日
+			getTodayKpi() {
+				let start = this.$moment().format("YYYY-MM-DD")
+				return new Promise(resolve => {
+					this.$http.post("/api/PerfAnalysis/GetAreaDailyKpi?statsDateTime=" + start, JSON.stringify(this
+						.AreaId)).then(res => {
+						if (res.data.status == 200) {
+							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
+							resolve(result)
+						}
+					})
+				})
+			},
+			//昨日
+			getYesTodayKpi() {
+				let start = this.$moment().add(-1, "days").format("YYYY-MM-DD")
+				return new Promise(resolve => {
+					this.$http.post("/api/PerfAnalysis/GetAreaDailyKpi?statsDateTime=" + start, JSON.stringify(this
+						.AreaId)).then(res => {
+						if (res.data.status == 200) {
+							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
+							resolve(result)
+						}
+					})
+				})
 
 			},
+
+			//本周
+			getWeekPeriodKpi() {
+				let start = this.$moment().startOf('week').format("YYYY-MM-DD") //本周第一天--从周日开始
+				let end = this.$moment().format("YYYY-MM-DD")
+				return new Promise(resolve => {
+					this.$http.post("/api/PerfAnalysis/GetAreaPeriodKpi?beginDateTime=" + start + "&endDateTime=" +
+						end, JSON.stringify(this.AreaId)).then(res => {
+						let result = res.data.data == 'null' ? [] : JSON.parse(res.data
+							.data)
+						resolve(result)
+					})
+				})
+			},
+			//近7日-曲线图
 			getAreaPeriodKpi() {
 				let start = this.$moment().add(-6, "days").format("YYYY-MM-DD")
 				let end = this.$moment().format("YYYY-MM-DD")
 				return new Promise(resolve => {
-					this.$http.post("/api/PerfAnalysis/GetAreaPeriodKpi?areaId=" + this.AreaId +
-						"&beginDateTime=" + start + "&endDateTime=" + end).then(res => {
+					this.$http.post("/api/PerfAnalysis/GetAreaPeriodKpi?beginDateTime=" + start + "&endDateTime=" +
+						end, JSON.stringify(this.AreaId)).then(res => {
 						if (timerPeriod) {
 							clearTimeout(timerPeriod)
 						}
@@ -435,28 +553,42 @@
 							this.getAreaPeriodKpi()
 						}, this.$store.state.PeriodTime)
 						if (res.data.status == 200) {
-							let result = JSON.parse(res.data.data)
-							console.log(result)
+							let result = res.data.data == 'null' ? [] : JSON.parse(res.data
+								.data)
 							let dataX = this.$getDaysBetween(start, end)
 							let dataX1 = []
+							let dataY_Ope_radar = [] //综合效率
+							let dataY_AttainmentRate_radar = [] //计划达成率
+							let dataY_Oee_radar = []
+							let dataY_good_radar = []
 							let dataY_Oee = []
-							let dataY_good=[]
-							let dataY_RealQty=[]
-							let dataY_Availability=[]
-							let dataY_Performance=[] 
+							let dataY_good = []
+							let dataY_RealQty = []
+							let dataY_Availability = []
+							let dataY_Performance = []
 							dataX.forEach(item0 => {
 								dataX1.push(this.$moment(item0).format("MM/DD"))
 								let obj = result.find(a => {
 									return this.$moment(a.StatsDate).format(
-										"YYYY-MM-DD") ==
+											"YYYY-MM-DD") ==
 										item0
 								})
 								if (obj) {
+									obj.Ope = obj.Ope ? obj.Ope : 0
+									dataY_Ope_radar.push(parseFloat((obj.Ope).toFixed(1)))
+									dataY_AttainmentRate_radar.push(parseFloat((obj.AttainmentRate)
+										.toFixed(1)))
+									dataY_Oee_radar.push(parseFloat((obj.Oee).toFixed(1)))
 									dataY_Oee.push(parseFloat((obj.Oee).toFixed(1)))
-									dataY_good.push(parseFloat((obj.QualityRate).toFixed(1)))
+									dataY_good_radar.push(parseFloat((obj.QualityRate)
+										.toFixed(1)))
+									dataY_good.push(parseFloat((obj.QualityRate)
+										.toFixed(1)))
 									dataY_RealQty.push(parseFloat((obj.RealQty)))
-									dataY_Availability.push(parseFloat((obj.AvailabilityRate)))
-									dataY_Performance.push(parseFloat((obj.PerformanceRate)))
+									dataY_Availability.push(parseFloat((obj
+										.AvailabilityRate)))
+									dataY_Performance.push(parseFloat((obj
+										.PerformanceRate)))
 								} else {
 									dataY_Oee.push(0)
 									dataY_good.push(0)
@@ -475,7 +607,7 @@
 								}]
 							});
 							//良品率
-								this.charts.goodRate.setOption({
+							this.charts.goodRate.setOption({
 								xAxis: {
 									data: dataX1,
 								},
@@ -484,15 +616,156 @@
 								}]
 							});
 							//产量趋势
-							this.getOutputData(dataX1,dataY_RealQty)
+							this.getOutputData(dataX1, dataY_RealQty)
 							//时间开动率趋势
-							this.getTimeOeeData(dataX1,dataY_Availability)
+							this.getTimeOeeData(dataX1, dataY_Availability)
 							//性能开动率
-							this.getPerformanceOeeData(dataX1,dataY_Performance)
+							this.getPerformanceOeeData(dataX1, dataY_Performance)
+							//雷达图 
+							//综合效率
+							let AvgOpe = dataY_Ope_radar.length == 0 ? 0 : dataY_Ope_radar.reduce((sum,
+									current) =>
+								sum + current, 0) / dataY_Ope_radar.length
+							//稼动率
+							let AvgOee = dataY_Oee_radar.length == 0 ? 0 : dataY_Oee_radar.reduce((sum,
+									current) =>
+								sum + current, 0) / dataY_Oee_radar.length
+							//良品率
+							let GoodRateee = dataY_good_radar.length == 0 ? 0 : dataY_good_radar.reduce((
+								sum,
+								current) => sum + current, 0) / dataY_good_radar.length
+							//计划达成率
+							let AvgAttainmentRate = dataY_AttainmentRate_radar.length == 0 ? 0 :
+								dataY_AttainmentRate_radar.reduce((sum, current) => sum + current, 0) /
+								dataY_AttainmentRate_radar.length
+							this.charts.totalRate.setOption({
+								series: [{
+									name: "雷达图",
+									type: "radar",
+									data: [{
+											value: [90, 90, 90, 90],
+											name: "a",
+											lineStyle: {
+												normal: {
+													type: "dashed",
+												},
+											},
+										},
+										{
+											value: [parseFloat(AvgOpe.toFixed(0)),
+												parseFloat(AvgOee.toFixed(0)),
+												parseFloat(GoodRateee.toFixed(0)),
+												parseFloat(AvgAttainmentRate
+													.toFixed(0))
+											],
+											name: "b",
+										},
+									],
+								}, ]
+							})
 						}
 					})
 				})
 
+			},
+			//设备运行概览
+			getDevices() {
+				let num = 0
+				let num_3010 = 0
+				let num_3020 = 0
+				let num_3030 = 0
+				let num_3040 = 0
+				this.AreaId.forEach(item => {
+					let url = "/Api/FactoryModel/GetWorkCenterSummaryByAreaId?areaId=" + item
+					this.$http.post(url).then(res1 => {
+						
+						if (res1.data.status == 200) {
+							let result1 = JSON.parse(res1.data.data)
+							// 3010 待机;3020 生产; 3030 故障; 3040 离线
+							let state_3010 = result1.filter(a => {
+								return a.WorkCenterStatus == 3010
+							})
+							let state_3020 = result1.filter(a => {
+								return a.WorkCenterStatus == 3020
+							})
+							let state_3030 = result1.filter(a => {
+								return a.WorkCenterStatus == 3030
+							})
+							let state_3040 = result1.filter(a => {
+								return a.WorkCenterStatus == 3040
+							})
+							num_3010 = num_3010 + state_3010.length
+							num_3020 = num_3020 + state_3020.length
+							num_3030 = num_3030 + state_3030.length
+							num_3040 = num_3040 + state_3040.length
+						}
+						if (num == this.AreaId.length - 1) {
+							if (timerDevice) {
+								clearTimeout(timerDevice)
+							}
+							timerDevice = setTimeout(() => {
+								this.getDevices()
+							}, this.$store.state.EqTime)
+							this.state_3040_len = num_3040
+							this.state_3010_len = num_3010
+							this.state_3020_len = num_3020
+							this.state_3030_len = num_3030
+						} else {
+							num = num + 1
+						}
+					}).catch(e => {})
+				})
+
+
+			},
+			getWorkOrders() {
+				var sortFilter = {};
+				var filters = [];
+				filters.push({
+					FieldName: 'AreaId',
+					FieldValues: this.AreaId,
+					Operator: 'or'
+				});
+				filters.push({
+					FieldName: 'WorkOrderStatus',
+					FieldValues: [200, 210, 220, 300],
+					Operator: 'Or'
+				});
+				sortFilter.FilterConditions = filters;
+				this.$http
+					.post('/api/OrderMgmt/GetWorkOrderList', JSON.stringify(sortFilter))
+					.then(res => {
+						if(timerWorkOrder){
+							clearTimeout(timerWorkOrder)
+						}
+						timerWorkOrder=setTimeout(()=>{
+							this.getWorkOrders()
+						},this.$store.state.WorkOrderTime)
+						if (res.data.status == 200) {
+							let result = JSON.parse(res.data.data).Collection
+
+							let wait = result.filter(a => {
+								return a.WorkOrderStatus == 200
+							})
+							this.WaitingNum = wait.length
+							let Running = result.filter(a => {
+								return a.WorkOrderStatus == 210
+							})
+							this.RunningNum = Running.length
+							let Suspend = result.filter(a => {
+								return a.WorkOrderStatus == 220
+							})
+							this.SuspendNum = Suspend.length
+							let today0 = this.$moment().format("YYYY-MM-DD ") + "00:00:00"
+							let today1 = this.$moment().format("YYYY-MM-DD ") + "23:59:59"
+							let Finish = result.filter(a => {
+								return a.WorkOrderStatus == 300 && a.EndDateTime && moment(a
+									.EndDateTime).isAfter(moment(today0)) && moment(today1).isAfter(a
+									.EndDateTime)
+							})
+							this.FinishNum = Finish.length
+						}
+					})
 			},
 			setVisibleSubtitle(val) {
 				this.showSubtitle = val
@@ -525,7 +798,8 @@
 					},
 					series: [{
 						itemStyle: {
-							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store
+							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this
+								.$store
 								.state.barBackLight,
 							borderRadius: 0
 						},
@@ -544,7 +818,8 @@
 					},
 					series: [{
 						itemStyle: {
-							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store
+							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this
+								.$store
 								.state.barBackLight,
 							borderRadius: 0
 						},
@@ -563,7 +838,8 @@
 					},
 					series: [{
 						itemStyle: {
-							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store
+							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this
+								.$store
 								.state.barBackLight,
 							borderRadius: 0
 						},
@@ -591,7 +867,8 @@
 					},
 					series: [{
 						itemStyle: {
-							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store
+							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this
+								.$store
 								.state.barBackLight,
 							borderRadius: 0
 						},
@@ -695,7 +972,7 @@
 					console.error('获取系统尺寸失败', e);
 				}
 			},
-			
+
 			initAllCharts() {
 				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
 				let end = moment().format("YYYY-MM-DD")
@@ -704,7 +981,7 @@
 				dateArr.forEach(item => {
 					arrX.push(moment(item).format("MM/DD"))
 				})
-				this.initTotalChart()
+				this.initTotalChart(0, 0, 0, 0)
 				this.initOEEChart([], [])
 				this.initOutputChart(arrX, []);
 				this.initgoodRateChart();
@@ -776,100 +1053,15 @@
 				if (timerDefectType) {
 					clearTimeout(timerDefectType)
 				}
-			},
-			getDevices(n) {
-				let testData = [{
-					WorkCenterName: "1#机台",
-					WorkCenterStatus: 3020,
-					CalcQty: 10719,
-					Ct: 16.34,
-					CycleCount: 304647,
-					Oee: 1,
-					Qty: 5000,
-					WorkOrderNo: "WO20261045",
-					WorkCenterImage: img1,
-				}, {
-					WorkCenterName: "2#机台",
-					WorkCenterStatus: 3010,
-					CalcQty: 10719,
-					Ct: 16.34,
-					CycleCount: 304647,
-					Oee: 1,
-					Qty: 5000,
-					WorkOrderNo: "WO20261045",
-					WorkCenterImage: img1,
-				}, {
-					WorkCenterName: "3#机台",
-					WorkCenterStatus: 3020,
-					CalcQty: 10719,
-					Ct: 16.34,
-					CycleCount: 304647,
-					Oee: 1,
-					Qty: 5000,
-					WorkOrderNo: "WO20261045",
-					WorkCenterImage: img1,
-				}]
-				this.deviceList = testData
-				return
-				if (timerDevice) {
-					clearTimeout(timerDevice)
+				if (timerPeriod) {
+					clearTimeout(timerPeriod)
 				}
-				timerDevice = setTimeout(() => {
-					this.getDevices()
-				}, durationTime0)
-				this.$http.post("/api/FactoryModel/GetAreaList", "{}").then(res => {
-					if (res.data.status == 200) {
-						let result = JSON.parse(res.data.data).Collection
-						if (result.length > 0) {
-							let areaId = result[0].AreaId
-							let url = "/Api/FactoryModel/GetWorkCenterSummaryByAreaId?areaId=" + areaId
-							this.$http.post(url).then(res1 => {
-								this.loadingDevice = false
-								if (res1.data.status == 200) {
-									let result1 = JSON.parse(res1.data.data)
-
-									let testData = [{
-										WorkCenterName: "1#机台",
-										WorkCenterStatus: 3020,
-										CalcQty: 10719,
-										Ct: 16.34,
-										CycleCount: 304647,
-										Oee: 1,
-										Qty: 5000,
-										WorkOrderNo: "WO20261045",
-										WorkCenterImage: img1,
-									}, {
-										WorkCenterName: "2#机台",
-										WorkCenterStatus: 3010,
-										CalcQty: 10719,
-										Ct: 16.34,
-										CycleCount: 304647,
-										Oee: 1,
-										Qty: 5000,
-										WorkOrderNo: "WO20261045",
-										WorkCenterImage: img1,
-									}, {
-										WorkCenterName: "3#机台",
-										WorkCenterStatus: 3020,
-										CalcQty: 10719,
-										Ct: 16.34,
-										CycleCount: 304647,
-										Oee: 1,
-										Qty: 5000,
-										WorkOrderNo: "WO20261045",
-										WorkCenterImage: img1,
-									}]
-									this.deviceList = testData
-									if (n == 1) {
-										this.startRolling();
-									}
-								}
-							}).catch(e => {
-								this.loadingDevice = false
-							})
-						}
-					}
-				})
+				if (timerDaily) {
+					clearTimeout(timerDaily)
+				}
+				if(timerWorkOrder){
+					clearTimeout(timerWorkOrder)
+				}
 			},
 			// getCurrentOrder(device) {
 			// 	let RunningWorOrder;
@@ -944,52 +1136,8 @@
 					return '#42567e'
 				}
 			},
-			getOeeData() {
-				if (timerOee) {
-					clearTimeout(timerOee)
-				}
-				timerOee = setTimeout(() => {
-					this.getOeeData()
-				}, durationTime0)
-				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
-				let end = moment().format("YYYY-MM-DD")
-				let dateArr = this.$getDaysBetween(start, end)
-				// let url = "/api/PerfAnalysis/getEqOeeStatistic?beginDateTime=" + start + "&endDateTime=" +
-				// 	end + "&eqId=0"
-				// this.$http
-				// 	.post(url)
-				// 	.then(res => {
-				// 		if (res.data.status == 200) {
-				// 			let result0 = JSON.parse(res.data.data)
-				// 			let dataList = result0.DailyOee
-				let arrX = []
-				let arrY = [60, 78, 62, 78, 80, 78, 74] //假数据
-				dateArr.forEach(item => {
-					arrX.push(moment(item).format("MM/DD"))
-					// let arr = dataList.filter(a => {
-					// 	return moment(a.Day).format("YYYY-MM-DD") == item
-					// })
-					// let numAll = 0
-					// arr.forEach(a => {
-					// 	numAll = numAll + parseFloat((100 * a.OeeRate).toFixed(1))
-					// })
-					// let avg = arr.length == 0 ? 0 : numAll / arr.length
-					// arrY.push(parseFloat(avg.toFixed(1)))
-				})
-				this.charts.oee.setOption({
-					xAxis: {
-						data: arrX,
-					},
-					series: [{
-						data: arrY
-					}]
-				});
-
-				// 	}
-				// })
-			},
 			//综合指标
-			initTotalChart() {
+			initTotalChart(num1, num2, num3, num4) {
 				const chartNode = this.getChartRef('totalChart');
 				if (!chartNode || !chartNode.init) return;
 				let color1 = this.$store.state.currentSkin == 1 ? "#3b77b3" : "#55aaff"
@@ -1034,7 +1182,8 @@
 							formatter: "{value}",
 							textStyle: {
 								color: "#ffffff",
-								backgroundColor: this.$store.state.currentSkin == 1 ? this.$store.state
+								backgroundColor: this.$store.state.currentSkin == 1 ? this.$store
+									.state
 									.barBackDark : "#666",
 								borderRadius: 2,
 								padding: [4, 4],
@@ -1042,6 +1191,7 @@
 							},
 						},
 					}, ],
+
 					series: [
 
 						{
@@ -1059,7 +1209,7 @@
 
 								},
 								{
-									value: [70, 80, 85, 60],
+									value: [num1, num2, num3, num4],
 									name: "b",
 									areaStyle: {
 										normal: {
@@ -1132,15 +1282,16 @@
 							},
 							areaStyle: {
 								// 【核心修改】使用 LinearGradient 实现从上(y=0)到下(y=1)的渐变
-								color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-										offset: 0,
-										color: 'rgba(255, 102, 186, 0.2)'
-									}, // 顶部颜色（深红）
-									{
-										offset: 1,
-										color: 'rgba(255, 102, 186, 0)'
-									} // 底部颜色（透明）
-								])
+								color: new echarts.graphic.LinearGradient(0, 0, 0, 1,
+									[{
+											offset: 0,
+											color: 'rgba(255, 102, 186, 0.2)'
+										}, // 顶部颜色（深红）
+										{
+											offset: 1,
+											color: 'rgba(255, 102, 186, 0)'
+										} // 底部颜色（透明）
+									])
 							}
 						}]
 					});
@@ -1149,52 +1300,52 @@
 				});
 			},
 			//产量趋势
-			getOutputData(arrX,arrY) {
-					let maxY = Math.max(...arrY) * 1
-					let maxArr = []
-					arrY.forEach(a => {
-						maxArr.push(maxY)
-					})
-					let symbolY = []
-					arrY.forEach(a => {
-						if (a > 0) {
-							symbolY.push({
-								value: a,
-								symbol: 'rect',
-								symbolSize: [15, 3],
-								symbolOffset: [0, -5],
-								symbolPosition: 'end',
-				
-							})
-						} else {
-							symbolY.push({
-								value: a,
-								symbol: 'rect',
-								symbolSize: [15, 3],
-								symbolOffset: [0, -1],
-								symbolPosition: 'end',
-				
-							})
-						}
-					})
-					this.charts.output.setOption({
-						xAxis: {
-							data: arrX,
+			getOutputData(arrX, arrY) {
+				let maxY = Math.max(...arrY) * 1
+				let maxArr = []
+				arrY.forEach(a => {
+					maxArr.push(maxY)
+				})
+				let symbolY = []
+				arrY.forEach(a => {
+					if (a > 0) {
+						symbolY.push({
+							value: a,
+							symbol: 'rect',
+							symbolSize: [15, 3],
+							symbolOffset: [0, -5],
+							symbolPosition: 'end',
+
+						})
+					} else {
+						symbolY.push({
+							value: a,
+							symbol: 'rect',
+							symbolSize: [15, 3],
+							symbolOffset: [0, -1],
+							symbolPosition: 'end',
+
+						})
+					}
+				})
+				this.charts.output.setOption({
+					xAxis: {
+						data: arrX,
+					},
+					series: [{
+							data: maxArr
 						},
-						series: [{
-								data: maxArr
-							},
-							{
-								data: arrY
-							},
-							{ //顶部的白色横杠
-								data: symbolY,
-							},
-						]
-					});
+						{
+							data: arrY
+						},
+						{ //顶部的白色横杠
+							data: symbolY,
+						},
+					]
+				});
 			},
 			//时间开动率趋势
-			getTimeOeeData(arrX,arrY) {
+			getTimeOeeData(arrX, arrY) {
 				let maxArr = []
 				arrY.forEach(a => {
 					maxArr.push(100)
@@ -1238,7 +1389,7 @@
 				});
 			},
 			// 性能开动率趋势 
-			getPerformanceOeeData(arrX,arrY) {
+			getPerformanceOeeData(arrX, arrY) {
 				let maxArr = []
 				arrY.forEach(a => {
 					maxArr.push(100)
@@ -1301,7 +1452,7 @@
 						axisLabel: {
 							color: this.$store.state.getTextColor
 						}
-					},					
+					},
 					yAxis: {
 						type: 'value',
 						axisLabel: {
@@ -1316,7 +1467,8 @@
 							barWidth: '25%',
 							barGap: '-100%', // 调整柱形间的距离
 							itemStyle: {
-								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store.state
+								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this
+									.$store.state
 									.barBackLight,
 								borderRadius: 0
 							},
@@ -1369,7 +1521,7 @@
 				const chartNodeTimeOee = this.getChartRef('timeOeeChart');
 				if (!chartNodeTimeOee || !chartNodeTimeOee.init) return;
 				let option1 = JSON.parse(JSON.stringify(option))
-				option1.yAxis.max=100
+				option1.yAxis.max = 100
 				option1.yAxis.axisLabel.formatter = '{value}%'
 				chartNodeTimeOee.init(echarts, chart => {
 					chart.setOption(option1);
@@ -1381,7 +1533,7 @@
 				const chartNodePerformance = this.getChartRef('performanceChart');
 				if (!chartNodePerformance || !chartNodePerformance.init) return;
 				let option2 = JSON.parse(JSON.stringify(option))
-				option2.yAxis.max=100
+				option2.yAxis.max = 100
 				option2.yAxis.axisLabel.formatter = '{value}%'
 				chartNodePerformance.init(echarts, chart => {
 					chart.setOption(option2);
@@ -1435,15 +1587,16 @@
 							},
 							areaStyle: {
 								// 【核心修改】使用 LinearGradient 实现从上(y=0)到下(y=1)的渐变
-								color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-										offset: 0,
-										color: 'rgba(74, 119, 254, 0.3)'
-									}, // 顶部颜色
-									{
-										offset: 1,
-										color: 'rgba(74, 119, 254, 0)'
-									} // 底部颜色（透明）
-								])
+								color: new echarts.graphic.LinearGradient(0, 0, 0, 1,
+									[{
+											offset: 0,
+											color: 'rgba(74, 119, 254, 0.3)'
+										}, // 顶部颜色
+										{
+											offset: 1,
+											color: 'rgba(74, 119, 254, 0)'
+										} // 底部颜色（透明）
+									])
 							},
 						}]
 					});
@@ -1517,7 +1670,8 @@
 							barWidth: '25%',
 							barGap: '-100%', // 调整柱形间的距离
 							itemStyle: {
-								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this
+								color: this.currentSkin == 1 ? this.$store.state
+									.barBackDark : this
 									.$store.state.barBackLight,
 								borderRadius: [1, 1, 1, 1]
 							},
@@ -1560,7 +1714,7 @@
 				}
 				timerAlarm = setTimeout(() => {
 					this.getAlarmData()
-				}, durationTime0)
+				}, this.$store.state.PeriodTime)
 				let start = moment().add(-6, 'days').format("YYYY-MM-DD 00:00:00")
 				let end = moment().format("YYYY-MM-DD 23:59:59")
 				let dateArr = this.$getDaysBetween(start, end)
@@ -1643,7 +1797,7 @@
 				}
 				timerDefectType = setTimeout(() => {
 					this.getDefectTypeData()
-				}, durationTime0)
+				}, this.$store.state.PeriodTime)
 				let start = moment().add(-6, 'days').format("YYYY-MM-DD 00:00:00")
 				let end = moment().format("YYYY-MM-DD 23:59:59")
 				let dateArr = this.$getDaysBetween(start, end)

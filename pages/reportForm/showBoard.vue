@@ -37,11 +37,43 @@
 									<radio class="radio-btn" value="quality" :checked="formData.PageType == 'quality'"
 										tabindex="0" /><span style="margin-left:34px">质量看板</span>
 								</label>
+								<view class='radio-name1'>总览看板：</view>
 								<label class="radio" tabindex="0">
-									<radio class="radio-btn" value="WuJinTotal"
-										:checked="formData.PageType == 'WuJinTotal'" tabindex="0" /><span
-										style="margin-left:34px">五金总览</span>
+									<radio class="radio-btn" value="ChongYaWuJinTotal"
+										:checked="formData.PageType == 'ChongYaWuJinTotal'" tabindex="0" /><span
+										style="margin-left:34px">冲压五金加工总览</span>
 								</label>
+								<label class="radio" tabindex="0">
+									<radio class="radio-btn" value="ZhuSuTotal"
+										:checked="formData.PageType == 'ZhuSuTotal'" tabindex="0" /><span
+										style="margin-left:34px">注塑总览</span>
+								</label>
+								<label class="radio" tabindex="0">
+									<radio class="radio-btn" value="ZiDongTotal"
+										:checked="formData.PageType == 'ZiDongTotal'" tabindex="0" /><span
+										style="margin-left:34px">自动机总览</span>
+								</label>
+								<label class="radio" tabindex="0">
+									<radio class="radio-btn" value="ShouGongZiDongTotal"
+										:checked="formData.PageType == 'ShouGongZiDongTotal'" tabindex="0" /><span
+										style="margin-left:34px">手工自动总览</span>
+								</label>
+								<label class="radio" tabindex="0">
+									<radio class="radio-btn" value="ShouGongTotal"
+										:checked="formData.PageType == 'ShouGongTotal'" tabindex="0" /><span
+										style="margin-left:34px">手工线总览</span>
+								</label>
+								<label class="radio" tabindex="0">
+									<radio class="radio-btn" value="KaiGuanTotal"
+										:checked="formData.PageType == 'KaiGuanTotal'" tabindex="0" /><span
+										style="margin-left:34px">开关总览</span>
+								</label>
+								<label class="radio" tabindex="0">
+									<radio class="radio-btn" value="GuiDaoTotal"
+										:checked="formData.PageType == 'GuiDaoTotal'" tabindex="0" /><span
+										style="margin-left:34px">轨道总览</span>
+								</label>
+								<view class='radio-name1'>详情看板：</view>
 								<label class="radio" tabindex="0">
 									<radio class="radio-btn" value="ChongYaDevice"
 										:checked="formData.PageType == 'ChongYaDevice'" tabindex="0" /><span
@@ -50,12 +82,12 @@
 								<label class="radio" tabindex="0">
 									<radio class="radio-btn" value="GongYaDevice"
 										:checked="formData.PageType == 'GongYaDevice'" tabindex="0" /><span
-										style="margin-left:34px">攻牙详情</span>
+										style="margin-left:34px">五金加工详情</span>
 								</label>
 								<label class="radio" tabindex="0">
-									<radio class="radio-btn" value="ZhuSuTotal"
-										:checked="formData.PageType == 'ZhuSuTotal'" tabindex="0" /><span
-										style="margin-left:34px">注塑总览</span>
+									<radio class="radio-btn" value="GongYaChongYaDevice"
+										:checked="formData.PageType == 'GongYaChongYaDevice'" tabindex="0" /><span
+										style="margin-left:34px">冲压五金加工详情</span>
 								</label>
 								<label class="radio" tabindex="0">
 									<radio class="radio-btn" value="ZhuSuDevice"
@@ -63,29 +95,24 @@
 										style="margin-left:34px">注塑详情</span>
 								</label>
 								<label class="radio" tabindex="0">
-									<radio class="radio-btn" value="ZiDongTotal"
-										:checked="formData.PageType == 'ZiDongTotal'" tabindex="0" /><span
-										style="margin-left:34px">自动总览</span>
-								</label>
-								<label class="radio" tabindex="0">
 									<radio class="radio-btn" value="ZiDongProduct"
 										:checked="formData.PageType == 'ZiDongProduct'" tabindex="0" /><span
-										style="margin-left:34px">自动详情</span>
+										style="margin-left:34px">自动机详情</span>
 								</label>
 								<label class="radio" tabindex="0">
-									<radio class="radio-btn" value="KaiGuanTotal"
-										:checked="formData.PageType == 'KaiGuanTotal'" tabindex="0" /><span
-										style="margin-left:34px">开关总览</span>
+									<radio class="radio-btn" value="ShouGongZiDongProduct"
+										:checked="formData.PageType == 'ShouGongZiDongProduct'" tabindex="0" /><span
+										style="margin-left:34px">手工自动详情</span>
+								</label>
+								<label class="radio" tabindex="0">
+									<radio class="radio-btn" value="ShouGongProduct"
+										:checked="formData.PageType == 'ShouGongProduct'" tabindex="0" /><span
+										style="margin-left:34px">手工线详情</span>
 								</label>
 								<label class="radio" tabindex="0">
 									<radio class="radio-btn" value="KaiGuanProduct"
 										:checked="formData.PageType == 'KaiGuanProduct'" tabindex="0" /><span
 										style="margin-left:34px">开关详情</span>
-								</label>
-								<label class="radio" tabindex="0">
-									<radio class="radio-btn" value="GuiDaoTotal"
-										:checked="formData.PageType == 'GuiDaoTotal'" tabindex="0" /><span
-										style="margin-left:34px">轨道总览</span>
 								</label>
 								<label class="radio" tabindex="0">
 									<radio class="radio-btn" value="GuiDaoProduct"
@@ -327,41 +354,60 @@
 						case "quality":
 							url = "/pages/boardPages/qualityBoard2";
 							break;
-							//总览
-						case "WuJinTotal":
-							url = "/pages/boardPages/OverviewBoard?name=WuJinTotal";
+							//冲压五金加工总览
+						case "ChongYaWuJinTotal":
+							url =
+							"/pages/boardPages/OverviewBoard?name=ChongYaWuJinTotal&&AreaCode=35110100-1,35110300-1";
 							break;
 						case "ZhuSuTotal":
-							url = "/pages/boardPages/OverviewBoard?name=ZhuSuTotal&&AreaCode=ZSCJ";
+							url = "/pages/boardPages/OverviewBoard?name=ZhuSuTotal&&AreaCode=35110200-1";
 							break;
 						case "ZiDongTotal":
-							url = "/pages/boardPages/OverviewBoard?name=ZiDongTotal";
+							url = "/pages/boardPages/OverviewBoard?name=ZiDongTotal&&AreaCode=35110000-3";
+							break;
+						case "ShouGongZiDongTotal": //手工自动总览
+							url = "/pages/boardPages/OverviewBoard?name=ShouGongZiDongTotal&&AreaCode=35110000-2";
+							break;
+						case "ShouGongTotal": //手工总览
+							url = "/pages/boardPages/OverviewBoard?name=ShouGongTotal&&AreaCode=35110000-1";
 							break;
 						case "KaiGuanTotal":
-							url = "/pages/boardPages/OverviewBoard?name=KaiGuanTotal";
+							url = "/pages/boardPages/OverviewBoard?name=KaiGuanTotal&&AreaCode=35110002-1";
 							break;
 						case "GuiDaoTotal":
-							url = "/pages/boardPages/OverviewBoard?name=GuiDaoTotal";
+							url = "/pages/boardPages/OverviewBoard?name=GuiDaoTotal&AreaCode=35110002-2";
 							break;
 							//详情-设备   
 						case "ChongYaDevice":
-							url = "/pages/boardPages/deviceBoard2?name=ChongYaDevice&AreaCode=CYCJ";
+							url = "/pages/boardPages/deviceBoard2?name=ChongYaDevice&AreaCode=35110100-1";
 							break;
 						case "GongYaDevice":
-							url = "/pages/boardPages/deviceBoard2?name=GongYaDevice&AreaCode=GYCJ";
+							url = "/pages/boardPages/deviceBoard2?name=GongYaDevice&AreaCode=35110300-1";
+							break;
+						case "GongYaChongYaDevice":
+							url =
+								"/pages/boardPages/deviceBoard2?name=GongYaChongYaDevice&AreaCode=35110100-1,35110300-1";
 							break;
 						case "ZhuSuDevice":
-							url = "/pages/boardPages/deviceBoard2?name=ZhuSuDevice&AreaCode=ZSCJ";
+							url = "/pages/boardPages/deviceBoard2?name=ZhuSuDevice&&AreaCode=35110200-1";
 							break;
-							//详情-生产   
+							//详情-生产    
 						case "ZiDongProduct":
-							url = "/pages/boardPages/productBoard2?name=ZiDongProduct";
+							url = "/pages/boardPages/productBoard2?name=ZiDongProduct&&AreaCode=35110000-3";
+							break; 
+						case "ShouGongZiDongProduct":
+							url =
+							"/pages/boardPages/productBoard2?name=ShouGongZiDongProduct&&AreaCode=35110000-2";
+							break;
+						case "ShouGongProduct":
+							url =
+							"/pages/boardPages/productBoard2?name=ShouGongProduct&&AreaCode=35110000-1";
 							break;
 						case "KaiGuanProduct":
-							url = "/pages/boardPages/productBoard2?name=KaiGuanProduct";
+							url = "/pages/boardPages/productBoard2?name=KaiGuanProduct&&AreaCode=35110002-1";
 							break;
 						case "GuiDaoProduct":
-							url = "/pages/boardPages/productBoard2?name=GuiDaoProduct";
+							url = "/pages/boardPages/productBoard2?name=GuiDaoProduct&AreaCode=35110002-2";
 							break;
 
 					}
@@ -942,6 +988,12 @@
 		position: relative;
 		padding-left: 20px;
 		margin-left: 40px;
+	}
+
+	.radio-name1 {
+		color: red;
+		margin: 14px 0 5px 0px;
+		font-size: 40px;
 	}
 
 	.radio {

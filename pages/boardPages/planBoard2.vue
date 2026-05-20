@@ -1,57 +1,61 @@
 <template>
 	<view :class="'screen-wrapper '+'screen-wrapper-'+currentSkin" :style="{opacity:showPage?1:0}">
-		<view :class="showSubtitle?'dashboard-container-subtitle dashboard-container':'dashboard-container'" :style="scaleStyle">
+		<view :class="showSubtitle?'dashboard-container-subtitle dashboard-container':'dashboard-container'"
+			:style="scaleStyle">
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
 			left: 0;top:0px;transform: rotateX(180deg);"></image>
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
 			left: 0;bottom:0px;"></image>
 			<header-board boardName="plan"></header-board>
 			<view class="main-content" style="flex: 0.4;">
-					<view class='chart-icon' style="left: -75%;">
-						<image :src="chartIcon" style="width:100%;height:4px;"></image>
+				<view class='chart-icon' style="left: -75%;">
+					<image :src="chartIcon" style="width:100%;height:4px;"></image>
+				</view>
+				<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 0 0; ">
+					<view class="kpi-title">今日在制工单数</view>
+					<view :class="['kpi-value' ]"
+						style="margin-top: 12px;height: auto;text-align: center;font-size: 75px;">
+						{{todayNum1}}
 					</view>
-					<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 0 0; ">
-						<view class="kpi-title">今日在制工单数</view>
-						<view :class="['kpi-value' ]" style="margin-top: 12px;height: auto;text-align: center;font-size: 75px;">
-							30
-						</view>
+				</view>
+				<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 0 0;">
+					<view class="kpi-title">已完工单数</view>
+					<view :class="['kpi-value' ]"
+						style="margin-top: 12px;height: auto;text-align: center;font-size: 75px;">
+						{{todayNum2}}
 					</view>
-					<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 0 0;">
-						<view class="kpi-title">已完工单数</view>
-						<view :class="['kpi-value' ]" style="margin-top: 12px;height: auto;text-align: center;font-size: 75px;">
-							20
-						</view>
+				</view>
+				<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 0 0;">
+					<view class="kpi-title">未完工单数</view>
+					<view :class="['kpi-value' ]"
+						style="margin-top: 12px;height: auto;text-align: center;font-size: 75px;">
+						{{todayNum3}}
 					</view>
-					<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 0 0;">
-						<view class="kpi-title">未完工单数</view>
-						<view :class="['kpi-value' ]" style="margin-top: 12px;height: auto;text-align: center;font-size: 75px;">
-							10
-						</view>
+				</view>
+				<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 0;">
+					<view class="kpi-title">达标率</view>
+					<view class="chart-content" style="padding: 0;">
+						<l-echart ref="timeState"></l-echart>
 					</view>
-					<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 0;">
-						<view class="kpi-title">达标率</view>
-						<view class="chart-content" style="padding: 0;">
-							<l-echart ref="timeState"></l-echart>
-						</view>
+				</view>
+				<view class="kpi-card" style="justify-content: flex-start;margin:0 15px 0 15px;">
+					<view class="kpi-title">结案率</view>
+					<view class="chart-content" style="padding: 0;">
+						<l-echart ref="performanceState"></l-echart>
 					</view>
-					<view class="kpi-card" style="justify-content: flex-start;margin:0 15px 0 15px;">
-						<view class="kpi-title">结案率</view>
-						<view class="chart-content" style="padding: 0;">
-							<l-echart ref="performanceState"></l-echart>
-						</view>
+				</view>
+				<view class="kpi-card" style="justify-content: flex-start;margin:0 15px 0 0px;">
+					<view class="kpi-title">直通率</view>
+					<view class="chart-content" style="padding: 0;">
+						<l-echart ref="ZtOee"></l-echart>
 					</view>
-					<view class="kpi-card" style="justify-content: flex-start;margin:0 15px 0 0px;">
-						<view class="kpi-title">直通率</view>
-						<view class="chart-content" style="padding: 0;">
-							<l-echart ref="ZtOee"></l-echart>
-						</view>
+				</view>
+				<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 0;">
+					<view class="kpi-title">稼动率</view>
+					<view class="chart-content" style="padding: 0;">
+						<l-echart ref="chartOee"></l-echart>
 					</view>
-					<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 0;">
-						<view class="kpi-title">稼动率</view>
-						<view class="chart-content" style="padding: 0;">
-							<l-echart ref="chartOee"></l-echart>
-						</view>
-					</view>
+				</view>
 			</view>
 
 			<view class="footer-devices">
@@ -60,98 +64,98 @@
 					
 				</view>
 				<view class='loading-text' v-show='displayList.length==0&&loadingDevice'>加载中...</view> -->
-					<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 0px;">
-						<view class="kpi-title">生产监控
+				<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 0px;">
+					<view class="kpi-title">生产监控
+					</view>
+					<view class="table-out" style="padding-top: 0;height: calc(100% - 50px);overflow: hidden;">
+						<view class='table-head'>
+							<view class='table-col' style="flex:1">工单号</view>
+							<view class='table-col' style="flex:1">产品</view>
+							<view class='table-col' style="flex:1">数量</view>
+							<view class='table-col' style="flex:1">状态</view>
+							<view class='table-col' style="flex:1">生产中心</view>
+							<view class='table-col' style="flex:1">预计开始</view>
+							<view class='table-col' style="flex:1">预计结束</view>
+							<view class='table-col' style="flex:1">耗时(H)</view>
+							<view class='table-col' style="flex:1">UPH</view>
+							<view class='table-col' style="flex:1">完工数量</view>
+							<view class='table-col' style="flex:1">合格数量</view>
+							<view class='table-col' style="flex:1">达成率</view>
 						</view>
-						<view class="table-out" style="padding-top: 0;height: calc(100% - 50px);overflow: hidden;">
-							<view class='table-head'>
-								<view class='table-col' style="flex:1">工单号</view>
-								<view class='table-col' style="flex:2">产品</view>
-								<view class='table-col' style="flex:1">数量</view>
-								<view class='table-col' style="flex:1">状态</view>
-								<view class='table-col' style="flex:1">设备</view>
-								<view class='table-col' style="flex:1">预计开始</view>
-								<view class='table-col' style="flex:1">预计结束</view>
-								<view class='table-col' style="flex:1">耗时(H)</view>
-								<view class='table-col' style="flex:1">UPH</view>
-								<view class='table-col' style="flex:1">完工数量</view>
-								<view class='table-col' style="flex:1">合格数量</view>
-								<view class='table-col' style="flex:1">达成率</view>
-							</view>
-							<view class="table-body" v-show="displayList.length>0">
-								<view class="table-row" v-for="item,index in displayList" :key="index">
-											<view class="table-col" style="flex:1">WO100{{index}}</view>
-									<view class="table-col" style="flex:2">{{item.ProductName}}</view>
-									<view class="table-col" style="flex:1">{{item.Quantity}}</view>
-									<view class="table-col" style="flex:1">
-										<view :class="'status-name status-'+item.statusColor">
-											{{item.StatusName}}
-										</view>
+						<view class="table-body" v-show="displayList.length>0">
+							<view class="table-row" v-for="item,index in displayList" :key="index">
+								<view class="table-col" style="flex:1">{{item.WorkOrderNo}}</view>
+								<view class="table-col" style="flex:1">{{item.ProductCode}}</view>
+								<view class="table-col" style="flex:1">{{item.Qty}}</view>
+								<view class="table-col" style="flex:1">
+									<view :class="'status-name status-'+item.statusColor">
+										{{item.WorkOrderStatus==200?'待生产':item.WorkOrderStatus==210?'生产中':item.WorkOrderStatus==220?'暂停中':''}}
 									</view>
-								<view class='table-col' style="flex:1">#{{index+1}}</view>
-									<view class="table-col" style="flex:1">{{item.OrderData}}</view>
-									<view class="table-col" style="flex:1">{{item.EndTime}}</view>
-									<view class="table-col" style="flex:1">100</view>
-									<view class="table-col" style="flex:1">80</view>
-									<view class="table-col" style="flex:1">{{item.Quantity2}}</view>
-									<view class="table-col" style="flex:1">140</view>
-									<view class="table-col" style="flex:1;display: block;">
-										<view style="">
-											<progress :percent="90" stroke-width="7"
-												state='green' :show-info="true" activeColor='#07a16e'/>
-										</view>
-									
+								</view>
+								<view class="table-col" style="flex:1">{{item.WorkCenterName}}</view>
+								<view class="table-col" style="flex:1">{{$moment(item.StartDateTime).format("YYYY-MM-DD HH:mm")}}</view>
+								<view class="table-col" style="flex:1">{{$moment(item.EndDateTime).format("YYYY-MM-DD HH:mm")}}</view>
+								<view class="table-col" style="flex:1">{{getDuration(item)}}</view>
+								<view class="table-col" style="flex:1">{{todayNum4}}</view>
+								<view class="table-col" style="flex:1">{{item.CpltQty}}</view>
+								<view class="table-col" style="flex:1">{{item.CpltQty}}</view>
+								<view class="table-col" style="flex:1;display: block;">
+									<view style="">
+										<progress :percent="item.Percent" stroke-width="7" state='green' :show-info="true"
+											activeColor='#07a16e' />
 									</view>
+
 								</view>
 							</view>
 						</view>
-						</view>
-			
+					</view>
+				</view>
+
 			</view>
 			<view class="footer-devices" style="flex:0.7;margin-top:15px">
-			<view class="chart-row">
-				<view class="chart-box">
-					<view class='chart-icon'>
-						<image :src="chartIcon" style="width:100%;height:4px;"></image>
+				<view class="chart-row">
+					<view class="chart-box">
+						<view class='chart-icon'>
+							<image :src="chartIcon" style="width:100%;height:4px;"></image>
+						</view>
+						<view class="chart-header">
+							<text class="title"> <i class="scutumfont scutum-zhuzhuangtu"></i> 产量趋势</text>
+
+						</view>
+						<view class="chart-content">
+							<l-echart ref="outputChart"></l-echart>
+						</view>
 					</view>
-					<view class="chart-header">
-						<text class="title"> <i class="scutumfont scutum-zhuzhuangtu"></i> 产量趋势</text>
-			
+
+					<view class="chart-box">
+						<view class='chart-icon'>
+							<image :src="chartIcon" style="width:100%;height:4px;"></image>
+						</view>
+						<view class="chart-header">
+							<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>结案率&直通率趋势</text>
+
+						</view>
+						<view class="chart-content">
+							<l-echart ref="energyChart"></l-echart>
+						</view>
 					</view>
-					<view class="chart-content">
-						<l-echart ref="outputChart"></l-echart>
+
+					<view class="chart-box">
+						<view class='chart-icon'>
+							<image :src="chartIcon" style="width:100%;height:4px;"></image>
+						</view>
+						<view class="chart-header">
+							<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>今日不良TOP</text>
+
+						</view>
+						<view class="chart-content">
+							<l-echart ref="andonChart"></l-echart>
+						</view>
 					</view>
 				</view>
-			
-				<view class="chart-box">
-					<view class='chart-icon'>
-						<image :src="chartIcon" style="width:100%;height:4px;"></image>
-					</view>
-					<view class="chart-header">
-						<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>结案率&直通率趋势</text>
-			
-					</view>
-					<view class="chart-content">
-						<l-echart ref="energyChart"></l-echart>
-					</view>
-				</view>
-			
-				<view class="chart-box">
-					<view class='chart-icon'>
-						<image :src="chartIcon" style="width:100%;height:4px;"></image>
-					</view>
-					<view class="chart-header">
-						<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>今日不良TOP</text>
-			
-					</view>
-					<view class="chart-content">
-						<l-echart ref="andonChart"></l-echart>
-					</view>
-				</view>
-			</view>
 			</view>
 		</view>
-			<subtitle @visibleSubtitle="setVisibleSubtitle"></subtitle>
+		<subtitle @visibleSubtitle="setVisibleSubtitle"></subtitle>
 	</view>
 </template>
 
@@ -160,14 +164,17 @@
 	let timerOee;
 	let timerOutPut;
 	let timerAlarm;
+	let timerWorkOrder;
 	let durationTime0 = 5000;
+	let timerDaily;
+	let timerPeriod;
 	import moment from "@/common/js/moment.js"
 	let backLine = require("@/common/images/icon9.png")
 	let chartIcon = require("@/common/images/icon7.png")
 	let green0Icon = require("@/common/images/green0.png")
 	let red0Icon = require("@/common/images/red0.png")
 	import * as echarts from 'echarts';
-	
+
 	import {
 		optionLine1
 	} from "@/common/echartOptions/optionLine1.js"
@@ -249,27 +256,32 @@
 						isError: false
 					}
 				],
-				deviceList: [],
 				WorkOrderList: [],
 				currentSkin: uni.getStorageSync('currentSkin') ? uni.getStorageSync('currentSkin') : 2, //1 深色 ；2 浅色
-				showSubtitle:false,
+				showSubtitle: false,
+				todayNum1:0,
+				todayNum2:0,
+				todayNum3:0,
+				todayNum4:0,
+				AreaList:[],
+				AreaId:[]
 			};
 		},
 		computed: {
 			displayList() {
-				// const len = this.deviceList.length;
-				// // 1. 如果长度小于等于3，直接返回全部
-				// if (len <= 3) {
-				// 	return this.deviceList;
-				// }
+				const len = this.WorkOrderList.length;
+				// 1. 如果长度小于等于3，直接返回全部
+				if (len <= 7) {
+					return this.WorkOrderList;
+				}
 
-				// // 2. 如果超过3个，利用取模运算实现循环读取
-				// const result = [];
-				// for (let i = 0; i < 3; i++) {
-				// 	const targetIndex = (this.startIndex + i) % len;
-				// 	result.push(this.deviceList[targetIndex]);
-				// }
-				return this.deviceList;
+				// 2. 如果超过3个，利用取模运算实现循环读取
+				const result = [];
+				for (let i = 0; i < 7; i++) {
+					const targetIndex = (this.startIndex + i) % len;
+					result.push(this.WorkOrderList[targetIndex]);
+				}
+				return result;
 			}
 		},
 		mounted() {
@@ -295,14 +307,14 @@
 			Object.values(this.charts).forEach(chart => chart && chart.dispose());
 		},
 		methods: {
-			setVisibleSubtitle(val){
-				this.showSubtitle=val
+			setVisibleSubtitle(val) {
+				this.showSubtitle = val
 			},
 			updateSkin() {
 				this.charts.energy.setOption(optionLine2())
-				
+
 				this.charts.andon.setOption({
-				
+
 					yAxis: {
 						axisLabel: {
 							color: this.getTextColor()
@@ -310,7 +322,8 @@
 					},
 					series: [{
 						itemStyle: {
-							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store.state.barBackLight,
+							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store
+								.state.barBackLight,
 							borderRadius: 0
 						},
 						label: {
@@ -331,7 +344,8 @@
 					},
 					series: [{
 						itemStyle: {
-							color: this.currentSkin == 1 ?this.$store.state.barBackDark : this.$store.state.barBackLight,
+							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store
+								.state.barBackLight,
 							borderRadius: 0
 						},
 					}, ]
@@ -385,15 +399,20 @@
 				daysList.push(EDate.format("YYYY-MM-DD"));
 				return daysList
 			},
+			getDuration(item){
+				let diff=this.$moment(item.EndDateTime).diff(this.$moment(item.StartDateTime))
+				let hoursDiff = this.$moment.duration(diff).asHours();
+				return parseFloat(hoursDiff.toFixed(1))
+			},
 			initAllCharts() {
 				this.initTopChart()
 				this.initEnergyChart();
 				this.initOutputChart([], []);
 				this.initAndonChart();
-				this.getDevices(1)
-				// this.getWorkerOrder()
+				this.getWorkOrders(1)
+				this.getArea()
 			},
-			
+
 			initAndonChart() {
 				let color1 = new echarts.graphic.LinearGradient(0, 0, 1, 0, [{
 						offset: 0,
@@ -461,7 +480,8 @@
 							barWidth: '25%',
 							barGap: '-100%', // 调整柱形间的距离
 							itemStyle: {
-								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store.state.barBackLight,
+								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this
+									.$store.state.barBackLight,
 								borderRadius: [1, 1, 1, 1]
 							},
 							label: {
@@ -532,7 +552,8 @@
 							barWidth: '25%',
 							barGap: '-100%', // 调整柱形间的距离
 							itemStyle: {
-								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store.state.barBackLight,
+								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store.state
+									.barBackLight,
 								borderRadius: 0
 							},
 							z: 1
@@ -541,7 +562,7 @@
 							data: dataY1,
 							type: 'bar',
 							barWidth: '25%',
-			
+
 							itemStyle: {
 								color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
 										offset: 0,
@@ -578,89 +599,53 @@
 				chartNodeOutput.init(echarts, chart => {
 					chart.setOption(option);
 					this.charts.output = chart;
-					this.getOutputData()
 				});
-				
+
 			},
 			//产量趋势
-			getOutputData() {
-				if (timerOutPut) {
-					clearTimeout(timerOutPut)
-				}
-				timerOutPut = setTimeout(() => {
-					this.getOutputData()
-				}, durationTime0)
-				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
-				let end = moment().format("YYYY-MM-DD")
-				let dateArr = this.$getDaysBetween(start, end)
-			
-				let url = "/api/PerfAnalysis/getEqOutPutStatistic?beginDateTime=" + start + "&endDateTime=" +
-					end + "&eqId=0"
-				this.$http
-					.post(url)
-					.then(res => {
-						if (res.data.status == 200) {
-							let result0 = JSON.parse(res.data.data)
-							let dataList = result0
-							let arrX = []
-							let arrY = []
-							dateArr.forEach(item => {
-								arrX.push(moment(item).format("MM/DD"))
-								let arr = dataList.filter(a => {
-									return moment(a.Day).format("YYYY-MM-DD") == item
-								})
-								let numAll = 0
-								arr.forEach(a => {
-									numAll = numAll + parseFloat((a.CycleCount).toFixed(1))
-								})
-								let avg = arr.length == 0 ? 0 : numAll / arr.length
-								arrY.push(parseFloat(avg.toFixed(1)))
-							})
-							arrY = [200, 330, 305, 360, 300, 440, 370] ///////
-							let maxY = Math.max(...arrY) * 1.1
-							let maxArr = []
-							arrY.forEach(a => {
-								maxArr.push(maxY)
-							})
-							let symbolY = []
-							arrY.forEach(a => {
-								if (a > 0) {
-									symbolY.push({
-										value: a,
-										symbol: 'rect',
-										symbolSize: [15, 3],
-										symbolOffset: [0, -5],
-										symbolPosition: 'end',
-			
-									})
-								} else {
-									symbolY.push({
-										value: a,
-										symbol: 'rect',
-										symbolSize: [15, 3],
-										symbolOffset: [0, -1],
-										symbolPosition: 'end',
-			
-									})
-								}
-							})
-							this.charts.output.setOption({
-								xAxis: {
-									data: arrX,
-								},
-								series: [{
-										data: maxArr
-									},
-									{
-										data: arrY
-									},
-									{ //顶部的白色横杠
-										data: symbolY,
-									},
-								]
-							});
-						}
-					})
+			getOutputData(arrX, arrY) {
+				let maxY = Math.max(...arrY) * 1
+				let maxArr = []
+				arrY.forEach(a => {
+					maxArr.push(maxY)
+				})
+				let symbolY = []
+				arrY.forEach(a => {
+					if (a > 0) {
+						symbolY.push({
+							value: a,
+							symbol: 'rect',
+							symbolSize: [15, 3],
+							symbolOffset: [0, -5],
+							symbolPosition: 'end',
+
+						})
+					} else {
+						symbolY.push({
+							value: a,
+							symbol: 'rect',
+							symbolSize: [15, 3],
+							symbolOffset: [0, -1],
+							symbolPosition: 'end',
+
+						})
+					}
+				})
+				this.charts.output.setOption({
+					xAxis: {
+						data: arrX,
+					},
+					series: [{
+							data: maxArr
+						},
+						{
+							data: arrY
+						},
+						{ //顶部的白色横杠
+							data: symbolY,
+						},
+					]
+				});
 			},
 			getImg(item) {
 				let EqImage = this.$getPathByServerPath(item)
@@ -669,12 +654,12 @@
 
 			startRolling() {
 				// 如果数据不够，没必要开定时器
-				// if (this.deviceList.length <= 3) return;
+				if (this.WorkOrderList.length <= 7) return;
 				if (this.timer) {
 					clearTimeout(this.timer)
 				}
 				this.timer = setInterval(() => {
-					if (this.startIndex + 3 >= this.deviceList.length) {
+					if (this.startIndex + 7 >= this.WorkOrderList.length) {
 						this.startIndex = 0;
 					} else {
 						this.startIndex += 1;
@@ -699,120 +684,182 @@
 				if (timerAlarm) {
 					clearTimeout(timerAlarm)
 				}
+				if (timerWorkOrder) {
+					clearTimeout(timerWorkOrder)
+				}
+				if (timerDaily) {
+					clearTimeout(timerDaily)
+				}
+				if (timerPeriod) {
+					clearTimeout(timerPeriod)
+				}
 			},
-			getDevices(n) {
-				this.deviceList = [{
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '待生产',
-					statusColor: 'blue'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '待生产',
-					statusColor: 'blue'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '待生产',
-					statusColor: 'blue'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '生产中',
-					statusColor: 'green'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '生产中',
-					statusColor: 'green'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '生产中',
-					statusColor: 'green'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '生产中',
-					statusColor: 'green'
-				}]
-				// if (timerDevice) {
-				// 	clearTimeout(timerDevice)
-				// }
-				// timerDevice = setTimeout(() => {
-				// 	this.getDevices()
-				// }, durationTime0)
-				// this.$http.post("/api/FactoryModel/GetAreaList", "{}").then(res => {
-				// 	if (res.data.status == 200) {
-				// 		let result = JSON.parse(res.data.data).Collection
-				// 		if (result.length > 0) {
-				// 			let areaId = result[0].AreaId
-				// 			let url = "/Api/FactoryModel/GetWorkCenterSummaryByAreaId?areaId=" + areaId
-				// 			this.$http.post(url).then(res1 => {
-				// 				this.loadingDevice = false
-				// 				if (res1.data.status == 200) {
-				// 					let result1 = JSON.parse(res1.data.data)
-				// 					this.deviceList = result1
-				// 					if (n == 1) {
-				// 						this.startRolling();
-				// 					}
-				// 				}
-				// 			}).catch(e => {
-				// 				this.loadingDevice = false
-				// 			})
-				// 		}
-				// 	}
-				// })
+
+			getArea() {
+				this.$http.post("/api/FactoryModel/GetAreaList", "{}").then(res => {
+					if (res.data.status == 200) {
+						let result = JSON.parse(res.data.data).Collection
+						this.AreaList = result
+						let list = this.AreaList
+						if (list.length == 0) {
+							return
+						} else {
+							this.AreaId = list.map(a => {
+								return a.AreaId
+							})
+							this.getAreaDailyKpi()
+							this.getAreaPeriodKpi()
+						}
+					}
+				})
+			},
+			
+			getAreaDailyKpi() {
+				Promise.all([this.getTodayKpi(),  this.getWeekPeriodKpi()]).then(([result1, 
+					result3
+				]) => {
+					if (timerDaily) {
+						clearTimeout(timerDaily)
+					}
+					timerDaily = setTimeout(() => {
+						this.getAreaDailyKpi()
+					}, this.$store.state.dailyTime)
+			
+					this.KpiObj = result1
+				})
+			},
+			//今日
+			getTodayKpi() {
+				let start = this.$moment().format("YYYY-MM-DD")
+				return new Promise(resolve => {
+					this.$http.post("/api/PerfAnalysis/GetAreaDailyKpi?statsDateTime=" + start, JSON.stringify(this
+						.AreaId)).then(res => {
+						if (res.data.status == 200) {
+							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
+							this.todayNum1=result.RealQty?parseFloat((result.RealQty).toFixed(0)):0
+							this.todayNum2=result.GoodQty?parseFloat((result.GoodQty).toFixed(0)):0
+							this.todayNum3=this.todayNum1-this.todayNum2>=0?parseFloat((this.todayNum1-this.todayNum2).toFixed(0)):0
+							this.todayNum4=result.Uph?parseFloat((result.Uph).toFixed(1)):0
+							//达成率 
+							let AttainmentRate = result.AttainmentRate ? result.AttainmentRate : 0
+							this.charts.timeState.setOption({
+								series: [{
+									data: [{
+										value: parseFloat(AttainmentRate.toFixed(
+											1))
+									}],
+								}]
+							})
+							//稼动率
+							let OpeRate = result.Ope ? result.Ope : 0
+							this.charts.chartOee.setOption({
+								series: [{
+									data: [{
+										value: parseFloat(OpeRate.toFixed(
+											1))
+									}],
+			
+			
+								}]
+							})
+							resolve(result)
+						}
+					})
+				})
+			},
+			
+			//本周
+			getWeekPeriodKpi() {
+				let start = this.$moment().startOf('week').format("YYYY-MM-DD") //本周第一天--从周日开始
+				let end = this.$moment().format("YYYY-MM-DD")
+				return new Promise(resolve => {
+					this.$http.post("/api/PerfAnalysis/GetAreaPeriodKpi?beginDateTime=" + start + "&endDateTime=" +
+						end, JSON.stringify(this.AreaId)).then(res => {
+						let result = res.data.data == 'null' ? [] : JSON.parse(res.data
+							.data)
+						resolve(result)
+					})
+				})
+			},
+			//近7日-曲线图
+			getAreaPeriodKpi() {
+				let start = this.$moment().add(-6, "days").format("YYYY-MM-DD")
+				let end = this.$moment().format("YYYY-MM-DD")
+				return new Promise(resolve => {
+					this.$http.post("/api/PerfAnalysis/GetAreaPeriodKpi?beginDateTime=" + start + "&endDateTime=" +
+						end, JSON.stringify(this.AreaId)).then(res => {
+						if (timerPeriod) {
+							clearTimeout(timerPeriod)
+						}
+						timerPeriod = setTimeout(() => {
+							this.getAreaPeriodKpi()
+						}, this.$store.state.PeriodTime)
+						if (res.data.status == 200) {
+							let result = res.data.data == 'null' ? [] : JSON.parse(res.data
+								.data)
+							let dataX = this.$getDaysBetween(start, end)
+							let dataX1 = []
+							let dataY_RealQty = []
+							dataX.forEach(item0 => {
+								dataX1.push(this.$moment(item0).format("MM/DD"))
+								let obj = result.find(a => {
+									return this.$moment(a.StatsDate).format(
+											"YYYY-MM-DD") ==
+										item0
+								})
+								if (obj) {
+									dataY_RealQty.push(parseFloat((obj.RealQty)))
+								} else {
+									dataY_RealQty.push(0)
+								}
+							})
+							
+							this.getOutputData(dataX1, dataY_RealQty)
+						
+						}
+					})
+				})
+
+			},
+			getWorkOrders(n) {
+				var sortFilter = {};
+				var filters = [];
+
+				filters.push({
+					FieldName: 'WorkOrderStatus',
+					FieldValues: [200, 210, 220],
+					Operator: 'Or'
+				});
+				sortFilter.FilterConditions = filters;
+				this.$http
+					.post('/api/OrderMgmt/GetWorkOrderList', JSON.stringify(sortFilter))
+					.then(res => {
+						if (timerWorkOrder) {
+							clearTimeout(timerWorkOrder)
+						}
+						timerWorkOrder = setTimeout(() => {
+							this.getWorkOrders()
+						}, this.$store.state.WorkOrderTime)
+						if (res.data.status == 200) {
+							let result = JSON.parse(res.data.data).Collection
+							this.WorkOrderList = result
+							result.forEach(item => {
+								let p = item.Qty == 0 ? 0 : parseFloat(((item.CpltQty / item.Qty) * 100)
+									.toFixed(0))
+								this.$set(item, 'Percent', p)
+								if (item.WorkOrderStatus == 200) {
+									this.$set(item, 'statusColor', 'blue')
+								} else if (item.WorkOrderStatus == 210) {
+									this.$set(item, 'statusColor', 'green')
+								} else if (item.WorkOrderStatus == 220) {
+									this.$set(item, 'statusColor', 'orange')
+								}
+							})
+							if (n == 1) {
+								this.startRolling();
+							}
+						}
+					})
 			},
 
 			getChartRef(refName) {
@@ -897,10 +944,10 @@
 				// 	}
 				// })
 			},
-			
+
 			initTopChart() {
 				let options = {
-			
+
 					animation: false,
 					series: [{
 						name: "",
@@ -912,7 +959,7 @@
 						radius: "130%",
 						center: ["50%", "70%"],
 						axisTick: {
-							show: false,//刻度线
+							show: false, //刻度线
 							distance: 0,
 							lineStyle: {
 								width: 1,
@@ -944,7 +991,7 @@
 										return "80";
 									case "100":
 										return "100";
-			
+
 								}
 							}
 						},
@@ -962,7 +1009,7 @@
 						},
 						splitLine: {
 							show: false,
-			
+
 						},
 						pointer: {
 							width: 2,
@@ -979,7 +1026,7 @@
 							formatter: "{value}%",
 							offsetCenter: [0, "30%"],
 							textStyle: {
-								color: '#ff4b54',
+								color: '',
 								fontSize: 18,
 								fontWeight: 'bold',
 							},
@@ -996,27 +1043,27 @@
 				let optionsTimeState = JSON.parse(JSON.stringify(options))
 				optionsTimeState.series[0].axisLine.lineStyle.color = [
 					[0.72, "#ff4b54"],
-					[0.85, "#ffd23e"],//黄字 #e7be38
+					[0.85, "#ffd23e"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
-				optionsTimeState.series[0].data[0].value=95//值
-				optionsTimeState.series[0].detail.textStyle.color='#07a16e'//字颜色
-				optionsTimeState.series[0].axisLabel.formatter=function(v) {
-						switch (v + "") {
-							case "0":
-								return "0";
-							case "20":
-								return "20";
-							case "40":
-								return "40";
-							case "60":
-								return "60";
-							case "80":
-								return "80";
-							case "100":
-								return "100";
-						}
+				optionsTimeState.series[0].data[0].value = 0 //值
+				// optionsTimeState.series[0].detail.textStyle.color = '#07a16e' //字颜色
+				optionsTimeState.series[0].axisLabel.formatter = function(v) {
+					switch (v + "") {
+						case "0":
+							return "0";
+						case "20":
+							return "20";
+						case "40":
+							return "40";
+						case "60":
+							return "60";
+						case "80":
+							return "80";
+						case "100":
+							return "100";
 					}
+				}
 				if (this.charts.timeState) {
 					this.charts.timeState.setOption(optionsTimeState)
 					return
@@ -1031,27 +1078,27 @@
 				let optionsPerformance = JSON.parse(JSON.stringify(options))
 				optionsPerformance.series[0].axisLine.lineStyle.color = [
 					[0.85, "#ff4b54"],
-					[0.92, "#ffd23e"],//黄字 #e7be38
+					[0.92, "#ffd23e"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
-				optionsPerformance.series[0].data[0].value=92//值
-				optionsPerformance.series[0].detail.textStyle.color='#07a16e'//字颜色
-				optionsPerformance.series[0].axisLabel.formatter=function(v) {
-						switch (v + "") {
-							case "0":
-								return "0";
-							case "20":
-								return "20";
-							case "40":
-								return "40";
-							case "60":
-								return "60";
-							case "80":
-								return "80";
-							case "100":
-								return "100";
-						}
+				optionsPerformance.series[0].data[0].value = 98 //值
+				optionsPerformance.series[0].detail.textStyle.color = '#07a16e' //字颜色
+				optionsPerformance.series[0].axisLabel.formatter = function(v) {
+					switch (v + "") {
+						case "0":
+							return "0";
+						case "20":
+							return "20";
+						case "40":
+							return "40";
+						case "60":
+							return "60";
+						case "80":
+							return "80";
+						case "100":
+							return "100";
 					}
+				}
 				if (this.charts.performanceState) {
 					this.charts.performanceState.setOption(optionsPerformance)
 					return
@@ -1066,27 +1113,27 @@
 				let optionsZtOee = JSON.parse(JSON.stringify(options))
 				optionsZtOee.series[0].axisLine.lineStyle.color = [
 					[0.85, "#ff4b54"],
-					[0.93, "#ffd23e"],//黄字 #e7be38
+					[0.93, "#ffd23e"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
-				optionsZtOee.series[0].data[0].value=96//值
-				optionsZtOee.series[0].detail.textStyle.color='#07a16e'//字颜色
-				optionsZtOee.series[0].axisLabel.formatter=function(v) {
-						switch (v + "") {
-							case "0":
-								return "0";
-							case "20":
-								return "20";
-							case "40":
-								return "40";
-							case "60":
-								return "60";
-							case "80":
-								return "80";
-							case "100":
-								return "100";
-						}
+				optionsZtOee.series[0].data[0].value = 96 //值
+				optionsZtOee.series[0].detail.textStyle.color = '#07a16e' //字颜色
+				optionsZtOee.series[0].axisLabel.formatter = function(v) {
+					switch (v + "") {
+						case "0":
+							return "0";
+						case "20":
+							return "20";
+						case "40":
+							return "40";
+						case "60":
+							return "60";
+						case "80":
+							return "80";
+						case "100":
+							return "100";
 					}
+				}
 				if (this.charts.ZtOee) {
 					this.charts.ZtOee.setOption(optionsZtOee)
 					return
@@ -1101,27 +1148,27 @@
 				let optionsOee = JSON.parse(JSON.stringify(options))
 				optionsOee.series[0].axisLine.lineStyle.color = [
 					[0.85, "#ff4b54"],
-					[0.93, "#ffd23e"],//黄字 #e7be38
+					[0.93, "#ffd23e"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
-				optionsOee.series[0].data[0].value=94//值
-				optionsOee.series[0].detail.textStyle.color='#07a16e'//字颜色
-				optionsOee.series[0].axisLabel.formatter=function(v) {
-						switch (v + "") {
-							case "0":
-								return "0";
-							case "20":
-								return "20";
-							case "40":
-								return "40";
-							case "60":
-								return "60";
-							case "80":
-								return "80";
-							case "100":
-								return "100";
-						}
+				optionsOee.series[0].data[0].value = 0 //值
+				// optionsOee.series[0].detail.textStyle.color = '#07a16e' //字颜色
+				optionsOee.series[0].axisLabel.formatter = function(v) {
+					switch (v + "") {
+						case "0":
+							return "0";
+						case "20":
+							return "20";
+						case "40":
+							return "40";
+						case "60":
+							return "60";
+						case "80":
+							return "80";
+						case "100":
+							return "100";
 					}
+				}
 				if (this.charts.chartOee) {
 					this.charts.chartOee.setOption(optionsOee)
 					return
@@ -1143,7 +1190,7 @@
 				const chartNode = this.getChartRef('energyChart');
 				if (!chartNode || !chartNode.init) return;
 				let optionLine = optionLine2()
-				
+
 				optionLine.yAxis.axisLabel.formatter = '{value}%'
 				optionLine.xAxis.data = arrX
 				optionLine.series[0].data = [80, 85, 72, 80, 88, 96, 90]
@@ -1157,24 +1204,29 @@
 </script>
 <style lang="less">
 	@import '@/common/css/skin.less';
-.status-name{
-    padding: 0px 4px;
-    border-radius: 4px;
-    font-size: 13px;
-    height: 26px;
-    width: 45px;
-    line-height: 28px;
-    color: #fff;
-}
-.status-blue{
+
+	.status-name {
+		padding: 0px 4px;
+		border-radius: 4px;
+		font-size: 13px;
+		height: 26px;
+		width: 45px;
+		line-height: 28px;
+		color: #fff;
+	}
+
+	.status-blue {
 		background-color: #7a5fee;
-}
-.status-green{
+	}
+
+	.status-green {
 		background-color: #30c177;
-}
-.status-orange{
+	}
+
+	.status-orange {
 		background-color: #fe9d3e;
-}
+	}
+
 	.table-col {
 		display: flex;
 		align-items: center;

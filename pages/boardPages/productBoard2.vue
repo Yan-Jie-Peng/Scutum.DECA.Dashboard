@@ -1,6 +1,7 @@
 <template>
 	<view :class="'screen-wrapper '+'screen-wrapper-'+currentSkin" :style="{opacity:showPage?1:0}">
-		<view :class="showSubtitle?'dashboard-container-subtitle dashboard-container':'dashboard-container'" :style="scaleStyle">
+		<view :class="showSubtitle?'dashboard-container-subtitle dashboard-container':'dashboard-container'"
+			:style="scaleStyle">
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
 			left: 0;top:0px;transform: rotateX(180deg);"></image>
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
@@ -31,45 +32,49 @@
 						<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 15px 15px; ">
 							<view class="kpi-title">人均时产能UPPH</view>
 							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
-								90
-								<text :class="['trend','up']">
-									2.8%
-									<image :src="green0Icon" style="width:8px;height:12px;margin-left: 3px;"></image>
-									<!-- <image :src="red0Icon" v-else style="width:8px;height:12px;margin-left: 3px"></image> -->
+								{{KpiObj.Uph}}
+								<text :class="['trend',KpiObj.UphTrend]">
+									{{KpiObj.UphTrendValue}}%
+									<image v-if="KpiObj.UphTrend=='up'" :src="green0Icon"
+										style="width:8px;height:12px;margin-left: 3px;"></image>
+									<image v-else :src="red0Icon" style="width:8px;height:12px;margin-left: 3px">
+									</image>
 								</text>
 							</view>
-							<view class="kpi-target"><text>本周平均: </text> 90</view>
+							<view class="kpi-target"><text>本周平均: </text> {{KpiObj.UphAvg}}</view>
 						</view>
 						<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 15px;">
 							<view class="kpi-title">产距时间CT</view>
 							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
-								90
-								<text :class="['trend','up']">
-									2.8%
-									<image :src="green0Icon" style="width:8px;height:12px;margin-left: 3px;"></image>
-									<!-- <image :src="red0Icon" v-else style="width:8px;height:12px;margin-left: 3px"></image> -->
+								{{KpiObj.RealCt}}
+								<text :class="['trend',KpiObj.RealCtTrend]">
+									{{KpiObj.RealCtTrendValue}}%
+									<image v-if="KpiObj.RealCtTrend=='up'" :src="green0Icon"
+										style="width:8px;height:12px;margin-left: 3px;"></image>
+									<image :src="red0Icon" v-else style="width:8px;height:12px;margin-left: 3px">
+									</image>
 								</text>
 							</view>
-							<view class="kpi-target"><text>本周平均: </text> 90</view>
+							<view class="kpi-target"><text>本周平均: </text> {{KpiObj.RealCtAvg}}</view>
 						</view>
 					</view>
 					<view class="footer-devices" style="flex: 4;padding: 0;">
 						<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 0px;">
 							<view class='state-block-container'>
 								<view class="state-block-item state-block-item-blue">
-									<view class="state-block-num">1</view>
+									<view class="state-block-num">{{state_3010_len}}</view>
 									<view>待机</view>
 								</view>
 								<view class="state-block-item state-block-item-green">
-									<view class="state-block-num">5</view>
+									<view class="state-block-num">{{state_3020_len}}</view>
 									<view>生产</view>
 								</view>
 								<view class="state-block-item state-block-item-red">
-									<view class="state-block-num">0</view>
+									<view class="state-block-num">{{state_3030_len}}</view>
 									<view>故障</view>
 								</view>
 								<view class="state-block-item state-block-item-gray">
-									<view class="state-block-num">2</view>
+									<view class="state-block-num">{{state_3040_len}}</view>
 									<view>离线</view>
 								</view>
 							</view>
@@ -80,34 +85,36 @@
 										<view class='table-col' style="flex:1">工单号</view>
 										<view class='table-col' style="flex:1">产品编码</view>
 										<view class='table-col' style="flex:1">产品名称</view>
-										<view class='table-col' style="flex:1">产品规格</view>
+										<view class='table-col' style="flex:1.5">产品规格</view>
 										<view class='table-col' style="flex:1">数量</view>
 										<view class='table-col' style="flex:1">状态</view>
-										<view class='table-col' style="flex:1">设备</view>
-										<view class='table-col' style="flex:1">模具</view>
-										<view class='table-col' style="flex:2">达成率</view>
+										<view class='table-col' style="flex:1">生产中心</view>
+										<!-- <view class='table-col' style="flex:1">模具</view> -->
+										<view class='table-col' style="flex:1.5">达成率</view>
 									</view>
-									<view class="table-body" v-show="WorkOrderList.length>0">
-										<view class="table-row" v-for="item,index in WorkOrderList" :key="index">
-											<view class="table-col" style="flex:1">WO100{{index}}</view>
-											<view class="table-col" style="flex:1">{{item.SalesNo}}</view>
+									<view class="table-body" v-show="displayList.length>0">
+										<view class="table-row" v-for="item,index in displayList" :key="index">
+											<view class="table-col" style="flex:1">{{item.WorkOrderNo}}</view>
+											<view class="table-col" style="flex:1">{{item.ProductCode}}</view>
 											<view class="table-col" style="flex:1">{{item.ProductName}}</view>
-											<view class="table-col" style="flex:1">***</view>
-											<view class="table-col" style="flex:1">100</view>
+											<view class="table-col" style="flex:1.5">{{item.ProductModelNo}}</view>
+											<view class="table-col" style="flex:1">{{item.Qty}}</view>
 											<view class="table-col" style="flex:1">
 												<view :class="'status-name status-'+item.statusColor">
-													{{item.StatusName}}
+													{{item.WorkOrderStatus==200?'待生产':item.WorkOrderStatus==210?'生产中':item.WorkOrderStatus==220?'暂停中':''}}
 												</view>
 											</view>
-											<view class="table-col" style="flex:1">{{index+1}}#机台</view>
-											<view class="table-col" style="flex:1">M000{{index+1}}</view>
+											<view class="table-col" style="flex:1">{{item.WorkCenterName}}</view>
+											<!-- <view class="table-col" style="flex:1">M000{{index+1}}</view> -->
 
-											<view class="table-col" style="flex:2">
-												<progress :percent="80" stroke-width="5" state='green' />
-												<text style="width: 100px;text-align: left;">80%</text>
+											<view class="table-col" style="flex:1.5">
+												<progress :percent="item.Percent" stroke-width="5" state='green' />
+												<text style="width: 100px;text-align: left;">{{item.Percent}}%</text>
 											</view>
 										</view>
 									</view>
+									
+									<view v-show="displayList.length==0" class='no-data-chart' style="margin-top: 64px;">暂无数据</view>
 								</view>
 							</view>
 
@@ -201,7 +208,7 @@
 				</view>
 			</view>
 		</view>
-			<subtitle @visibleSubtitle="setVisibleSubtitle"></subtitle>
+		<subtitle @visibleSubtitle="setVisibleSubtitle"></subtitle>
 	</view>
 </template>
 
@@ -210,7 +217,8 @@
 	let timerOee;
 	let timerOutPut;
 	let timerAlarm;
-	let durationTime0 = 5000;
+	let timerDaily;
+	let timerWorkOrder;
 	import moment from "@/common/js/moment.js"
 	let backLine = require("@/common/images/icon9.png")
 	let chartIcon = require("@/common/images/icon7.png")
@@ -268,28 +276,37 @@
 				WorkOrderList: [],
 				currentSkin: uni.getStorageSync('currentSkin') ? uni.getStorageSync('currentSkin') : 2, //1 深色 ；2 浅色
 				boardName: "",
-				showSubtitle:false,
+				showSubtitle: false,
+				AreaList: [],
+				AreaCode: '',
+				AreaId: "",
+				KpiObj: {},
+				state_3010_len: '-',
+				state_3020_len: '-',
+				state_3030_len: '-',
+				state_3040_len: '-',
 			};
 		},
 		computed: {
 			displayList() {
-				// const len = this.deviceList.length;
-				// // 1. 如果长度小于等于3，直接返回全部
-				// if (len <= 3) {
-				// 	return this.deviceList;
-				// }
+				const len = this.WorkOrderList.length;
+				// 1. 如果长度小于等于17，直接返回全部
+				if (len <= 17) {
+					return this.WorkOrderList;
+				}
 
-				// // 2. 如果超过3个，利用取模运算实现循环读取
-				// const result = [];
-				// for (let i = 0; i < 3; i++) {
-				// 	const targetIndex = (this.startIndex + i) % len;
-				// 	result.push(this.deviceList[targetIndex]);
-				// }
-				return this.deviceList;
+				// 2. 如果超过17个，利用取模运算实现循环读取
+				const result = [];
+				for (let i = 0; i < 17; i++) {
+					const targetIndex = (this.startIndex + i) % len;
+					result.push(this.WorkOrderList[targetIndex]);
+				}
+				return result;
 			}
 		},
 		onLoad(option) {
 			this.boardName = option.name
+			this.AreaCode = option.AreaCode
 		},
 		mounted() {
 			// 使用严谨的渲染顺序：先恢复比例1:1加载图表，再进行自适应拉伸
@@ -314,8 +331,8 @@
 			Object.values(this.charts).forEach(chart => chart && chart.dispose());
 		},
 		methods: {
-			setVisibleSubtitle(val){
-				this.showSubtitle=val
+			setVisibleSubtitle(val) {
+				this.showSubtitle = val
 			},
 			updateSkin() {
 				this.initOeeChart()
@@ -370,10 +387,8 @@
 			},
 			initAllCharts() {
 				this.initOeeChart();
-				this.getDevices(1)
-				this.getWorkOrders()
 				this.initAndonChart();
-				// this.getWorkerOrder()
+				this.getArea()
 			},
 			getImg(item) {
 				let EqImage = this.$getPathByServerPath(item)
@@ -382,12 +397,12 @@
 
 			startRolling() {
 				// 如果数据不够，没必要开定时器
-				// if (this.deviceList.length <= 3) return;
+				if (this.WorkOrderList.length <= 17) return;
 				if (this.timer) {
 					clearTimeout(this.timer)
 				}
 				this.timer = setInterval(() => {
-					if (this.startIndex + 3 >= this.deviceList.length) {
+					if (this.startIndex + 17 >= this.WorkOrderList.length) {
 						this.startIndex = 0;
 					} else {
 						this.startIndex += 1;
@@ -403,6 +418,12 @@
 				if (timerDevice) {
 					clearTimeout(timerDevice)
 				}
+				if (timerDaily) {
+					clearTimeout(timerDaily)
+				}
+				if (timerWorkOrder) {
+					clearTimeout(timerWorkOrder)
+				}
 				if (timerOee) {
 					clearTimeout(timerOee)
 				}
@@ -412,6 +433,210 @@
 				if (timerAlarm) {
 					clearTimeout(timerAlarm)
 				}
+			},
+			getArea() {
+				if (!this.AreaCode) {
+					return
+				}
+				this.$http.post("/api/FactoryModel/GetAreaList", "{}").then(res => {
+					if (res.data.status == 200) {
+						let result = JSON.parse(res.data.data).Collection
+						this.AreaList = result
+						let areaList = this.AreaCode.split(",")
+						let list = this.AreaList.filter(a => {
+							return areaList.indexOf(a.AreaCode) > -1
+						})
+						if (list.length == 0) {
+							return
+						} else {
+							this.AreaId = list.map(a => {
+								return a.AreaId
+							})
+							this.getAreaDailyKpi()
+							this.getDevices()
+							this.getWorkOrders(1)
+						}
+					}
+				})
+			},
+
+			getAreaDailyKpi() {
+				Promise.all([this.getTodayKpi(), this.getYesTodayKpi(), this.getWeekPeriodKpi()]).then(([result1, result2,
+					result3
+				]) => {
+					if (timerDaily) {
+						clearTimeout(timerDaily)
+					}
+					timerDaily = setTimeout(() => {
+						this.getAreaDailyKpi()
+					}, this.$store.state.dailyTime)
+
+					this.KpiObj = result1
+					//比较UPH
+					let Uph0 = result1.Uph ? result1.Uph : 0
+					let Uph1 = result2.Uph ? result2.Uph : 0
+					let UphTrendValue = 0
+					if (Uph0 > Uph1) {
+						this.KpiObj.UphTrend = 'up'
+						UphTrendValue = Uph0 == 0 ? 0 : parseFloat((((Uph0 - Uph1) / Uph0) * 100).toFixed(1))
+					} else {
+						this.KpiObj.UphTrend = 'down'
+						UphTrendValue = Uph0 == 0 ? 0 : parseFloat((((Uph1 - Uph0) / Uph0) * 100).toFixed(1))
+					}
+					this.KpiObj.UphTrendValue = UphTrendValue
+					//本周平均UPH
+					let arrUph = result3.map(a => {
+						return a.Uph ? a.Uph : 0
+					})
+					let UphAvg = arrUph.length == 0 ? 0 : arrUph.reduce((sum, current) => sum + current, 0) /
+						arrUph.length
+					this.KpiObj.UphAvg = UphAvg
+					//比较产距CT
+					let RealCt0 = result1.RealCt ? result1.RealCt : 0
+					let RealCt1 = result2.RealCt ? result2.RealCt : 0
+					let RealCtTrendValue = 0
+					if (RealCt0 > RealCt1) {
+						this.KpiObj.RealCtTrend = 'up'
+						RealCtTrendValue = RealCt0 == 0 ? 0 : parseFloat((((RealCt0 - RealCt1) / RealCt0) * 100)
+							.toFixed(1))
+					} else {
+						this.KpiObj.RealCtTrend = 'down'
+						RealCtTrendValue = RealCt0 == 0 ? 0 : parseFloat((((RealCt1 - RealCt0) / RealCt0) * 100)
+							.toFixed(1))
+					}
+					this.KpiObj.RealCtTrendValue = RealCtTrendValue
+					//本周平均ct
+					let arrRealCt = result3.map(a => {
+						return a.RealCt ? a.RealCt : 0
+					})
+					let RealCtAvg = arrRealCt.length == 0 ? 0 : arrRealCt.reduce((sum, current) => sum + current,
+							0) /
+						arrRealCt.length
+					this.KpiObj.RealCtAvg = parseFloat(RealCtAvg.toFixed((1)))
+				})
+			},
+			//今日
+			getTodayKpi() {
+				let start = this.$moment().format("YYYY-MM-DD")
+				return new Promise(resolve => {
+					this.$http.post("/api/PerfAnalysis/GetAreaDailyKpi?statsDateTime=" + start, JSON.stringify(this
+						.AreaId)).then(res => {
+						if (res.data.status == 200) {
+							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
+							//达成率
+							let AttainmentRate = result.AttainmentRate ? result.AttainmentRate : 0
+							this.charts.achievement.setOption({
+								series: [{
+									data: [{
+										value: parseFloat(AttainmentRate.toFixed(
+											1))
+									}],
+								}]
+							})
+							//综合效率
+							let OpeRate = result.Ope ? result.Ope : 0
+							this.charts.total.setOption({
+								series: [{
+									data: [{
+										value: parseFloat(OpeRate.toFixed(
+											1))
+									}],
+
+
+								}]
+							})
+							//良品率
+							let QualityRate = result.QualityRate ? result.QualityRate : 0
+							this.charts.chartOee.setOption({
+								series: [{
+									data: [{
+										value: parseFloat(QualityRate.toFixed(
+											1))
+									}],
+								}]
+							})
+							resolve(result)
+						}
+					})
+				})
+			},
+
+			//昨日
+			getYesTodayKpi() {
+				let start = this.$moment().add(-1, "days").format("YYYY-MM-DD")
+				return new Promise(resolve => {
+					this.$http.post("/api/PerfAnalysis/GetAreaDailyKpi?statsDateTime=" + start, JSON.stringify(this
+						.AreaId)).then(res => {
+						if (res.data.status == 200) {
+							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
+							resolve(result)
+						}
+					})
+				})
+
+			},
+
+			//本周
+			getWeekPeriodKpi() {
+				let start = this.$moment().startOf('week').format("YYYY-MM-DD") //本周第一天--从周日开始
+				let end = this.$moment().format("YYYY-MM-DD")
+				return new Promise(resolve => {
+					this.$http.post("/api/PerfAnalysis/GetAreaPeriodKpi?beginDateTime=" + start + "&endDateTime=" +
+						end, JSON.stringify(this.AreaId)).then(res => {
+						let result = res.data.data == 'null' ? [] : JSON.parse(res.data
+							.data)
+						resolve(result)
+					})
+				})
+			},
+
+			//设备运行概览
+			getDevices() {	
+				let num = 0
+				let num_3010 = 0
+				let num_3020 = 0
+				let num_3030 = 0
+				let num_3040 = 0
+				this.AreaId.forEach(item => {
+					let url = "/Api/FactoryModel/GetWorkCenterSummaryByAreaId?areaId=" + item
+					this.$http.post(url).then(res1 => {
+						
+						if (res1.data.status == 200) {
+							let result1 = JSON.parse(res1.data.data)
+							// 3010 待机;3020 生产; 3030 故障; 3040 离线
+							let state_3010 = result1.filter(a => {
+								return a.WorkCenterStatus == 3010
+							})
+							let state_3020 = result1.filter(a => {
+								return a.WorkCenterStatus == 3020
+							})
+							let state_3030 = result1.filter(a => {
+								return a.WorkCenterStatus == 3030
+							})
+							let state_3040 = result1.filter(a => {
+								return a.WorkCenterStatus == 3040
+							})
+							num_3010 = num_3010 + state_3010.length
+							num_3020 = num_3020 + state_3020.length
+							num_3030 = num_3030 + state_3030.length
+							num_3040 = num_3040 + state_3040.length
+						}
+						if (num == this.AreaId.length - 1) {
+							if (timerDevice) {
+								clearTimeout(timerDevice)
+							}
+							timerDevice = setTimeout(() => {
+								this.getDevices()
+							}, this.$store.state.EqTime)
+							this.state_3040_len = num_3040
+							this.state_3010_len = num_3010
+							this.state_3020_len = num_3020
+							this.state_3030_len = num_3030
+						} else {
+							num = num + 1
+						}
+					}).catch(e => {})
+				})
 			},
 			getChartRef(refName) {
 				const ref = this.$refs[refName];
@@ -423,7 +648,7 @@
 				}
 				timerAlarm = setTimeout(() => {
 					this.getAlarmData()
-				}, durationTime0)
+				}, this.$store.state.AlarmTime)
 				let start = moment().add(-6, 'days').format("YYYY-MM-DD 00:00:00")
 				let end = moment().format("YYYY-MM-DD 23:59:59")
 				let dateArr = this.$getDaysBetween(start, end)
@@ -581,7 +806,7 @@
 							formatter: "{value}%",
 							offsetCenter: [0, "30%"],
 							textStyle: {
-								color: '#ff4b54',
+								color: '',
 								fontSize: 18,
 								fontWeight: 'bold',
 							},
@@ -601,8 +826,9 @@
 					[0.85, "#ffd23e"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
-				optionsAchievement.series[0].data[0].value = 94 //值
-				optionsAchievement.series[0].detail.textStyle.color = '#07a16e' //字颜色
+
+				optionsAchievement.series[0].data[0].value = 0 //值
+				// optionsAchievement.series[0].detail.textStyle.color = '#ff4b54' //字颜色
 				optionsAchievement.series[0].axisLabel.formatter = function(v) {
 					switch (v + "") {
 						case "0":
@@ -638,7 +864,7 @@
 					[1, "#07a16e"],
 				]
 				optionsTotal.series[0].data[0].value = 90 //值
-				optionsTotal.series[0].detail.textStyle.color = '#07a16e' //字颜色
+				// optionsTotal.series[0].detail.textStyle.color = '#07a16e' //字颜色
 				optionsTotal.series[0].axisLabel.formatter = function(v) {
 					switch (v + "") {
 						case "0":
@@ -675,7 +901,7 @@
 					[1, "#07a16e"],
 				]
 				optionsGoodState.series[0].data[0].value = 99.6 //值
-				optionsGoodState.series[0].detail.textStyle.color = '#07a16e' //字颜色
+				// optionsGoodState.series[0].detail.textStyle.color = '#07a16e' //字颜色
 				optionsGoodState.series[0].axisLabel.formatter = function(v) {
 					switch (v + "") {
 						case "0":
@@ -775,129 +1001,6 @@
 					this.charts.stateOee = chart;
 				})
 			},
-			getDevices(n) {
-				let testData = [{
-					WorkCenterName: "1#机台",
-					WorkCenterStatus: 3020,
-					CalcQty: 10719,
-					Ct: 16.34,
-					CycleCount: 304647,
-					Oee: 1,
-					Qty: 5000,
-					WorkOrderNo: "WO20261045",
-					WorkCenterImage: img1,
-				}, {
-					WorkCenterName: "2#机台",
-					WorkCenterStatus: 3010,
-					CalcQty: 10719,
-					Ct: 16.34,
-					CycleCount: 304647,
-					Oee: 1,
-					Qty: 5000,
-					WorkOrderNo: "WO20261045",
-					WorkCenterImage: img1,
-				}, {
-					WorkCenterName: "3#机台",
-					WorkCenterStatus: 3020,
-					CalcQty: 10719,
-					Ct: 16.34,
-					CycleCount: 304647,
-					Oee: 1,
-					Qty: 5000,
-					WorkOrderNo: "WO20261045",
-					WorkCenterImage: img1,
-				}, {
-					WorkCenterName: "3#机台",
-					WorkCenterStatus: 3020,
-					CalcQty: 10719,
-					Ct: 16.34,
-					CycleCount: 304647,
-					Oee: 1,
-					Qty: 5000,
-					WorkOrderNo: "WO20261045",
-					WorkCenterImage: img1,
-				}, {
-					WorkCenterName: "3#机台",
-					WorkCenterStatus: 3020,
-					CalcQty: 10719,
-					Ct: 16.34,
-					CycleCount: 304647,
-					Oee: 1,
-					Qty: 5000,
-					WorkOrderNo: "WO20261045",
-					WorkCenterImage: img1,
-				}, {
-					WorkCenterName: "3#机台",
-					WorkCenterStatus: 3020,
-					CalcQty: 10719,
-					Ct: 16.34,
-					CycleCount: 304647,
-					Oee: 1,
-					Qty: 5000,
-					WorkOrderNo: "WO20261045",
-					WorkCenterImage: img1,
-				}, {
-					WorkCenterName: "3#机台",
-					WorkCenterStatus: 3020,
-					CalcQty: 10719,
-					Ct: 16.34,
-					CycleCount: 304647,
-					Oee: 1,
-					Qty: 5000,
-					WorkOrderNo: "WO20261045",
-					WorkCenterImage: img1,
-				}, {
-					WorkCenterName: "3#机台",
-					WorkCenterStatus: 3020,
-					CalcQty: 10719,
-					Ct: 16.34,
-					CycleCount: 304647,
-					Oee: 1,
-					Qty: 5000,
-					WorkOrderNo: "WO20261045",
-					WorkCenterImage: img1,
-				}, {
-					WorkCenterName: "3#机台",
-					WorkCenterStatus: 3020,
-					CalcQty: 10719,
-					Ct: 16.34,
-					CycleCount: 304647,
-					Oee: 1,
-					Qty: 5000,
-					WorkOrderNo: "WO20261045",
-					WorkCenterImage: img1,
-				}]
-				this.deviceList = testData
-
-				// if (timerDevice) {
-				// 	clearTimeout(timerDevice)
-				// }
-				// timerDevice = setTimeout(() => {
-				// 	this.getDevices()
-				// }, durationTime0)
-				// this.$http.post("/api/FactoryModel/GetAreaList", "{}").then(res => {
-				// 	if (res.data.status == 200) {
-				// 		let result = JSON.parse(res.data.data).Collection
-				// 		if (result.length > 0) {
-				// 			let areaId = result[0].AreaId
-				// 			let url = "/Api/FactoryModel/GetWorkCenterSummaryByAreaId?areaId=" + areaId
-				// 			this.$http.post(url).then(res1 => {
-				// 				this.loadingDevice = false
-				// 				if (res1.data.status == 200) {
-				// 					let result1 = JSON.parse(res1.data.data)
-				// 					this.deviceList = result1
-				// 					if (n == 1) {
-				// 						this.startRolling();
-				// 					}
-				// 				}
-				// 			}).catch(e => {
-				// 				this.loadingDevice = false
-				// 			})
-				// 		}
-				// 	}
-				// })
-			},
-
 			initAndonChart() {
 				let color1 = new echarts.graphic.LinearGradient(0, 0, 1, 0, [{
 						offset: 0,
@@ -1002,239 +1105,49 @@
 					this.charts.andon = chart;
 				});
 			},
+
 			getWorkOrders(n) {
-				this.WorkOrderList = [{
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '待生产',
-					statusColor: 'blue'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '待生产',
-					statusColor: 'blue'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '待生产',
-					statusColor: 'blue'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '生产中',
-					statusColor: 'green'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '生产中',
-					statusColor: 'green'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '生产中',
-					statusColor: 'green'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '生产中',
-					statusColor: 'green'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '生产中',
-					statusColor: 'green'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '生产中',
-					statusColor: 'green'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '生产中',
-					statusColor: 'green'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '生产中',
-					statusColor: 'green'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '生产中',
-					statusColor: 'green'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '生产中',
-					statusColor: 'green'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '生产中',
-					statusColor: 'green'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '暂停中',
-					statusColor: 'orange'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '暂停中',
-					statusColor: 'orange'
-				}, {
-					SalesNo: "SN1001",
-					DeliveryData: "2026-05-18",
-					OrderData: "2026-04-13",
-					ProductName: "多功能插排",
-					ProductSpc: "白色，3个五孔，2个两孔",
-					Quantity: 200,
-					Quantity1: 100,
-					Quantity2: 150,
-					EndTime: "2026-04-25",
-					StatusName: '暂停中',
-					statusColor: 'orange'
-				}]
-				// if (timerDevice) {
-				// 	clearTimeout(timerDevice)
-				// }
-				// timerDevice = setTimeout(() => {
-				// 	this.getDevices()
-				// }, durationTime0)
-				// this.$http.post("/api/FactoryModel/GetAreaList", "{}").then(res => {
-				// 	if (res.data.status == 200) {
-				// 		let result = JSON.parse(res.data.data).Collection
-				// 		if (result.length > 0) {
-				// 			let areaId = result[0].AreaId
-				// 			let url = "/Api/FactoryModel/GetWorkCenterSummaryByAreaId?areaId=" + areaId
-				// 			this.$http.post(url).then(res1 => {
-				// 				this.loadingDevice = false
-				// 				if (res1.data.status == 200) {
-				// 					let result1 = JSON.parse(res1.data.data)
-				// 					this.deviceList = result1
-				// 					if (n == 1) {
-				// 						this.startRolling();
-				// 					}
-				// 				}
-				// 			}).catch(e => {
-				// 				this.loadingDevice = false
-				// 			})
-				// 		}
-				// 	}
-				// })
+				var sortFilter = {};
+				var filters = [];
+				filters.push({
+					FieldName: 'AreaId',
+					FieldValues: this.AreaId,
+					Operator: 'or'
+				});
+				filters.push({
+					FieldName: 'WorkOrderStatus',
+					FieldValues: [200, 210, 220],
+					Operator: 'Or'
+				});
+				sortFilter.FilterConditions = filters;
+				this.$http
+					.post('/api/OrderMgmt/GetWorkOrderList', JSON.stringify(sortFilter))
+					.then(res => {
+						if (timerWorkOrder) {
+							clearTimeout(timerWorkOrder)
+						}
+						timerWorkOrder = setTimeout(() => {
+							this.getWorkOrders()
+						}, this.$store.state.WorkOrderTime)
+						if (res.data.status == 200) {
+							let result = JSON.parse(res.data.data).Collection
+							this.WorkOrderList = result
+							result.forEach(item=>{
+								let p=item.Qty==0?0:parseFloat(((item.CpltQty/item.Qty)*100).toFixed(0))
+								this.$set(item,'Percent',p)
+								if(item.WorkOrderStatus==200){
+									this.$set(item,'statusColor','blue')
+								}else if(item.WorkOrderStatus==210){
+									this.$set(item,'statusColor','green')
+								}else if(item.WorkOrderStatus==220){
+									this.$set(item,'statusColor','orange')
+								}
+							})
+							if (n == 1) {
+								this.startRolling();
+							}
+						}
+					})
 			},
 
 		}
@@ -1538,5 +1451,13 @@
 	.action-gray {
 		background-color: #595f72;
 		color: #fff;
+	}
+
+	.table-row {
+		padding: 6px 0;
+	}
+
+	.dashboard-container-subtitle .table-row {
+		padding: 5px 0;
 	}
 </style>

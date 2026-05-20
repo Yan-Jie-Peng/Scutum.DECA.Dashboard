@@ -56,8 +56,8 @@
 						return "质量看板";
 						break;
 					}
-					case "WuJinTotal":{
-						return "五金总览看板";
+					case "ChongYaWuJinTotal":{
+						return "冲压五金加工总览看板";
 						break;
 					}
 					case "ChongYaDevice":{
@@ -65,7 +65,11 @@
 						break;
 					}
 					case "GongYaDevice":{
-						return "攻牙车间看板";
+						return "五金加工看板";
+						break;
+					}
+					case "GongYaChongYaDevice":{
+						return "冲压五金加工看板";
 						break;
 					}
 					case "ZhuSuTotal":{
@@ -75,13 +79,29 @@
 					case "ZhuSuDevice":{
 						return "注塑车间看板";
 						break;
-					}
+					} 
 					case "ZiDongTotal":{
-						return "自动总览看板";
+						return "自动机总览看板";
 						break;
 					}
+					case "ShouGongTotal":{
+						return "手工线总览看板";
+						break;
+					}
+					case "ShouGongZiDongTotal":{
+						return "手工自动总览看板";
+						break;
+					} 
 					case "ZiDongProduct":{
-						return "自动车间看板";
+						return "自动机车间看板";
+						break;
+					} 
+					case "ShouGongZiDongProduct":{
+						return "手工自动车间看板";
+						break;
+					}
+					case "ShouGongProduct":{
+						return "手工线车间看板";
 						break;
 					}
 					case "KaiGuanTotal":{

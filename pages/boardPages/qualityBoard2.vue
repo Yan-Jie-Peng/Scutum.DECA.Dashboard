@@ -1,6 +1,7 @@
 <template>
 	<view :class="'screen-wrapper '+'screen-wrapper-'+currentSkin" :style="{opacity:showPage?1:0}">
-		<view :class="showSubtitle?'dashboard-container-subtitle dashboard-container':'dashboard-container'" :style="scaleStyle">
+		<view :class="showSubtitle?'dashboard-container-subtitle dashboard-container':'dashboard-container'"
+			:style="scaleStyle">
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
 			left: 0;top:0px;transform: rotateX(180deg);"></image>
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
@@ -115,7 +116,7 @@
 									<image :src="chartIcon" style="width:100%;height:4px;"></image>
 								</view>
 								<view class="chart-header">
-									<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>攻牙良率趋势</text>
+									<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>五金加工良率趋势</text>
 
 								</view>
 								<view class="chart-content">
@@ -157,7 +158,7 @@
 			</view>
 
 		</view>
-			<subtitle @visibleSubtitle="setVisibleSubtitle"></subtitle>
+		<subtitle @visibleSubtitle="setVisibleSubtitle"></subtitle>
 	</view>
 </template>
 
@@ -168,6 +169,10 @@
 	let timerAlarm;
 	let durationTime0 = 5000;
 	let timerOutPut;
+	let timerPeriodCY;
+	let timerPeriodWJ;
+	let timerPeriodZS;
+	let timerPeriodZZ;
 	import moment from "@/common/js/moment.js"
 	let backLine = require("@/common/images/icon9.png")
 	let chartIcon = require("@/common/images/icon7.png")
@@ -226,7 +231,9 @@
 				WorkOrderList: [],
 				currentSkin: uni.getStorageSync('currentSkin') ? uni.getStorageSync('currentSkin') : 2, //1 深色 ；2 浅色
 				displayList: [],
-				showSubtitle:false,
+				showSubtitle: false,
+				AreaList: [],
+				AreaId: []
 			};
 		},
 		computed: {},
@@ -245,14 +252,34 @@
 		},
 		beforeUnmount() {
 			uni.$off('changeSkin')
+			this.stopRolling();
 		},
 		beforeDestroy() {
 			uni.offWindowResize(this.reRenderScaleAndCharts);
 			Object.values(this.charts).forEach(chart => chart && chart.dispose());
+			this.stopRolling();
 		},
 		methods: {
-			setVisibleSubtitle(val){
-				this.showSubtitle=val
+			stopRolling() {
+
+				if (timerOutPut) {
+					clearTimeout(timerOutPut)
+				}
+				if (timerPeriodCY) {
+					clearTimeout(timerPeriodCY)
+				}
+				if (timerPeriodWJ) {
+					clearTimeout(timerPeriodWJ)
+				}
+				if (timerPeriodZS) {
+					clearTimeout(timerPeriodZS)
+				}
+				if (timerPeriodZZ) {
+					clearTimeout(timerPeriodZZ)
+				}
+			},
+			setVisibleSubtitle(val) {
+				this.showSubtitle = val
 			},
 			updateSkin() {
 				this.initQualityChart()
@@ -385,6 +412,7 @@
 				this.initQualityChart()
 				this.initOutputChart([], []);
 				this.initgoodRateChart();
+				this.getArea()
 			},
 			getImg(item) {
 				let EqImage = this.$getPathByServerPath(item)
@@ -414,6 +442,202 @@
 				};
 
 			},
+
+			getArea() {
+				this.$http.post("/api/FactoryModel/GetAreaList", "{}").then(res => {
+					if (res.data.status == 200) {
+						let result = JSON.parse(res.data.data).Collection
+						this.AreaList = result
+						let list = this.AreaList
+						if (list.length == 0) {
+							return
+						} else {
+							let AreaChongYa = list.find(a => { //冲压
+								return a.AreaCode == '35110100-1'
+							})
+							if (AreaChongYa) {
+								this.getAreaPeriodKpi(AreaChongYa.AreaId, '冲压')
+							}
+							let AreaWuJin = list.find(a => { //五金
+								return a.AreaCode == '35110300-1'
+							})
+							if (AreaWuJin) {
+								this.getAreaPeriodKpi(AreaWuJin.AreaId, '五金')
+							}
+							let AreaZhuSu = list.find(a => { //注塑
+								return a.AreaCode == '35110200-1'
+							})
+							if (AreaZhuSu) {
+								this.getAreaPeriodKpi(AreaZhuSu.AreaId, '注塑')
+							}
+							let AreaZuZhuang = list.find(a => { //组装
+								return a.AreaCode == '35110000-3'
+							})
+							if (AreaZuZhuang) {
+								this.getAreaPeriodKpi(AreaZuZhuang.AreaId, '组装')
+							}
+						}
+					}
+				})
+			},
+			//近7日-曲线图
+			getAreaPeriodKpi(AreaId, name) {
+				let start = this.$moment().add(-6, "days").format("YYYY-MM-DD")
+				let end = this.$moment().format("YYYY-MM-DD")
+				return new Promise(resolve => {
+					this.$http.post("/api/PerfAnalysis/GetAreaPeriodKpi?beginDateTime=" + start + "&endDateTime=" +
+						end, JSON.stringify([AreaId])).then(res => {
+						if (name == '冲压') {
+							if (timerPeriodCY) {
+								clearTimeout(timerPeriodCY)
+							}
+							timerPeriodCY = setTimeout(() => {
+								this.getAreaPeriodKpi(AreaId, name)
+							}, this.$store.state.PeriodTime)
+						} else if (name == '五金') {
+							if (timerPeriodWJ) {
+								clearTimeout(timerPeriodWJ)
+							}
+							timerPeriodWJ = setTimeout(() => {
+								this.getAreaPeriodKpi(AreaId, name)
+							}, this.$store.state.PeriodTime)
+						} else if (name == '注塑') {
+							if (timerPeriodZS) {
+								clearTimeout(timerPeriodZS)
+							}
+							timerPeriodZS = setTimeout(() => {
+								this.getAreaPeriodKpi(AreaId, name)
+							}, this.$store.state.PeriodTime)
+						} else if (name == '组装') {
+							if (timerPeriodZZ) {
+								clearTimeout(timerPeriodZZ)
+							}
+							timerPeriodZZ = setTimeout(() => {
+								this.getAreaPeriodKpi(AreaId, name)
+							}, this.$store.state.PeriodTime)
+						}
+						if (res.data.status == 200) {
+							let result = res.data.data == 'null' ? [] : JSON.parse(res.data
+								.data)
+							let dataX = this.$getDaysBetween(start, end)
+							let dataX1 = []
+							let dataY_QualityRate = []
+							dataX.forEach(item0 => {
+								dataX1.push(this.$moment(item0).format("MM/DD"))
+								let obj = result.find(a => {
+									return this.$moment(a.StatsDate).format(
+											"YYYY-MM-DD") ==
+										item0
+								})
+								if (obj) {
+									dataY_QualityRate.push(parseFloat((obj.QualityRate)))
+								} else {
+									dataY_QualityRate.push(0)
+								}
+							})
+
+							this.getOutputData(dataX1, dataY_QualityRate, name)
+						}
+					})
+				})
+
+			},
+
+			//产量趋势
+			getOutputData(arrX, arrY, name) {
+				let maxY =100
+				let maxArr = []
+				arrY.forEach(a => {
+					maxArr.push(maxY)
+				})
+				let symbolY = []
+				arrY.forEach(a => {
+					if (a > 0) {
+						symbolY.push({
+							value: a,
+							symbol: 'rect',
+							symbolSize: [15, 3],
+							symbolOffset: [0, -5],
+							symbolPosition: 'end',
+
+						})
+					} else {
+						symbolY.push({
+							value: a,
+							symbol: 'rect',
+							symbolSize: [15, 3],
+							symbolOffset: [0, -1],
+							symbolPosition: 'end',
+
+						})
+					}
+				})
+				if (name == '冲压') {
+					this.charts.output.setOption({
+						xAxis: {
+							data: arrX,
+						},
+						series: [{
+								data: maxArr
+							},
+							{
+								data: arrY
+							},
+							{ //顶部的白色横杠
+								data: symbolY,
+							},
+						]
+					});
+				} else if (name == '五金') {
+					this.charts.timeOee.setOption({
+						xAxis: {
+							data: arrX,
+						},
+						series: [{
+								data: maxArr
+							},
+							{
+								data: arrY
+							},
+							{ //顶部的白色横杠
+								data: symbolY,
+							},
+						]
+					});
+				} else if (name == '注塑') {
+					this.charts.performanceOee.setOption({
+						xAxis: {
+							data: arrX,
+						},
+						series: [{
+								data: maxArr
+							},
+							{
+								data: arrY
+							},
+							{ //顶部的白色横杠
+								data: symbolY,
+							},
+						]
+					});
+				} else if (name == '组装') {
+					this.charts.ZzOee.setOption({
+						xAxis: {
+							data: arrX,
+						},
+						series: [{
+								data: maxArr
+							},
+							{
+								data: arrY
+							},
+							{ //顶部的白色横杠
+								data: symbolY,
+							},
+						]
+					});
+				}
+			},
 			initgoodRateChart() {
 				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
 				let end = moment().format("YYYY-MM-DD")
@@ -436,17 +660,16 @@
 						bottom: '13%',
 						containLabel: true
 					},
-					legend:{
-						left:"center",
-						bottom:20,
-						 textStyle: {
-						            color:this.$store.state.getTextColor
-						        }
+					legend: {
+						left: "center",
+						bottom: 20,
+						textStyle: {
+							color: this.$store.state.getTextColor
+						}
 					},
 					animation: false,
 
-					xAxis: [
-						{
+					xAxis: [{
 							type: 'category',
 							axisTick: {
 								alignWithLabel: true
@@ -473,31 +696,31 @@
 							data: ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00']
 						},
 						{
-								type: 'category',
-								axisTick: {
-									alignWithLabel: true
-								},
-								axisLine: {
-									onZero: false,
-									lineStyle: {
-										color: this.$store.state.getTextColor
-									}
-								},
-								axisPointer: {
-									label: {
-										formatter: function(params) {
-											return (
-												'Precipitation  ' +
-												params.value +
-												(params.seriesData.length ? '：' + params.seriesData[0].data :
-													'')
-											);
-										}
-									}
-								},
-								// prettier-ignore
-								data: ['20:00', '22:00', '00:00', '02:00', '04:00', '06:00', '08:00']
+							type: 'category',
+							axisTick: {
+								alignWithLabel: true
 							},
+							axisLine: {
+								onZero: false,
+								lineStyle: {
+									color: this.$store.state.getTextColor
+								}
+							},
+							axisPointer: {
+								label: {
+									formatter: function(params) {
+										return (
+											'Precipitation  ' +
+											params.value +
+											(params.seriesData.length ? '：' + params.seriesData[0].data :
+												'')
+										);
+									}
+								}
+							},
+							// prettier-ignore
+							data: ['20:00', '22:00', '00:00', '02:00', '04:00', '06:00', '08:00']
+						},
 					],
 					yAxis: [{
 						type: 'value',
@@ -631,15 +854,15 @@
 				chartNodeOutput.init(echarts, chart => {
 					chart.setOption(option);
 					this.charts.output = chart;
-					this.getOutputData()
+					// this.getOutputData()
 				});
-				//攻牙良率趋势
+				//五金加工良率趋势
 				const chartNodeTimeOee = this.getChartRef('timeOeeChart');
 				if (!chartNodeTimeOee || !chartNodeTimeOee.init) return;
 				chartNodeTimeOee.init(echarts, chart => {
 					chart.setOption(option);
 					this.charts.timeOee = chart;
-					this.getTimeOeeData()
+					// this.getTimeOeeData()
 				});
 				//注塑良率趋势
 				const chartNodePerformance = this.getChartRef('performanceChart');
@@ -647,7 +870,7 @@
 				chartNodePerformance.init(echarts, chart => {
 					chart.setOption(option);
 					this.charts.performanceOee = chart;
-					this.getPerformanceOeeData()
+					// this.getPerformanceOeeData()
 				});
 				//组装良率趋势
 				const chartNodeZz = this.getChartRef('ZzChart');
@@ -655,90 +878,90 @@
 				chartNodeZz.init(echarts, chart => {
 					chart.setOption(option);
 					this.charts.ZzOee = chart;
-					this.getZzOeeData()
+					// this.getZzOeeData()
 				});
 			},
-			//冲压良率趋势
-			getOutputData() {
-				if (timerOutPut) {
-					clearTimeout(timerOutPut)
-				}
-				timerOutPut = setTimeout(() => {
-					this.getOutputData()
-				}, durationTime0)
-				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
-				let end = moment().format("YYYY-MM-DD")
-				let dateArr = this.$getDaysBetween(start, end)
+			// //冲压良率趋势
+			// getOutputData() {
+			// 	if (timerOutPut) {
+			// 		clearTimeout(timerOutPut)
+			// 	}
+			// 	timerOutPut = setTimeout(() => {
+			// 		this.getOutputData()
+			// 	}, durationTime0)
+			// 	let start = moment().add(-6, 'days').format("YYYY-MM-DD")
+			// 	let end = moment().format("YYYY-MM-DD")
+			// 	let dateArr = this.$getDaysBetween(start, end)
 
-				let url = "/api/PerfAnalysis/getEqOutPutStatistic?beginDateTime=" + start + "&endDateTime=" +
-					end + "&eqId=0"
-				this.$http
-					.post(url)
-					.then(res => {
-						if (res.data.status == 200) {
-							let result0 = JSON.parse(res.data.data)
-							let dataList = result0
-							let arrX = []
-							let arrY = []
-							dateArr.forEach(item => {
-								arrX.push(moment(item).format("MM/DD"))
-								let arr = dataList.filter(a => {
-									return moment(a.Day).format("YYYY-MM-DD") == item
-								})
-								let numAll = 0
-								arr.forEach(a => {
-									numAll = numAll + parseFloat((a.CycleCount).toFixed(1))
-								})
-								let avg = arr.length == 0 ? 0 : numAll / arr.length
-								arrY.push(parseFloat(avg.toFixed(1)))
-							})
-							arrY = [90, 95, 92, 95, 93, 91, 90] ///////
-							let maxY = 100
-							let maxArr = []
-							arrY.forEach(a => {
-								maxArr.push(maxY)
-							})
-							let symbolY = []
-							arrY.forEach(a => {
-								if (a > 0) {
-									symbolY.push({
-										value: a,
-										symbol: 'rect',
-										symbolSize: [15, 3],
-										symbolOffset: [0, -5],
-										symbolPosition: 'end',
+			// 	let url = "/api/PerfAnalysis/getEqOutPutStatistic?beginDateTime=" + start + "&endDateTime=" +
+			// 		end + "&eqId=0"
+			// 	this.$http
+			// 		.post(url)
+			// 		.then(res => {
+			// 			if (res.data.status == 200) {
+			// 				let result0 = JSON.parse(res.data.data)
+			// 				let dataList = result0
+			// 				let arrX = []
+			// 				let arrY = []
+			// 				dateArr.forEach(item => {
+			// 					arrX.push(moment(item).format("MM/DD"))
+			// 					let arr = dataList.filter(a => {
+			// 						return moment(a.Day).format("YYYY-MM-DD") == item
+			// 					})
+			// 					let numAll = 0
+			// 					arr.forEach(a => {
+			// 						numAll = numAll + parseFloat((a.CycleCount).toFixed(1))
+			// 					})
+			// 					let avg = arr.length == 0 ? 0 : numAll / arr.length
+			// 					arrY.push(parseFloat(avg.toFixed(1)))
+			// 				})
+			// 				arrY = [90, 95, 92, 95, 93, 91, 90] ///////
+			// 				let maxY = 100
+			// 				let maxArr = []
+			// 				arrY.forEach(a => {
+			// 					maxArr.push(maxY)
+			// 				})
+			// 				let symbolY = []
+			// 				arrY.forEach(a => {
+			// 					if (a > 0) {
+			// 						symbolY.push({
+			// 							value: a,
+			// 							symbol: 'rect',
+			// 							symbolSize: [15, 3],
+			// 							symbolOffset: [0, -5],
+			// 							symbolPosition: 'end',
 
-									})
-								} else {
-									symbolY.push({
-										value: a,
-										symbol: 'rect',
-										symbolSize: [15, 3],
-										symbolOffset: [0, -1],
-										symbolPosition: 'end',
+			// 						})
+			// 					} else {
+			// 						symbolY.push({
+			// 							value: a,
+			// 							symbol: 'rect',
+			// 							symbolSize: [15, 3],
+			// 							symbolOffset: [0, -1],
+			// 							symbolPosition: 'end',
 
-									})
-								}
-							})
-							this.charts.output.setOption({
-								xAxis: {
-									data: arrX,
-								},
-								series: [{
-										data: maxArr
-									},
-									{
-										data: arrY
-									},
-									{ //顶部的白色横杠
-										data: symbolY,
-									},
-								]
-							});
-						}
-					})
-			},
-			//攻牙良率趋势
+			// 						})
+			// 					}
+			// 				})
+			// 				this.charts.output.setOption({
+			// 					xAxis: {
+			// 						data: arrX,
+			// 					},
+			// 					series: [{
+			// 							data: maxArr
+			// 						},
+			// 						{
+			// 							data: arrY
+			// 						},
+			// 						{ //顶部的白色横杠
+			// 							data: symbolY,
+			// 						},
+			// 					]
+			// 				});
+			// 			}
+			// 		})
+			// },
+			//五金加工良率趋势
 			getTimeOeeData() {
 				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
 				let end = moment().format("YYYY-MM-DD")
