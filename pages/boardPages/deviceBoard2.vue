@@ -956,7 +956,7 @@
 					})
 					let MtbfAvg = arrMtbf.length == 0 ? 0 : arrMtbf.reduce((sum, current) => sum + current, 0) /
 						arrMtbf.length
-					this.KpiObj.MtbfAvg = MtbfAvg
+					this.KpiObj.MtbfAvg = parseFloat(MtbfAvg.toFixed(2))
 					//比较MTTR
 					let Mttr0 = result1.Mttr ? result1.Mttr : 0
 					let Mttr1 = result2.Mttr ? result2.Mttr : 0
@@ -978,7 +978,7 @@
 					let MttrAvg = arrMttr.length == 0 ? 0 : arrMttr.reduce((sum, current) => sum + current,
 							0) /
 						arrMttr.length
-					this.KpiObj.MttrAvg = parseFloat(MttrAvg.toFixed((1)))
+					this.KpiObj.MttrAvg = parseFloat(MttrAvg.toFixed((2)))
 				})
 			},
 			//今日
