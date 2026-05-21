@@ -11,7 +11,7 @@
 				<view class="right-panel " style="margin-right: 15px;">
 					<view class="main-content" style="flex: 1;padding: 0;">
 						<view class="kpi-card" style="justify-content: flex-start;margin:0 0 15px 0;">
-							<view class="kpi-title">良品率</view>
+							<view class="kpi-title">工单完工入库率</view>
 							<view class="chart-content">
 								<l-echart ref="timeState"></l-echart>
 							</view>
@@ -98,33 +98,29 @@
 								<view class="device-card" v-for="(device, index) in displayList" :key="index"
 									:state="device.WorkCenterStatus">
 									<view style="text-align: center;">{{ device.WorkCenterName }}</view>
-									<view class="device-img-placeholder1">
-										<!-- :src="getImg(device.WorkCenterImage)" -->
-										<image mode="aspectFit" style="width: 100%;height: 100%;"
-											v-if="device.WorkCenterImage" :src="getImg(device.WorkCenterImage)"
-											class='eq-img'>
-										</image>
-									</view>
-									<view class='device-state-line' :state='device.WorkCenterStatus'></view>
-									<view class="device-bottom"
-										style="flex-direction: row;    justify-content: space-around;">
-										<view class="detail-item">
-											<view class='detail-item-text1'>OEE</view>
-											<view class='detail-item-text2'>
-												{{ parseFloat((device.Oee*100).toFixed(1)) }}%
+									<view style="display: flex;margin-top: 10px;">
+										<view class="device-img-placeholder1">
+											<image mode="aspectFit" style="width: 100%;height: 100%;"
+												v-if="device.WorkCenterImage" :src="getImg(device.WorkCenterImage)"
+												class='eq-img'>
+											</image>
+										</view>
+										<view class="device-bottom"
+											style="display: block;padding-left: 10px;width: 110px;padding-top: 10px;">
+											<view class="detail-item" style="display: flex;">
+												<view class='detail-item-text1'>稼动率：</view>
+												<view class='detail-item-text2'>
+													{{ parseFloat((device.Oee*100).toFixed(2)) }}%
+												</view>
+											</view>
+										
+											<view class="detail-item" style="display: flex;">
+												<view class='detail-item-text1'>产量：</view>
+												<view class='detail-item-text2'>{{ device.CalcQty }}</view>
 											</view>
 										</view>
-										<view class="detail-item">
-											<view class='detail-item-text1'>CT</view>
-											<view class='detail-item-text2'>{{ device.Ct }}s</view>
-										</view>
-										<view class="detail-item">
-											<view class='detail-item-text1'>产量</view>
-											<view class='detail-item-text2'>{{ device.CalcQty }}</view>
-										</view>
-
-
 									</view>
+									
 
 								</view>
 							</view>
@@ -248,6 +244,7 @@
 				RunningNum: 0,
 				SuspendNum: 0,
 				FinishNum: 0,
+				isStart:false
 			};
 		},
 		computed: {
@@ -389,6 +386,7 @@
 			},
 
 			startRolling() {
+				this.isStart=true
 				// 如果数据不够，没必要开定时器
 				// if (this.deviceList.length <= 3) return;
 				if (this.timer) {
@@ -712,7 +710,7 @@
 						}],
 					}]
 				}
-				//良品率 
+				//工单完工入库率 
 				const chartNodeTimeState = this.getChartRef('timeState');
 				if (!chartNodeTimeState || !chartNodeTimeState.init) return;
 				let optionsTimeState = JSON.parse(JSON.stringify(options))
@@ -995,13 +993,13 @@
 							result.Oee=result.Oee?result.Oee*100:0
 							result.AttainmentRate=result.AttainmentRate?result.AttainmentRate*100:0
 							result.Ope=result.Ope?result.Ope*100:0
-							//良品率
+							//工单完工入库率
 							let QualityRate = result.QualityRate ? result.QualityRate : 0
 							this.charts.timeState.setOption({
 								series: [{
 									data: [{
 										value: parseFloat(QualityRate.toFixed(
-											1))
+											2))
 									}],
 								}]
 							})
@@ -1011,7 +1009,7 @@
 								series: [{
 									data: [{
 										value: parseFloat(PerformanceRate.toFixed(
-											1))
+											2))
 									}],
 
 
@@ -1023,7 +1021,7 @@
 								series: [{
 									data: [{
 										value: parseFloat(Oee.toFixed(
-											1))
+											2))
 									}],
 								}]
 							})
@@ -1129,7 +1127,18 @@
 						} else {
 							num = num + 1
 						}
-					}).catch(e => {})
+					}).catch(e => {
+						if (timerDevice) {
+							clearTimeout(timerDevice)
+						}
+						timerDevice = setTimeout(() => {
+							if(this.isStart){
+								this.getDevices()
+							}else{
+								this.getDevices(1)
+							}
+						}, this.$store.state.EqTime)
+					})
 				})
 			},
 
@@ -1227,8 +1236,8 @@
 		width: calc(20% - 12px);
 		margin-right: 6px;
 		margin-left: 6px;
-		margin-bottom: 10px;
-		padding: 8px 20px;
+		margin-bottom: 20px;
+		padding: 12px 10px;
 		border-radius: 10px;
 	}
 
@@ -1249,7 +1258,7 @@
 	.screen-wrapper-1 .device-card:before {
 		position: absolute;
 		content: '';
-		width: 6px;
+		width: 4px;
 		left: 0;
 		top: 0;
 		bottom: 0;
@@ -1276,7 +1285,7 @@
 	.device-img-placeholder1 {
 		position: relative;
 		width: 145px;
-		height: 50px;
+		height: 80px;
 		margin: auto;
 		margin-top: 2px;
 	}

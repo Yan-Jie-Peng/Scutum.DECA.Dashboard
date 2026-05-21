@@ -51,7 +51,7 @@
 						<view class="kpi-target"><text>本周平均: </text> {{KpiObj.OeeAvg}}%</view>
 					</view>
 					<view class="kpi-card" style="justify-content: flex-start;">
-						<view class="kpi-title">良品率</view>
+						<view class="kpi-title">工单完工入库率</view>
 						<view :class="['kpi-value' ]">
 							{{KpiObj.QualityRate}}%
 							<text :class="['trend',KpiObj.QualityRateTrend]">
@@ -144,7 +144,7 @@
 								<image :src="chartIcon" style="width:100%;height:4px;"></image>
 							</view>
 							<view class="chart-header">
-								<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>良品率趋势</text>
+								<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>工单完工入库率趋势</text>
 
 							</view>
 							<view class="chart-content">
@@ -436,10 +436,12 @@
 					timerDaily = setTimeout(() => {
 						this.getAreaDailyKpi()
 					}, this.$store.state.dailyTime)
+					result1.Ope=result1.Ope&&result1.Ope<=100?result1.Ope:result1.Ope&&result1.Ope>100?100:  0
+					result2.Ope=result2.Ope&&result2.Ope<=100?result2.Ope:result2.Ope&&result2.Ope>100?100:  0
 					this.KpiObj = result1
 					//比较综合效率
-					let Ope0 = result1.Ope ? result1.Ope : 0
-					let Ope1 = result2.Ope ? result2.Ope : 0
+					let Ope0 = result1.Ope
+					let Ope1 = result2.Ope
 					let OpeTrendValue = 0
 					if (Ope0 > Ope1) {
 						this.KpiObj.OpeTrend = 'up'
@@ -457,6 +459,8 @@
 						arrOpe.length
 					this.KpiObj.OpeAvg = OpeAvg<=100?parseFloat(OpeAvg.toFixed(2)):100
 					//比较设备综合效率
+					result1.Oee=result1.Oee&&result1.Oee<=100?result1.Oee:result1.Oee&&result1.Oee>100?100:  0
+					result2.Oee=result2.Oee&&result2.Oee<=100?result2.Oee:result2.Oee&&result2.Oee>100?100:  0
 					let Oee0 = result1.Oee ? result1.Oee : 0
 					let Oee1 = result2.Oee ? result2.Oee : 0
 					let OeeTrendValue = 0
@@ -475,7 +479,9 @@
 					let OeeAvg = arrOee.length == 0 ? 0 : arrOee.reduce((sum, current) => sum + current, 0) /
 						arrOee.length
 					this.KpiObj.OeeAvg =OeeAvg<=100? parseFloat(OeeAvg.toFixed((2))):100
-					//比较良品率
+					//比较工单完工入库率
+					result1.QualityRate=result1.QualityRate&&result1.QualityRate<=100?result1.QualityRate:result1.QualityRate&&result1.QualityRate>100?100:  0
+					result2.QualityRate=result2.QualityRate&&result2.QualityRate<=100?result2.QualityRate:result2.QualityRate&&result2.QualityRate>100?100:  0
 					let QualityRate0 = result1.QualityRate ? result1.QualityRate : 0
 					let QualityRate1 = result2.QualityRate ? result2.QualityRate : 0
 					let QualityRateTrendValue = 0
@@ -634,7 +640,7 @@
 									data: dataY_Oee
 								}]
 							});
-							//良品率
+							//工单完工入库率
 							this.charts.goodRate.setOption({
 								xAxis: {
 									data: dataX1,
@@ -658,10 +664,14 @@
 							let AvgOee = dataY_Oee_radar.length == 0 ? 0 : dataY_Oee_radar.reduce((sum,
 									current) =>
 								sum + current, 0) / dataY_Oee_radar.length
-							//良品率
+							//工单完工入库率
 							let GoodRateee = dataY_good_radar.length == 0 ? 0 : dataY_good_radar.reduce((
 								sum,
 								current) => sum + current, 0) / dataY_good_radar.length
+								AvgOpe=AvgOpe<=100?AvgOpe:100
+								AvgOee=AvgOee<=100?AvgOee:100
+								GoodRateee=GoodRateee<=100?GoodRateee:100
+								GoodRateee=GoodRateee<=100?GoodRateee:100
 							//计划达成率
 							let AvgAttainmentRate = dataY_AttainmentRate_radar.length == 0 ? 0 :
 								dataY_AttainmentRate_radar.reduce((sum, current) => sum + current, 0) /
@@ -680,13 +690,23 @@
 											},
 										},
 										{
-											value: [parseFloat(AvgOpe.toFixed(0)),
-												parseFloat(AvgOee.toFixed(0)),
-												parseFloat(GoodRateee.toFixed(0)),
+											value: [parseFloat(AvgOpe.toFixed(2)),
+												parseFloat(AvgOee.toFixed(2)),
+												parseFloat(GoodRateee.toFixed(2)),
 												parseFloat(AvgAttainmentRate
-													.toFixed(0))
+													.toFixed(2))
 											],
 											name: "b",
+											label: {
+												normal: {
+													show: true,
+												offset: [0, 10],
+													formatter: function(params) {
+														
+														return params.value;
+													},
+												},
+											},
 										},
 									],
 								}, ]
@@ -741,7 +761,14 @@
 						} else {
 							num = num + 1
 						}
-					}).catch(e => {})
+					}).catch(e => {
+						if (timerDevice) {
+							clearTimeout(timerDevice)
+						}
+						timerDevice = setTimeout(() => {
+							this.getDevices()
+						}, this.$store.state.EqTime)
+					})
 				})
 
 
@@ -1166,6 +1193,10 @@
 			},
 			//综合指标
 			initTotalChart(num1, num2, num3, num4) {
+				num1=num1<100?num1:100
+				num2=num2<100?num2:100
+				num3=num3<100?num3:100
+				num4=num4<100?num4:100
 				const chartNode = this.getChartRef('totalChart');
 				if (!chartNode || !chartNode.init) return;
 				let color1 = this.$store.state.currentSkin == 1 ? "#3b77b3" : "#55aaff"
@@ -1185,7 +1216,7 @@
 								max: 100
 							},
 							{
-								text: "良品率",
+								text: "工单完工入库率",
 								max: 100
 							},
 							{

@@ -24,7 +24,7 @@
 							</view>
 						</view>
 						<view class="kpi-card" style="justify-content: flex-start;margin:0 0 15px 15px;">
-							<view class="kpi-title">良品率</view>
+							<view class="kpi-title">工单完工入库率</view>
 							<view class="chart-content">
 								<l-echart ref="goodState"></l-echart>
 							</view>
@@ -536,7 +536,7 @@
 								series: [{
 									data: [{
 										value: parseFloat(AttainmentRate.toFixed(
-											1))
+											2))
 									}],
 								}]
 							})
@@ -546,19 +546,19 @@
 								series: [{
 									data: [{
 										value: parseFloat(OpeRate.toFixed(
-											1))
+											2))
 									}],
 
 
 								}]
 							})
-							//良品率
+							//工单完工入库率
 							let QualityRate = result.QualityRate ? result.QualityRate : 0
 							this.charts.chartOee.setOption({
 								series: [{
 									data: [{
 										value: parseFloat(QualityRate.toFixed(
-											1))
+											2))
 									}],
 								}]
 							})
@@ -912,7 +912,7 @@
 					})
 
 				}
-				//良品率
+				//工单完工入库率
 				const chartNode = this.getChartRef('goodState');
 				if (!chartNode || !chartNode.init) return;
 				let optionsGoodState = JSON.parse(JSON.stringify(options))

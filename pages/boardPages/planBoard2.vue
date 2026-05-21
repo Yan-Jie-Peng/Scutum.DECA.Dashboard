@@ -747,22 +747,22 @@
 							this.todayNum3=this.todayNum1-this.todayNum2>=0?parseFloat((this.todayNum1-this.todayNum2).toFixed(0)):0
 							this.todayNum4=result.Uph?parseFloat((result.Uph).toFixed(1)):0
 							//达成率 
-							let AttainmentRate = result.AttainmentRate ? result.AttainmentRate : 0
+							let AttainmentRate = result.AttainmentRate&&result.AttainmentRate<=100 ? result.AttainmentRate:result.AttainmentRate&&result.AttainmentRate>100?100 : 0
 							this.charts.timeState.setOption({
 								series: [{
 									data: [{
 										value: parseFloat(AttainmentRate.toFixed(
-											1))
+											2))
 									}],
 								}]
 							})
 							//设备综合效率
-							let OpeRate = result.Ope ? result.Ope : 0
+							let OpeRate = result.Ope&&result.Ope<=100 ? result.Ope:result.Ope&&result.Ope>100?100 : 0
 							this.charts.chartOee.setOption({
 								series: [{
 									data: [{
 										value: parseFloat(OpeRate.toFixed(
-											1))
+											2))
 									}],
 			
 			
