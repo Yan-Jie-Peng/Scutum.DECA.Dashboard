@@ -443,10 +443,10 @@
 					let OpeTrendValue = 0
 					if (Ope0 > Ope1) {
 						this.KpiObj.OpeTrend = 'up'
-						OpeTrendValue = Ope0 == 0 ? 0 : parseFloat((((Ope0 - Ope1) / Ope0) * 100).toFixed(1))
+						OpeTrendValue = Ope0 == 0 ? 0 : parseFloat((((Ope0 - Ope1) / Ope0) * 100).toFixed(2))
 					} else {
 						this.KpiObj.OpeTrend = 'down'
-						OpeTrendValue = Ope0 == 0 ? 0 : parseFloat((((Ope1 - Ope0) / Ope0) * 100).toFixed(1))
+						OpeTrendValue = Ope0 == 0 ? 0 : parseFloat((((Ope1 - Ope0) / Ope0) * 100).toFixed(2))
 					}
 					this.KpiObj.OpeTrendValue = OpeTrendValue
 					//本周平均综合效率
@@ -455,17 +455,17 @@
 					})
 					let OpeAvg = arrOpe.length == 0 ? 0 : arrOpe.reduce((sum, current) => sum + current, 0) /
 						arrOpe.length
-					this.KpiObj.OpeAvg = OpeAvg
+					this.KpiObj.OpeAvg = OpeAvg<=100?parseFloat(OpeAvg.toFixed(2)):100
 					//比较设备综合效率
 					let Oee0 = result1.Oee ? result1.Oee : 0
 					let Oee1 = result2.Oee ? result2.Oee : 0
 					let OeeTrendValue = 0
 					if (Oee0 > Oee1) {
 						this.KpiObj.OeeTrend = 'up'
-						OeeTrendValue = Oee0 == 0 ? 0 : parseFloat((((Oee0 - Oee1) / Oee0) * 100).toFixed(1))
+						OeeTrendValue = Oee0 == 0 ? 0 : parseFloat((((Oee0 - Oee1) / Oee0) * 100).toFixed(2))
 					} else {
 						this.KpiObj.OeeTrend = 'down'
-						OeeTrendValue = Oee0 == 0 ? 0 : parseFloat((((Oee1 - Oee0) / Oee0) * 100).toFixed(1))
+						OeeTrendValue = Oee0 == 0 ? 0 : parseFloat((((Oee1 - Oee0) / Oee0) * 100).toFixed(2))
 					}
 					this.KpiObj.OeeTrendValue = OeeTrendValue
 					//本周平均设备综合效率
@@ -474,7 +474,7 @@
 					})
 					let OeeAvg = arrOee.length == 0 ? 0 : arrOee.reduce((sum, current) => sum + current, 0) /
 						arrOee.length
-					this.KpiObj.OeeAvg = parseFloat(OeeAvg.toFixed((1)))
+					this.KpiObj.OeeAvg =OeeAvg<=100? parseFloat(OeeAvg.toFixed((2))):100
 					//比较良品率
 					let QualityRate0 = result1.QualityRate ? result1.QualityRate : 0
 					let QualityRate1 = result2.QualityRate ? result2.QualityRate : 0
@@ -482,11 +482,11 @@
 					if (QualityRate0 > QualityRate1) {
 						this.KpiObj.QualityRateTrend = 'up'
 						QualityRateTrendValue = QualityRate0 == 0 ? 0 : parseFloat((((QualityRate0 -
-							QualityRate1) / QualityRate0) * 100).toFixed(1))
+							QualityRate1) / QualityRate0) * 100).toFixed(2))
 					} else {
 						this.KpiObj.QualityRateTrend = 'down'
 						QualityRateTrendValue = QualityRate0 == 0 ? 0 : parseFloat((((QualityRate1 -
-							QualityRate0) / QualityRate0) * 100).toFixed(1))
+							QualityRate0) / QualityRate0) * 100).toFixed(2))
 					}
 					this.KpiObj.QualityRateTrendValue = QualityRateTrendValue
 					//本周平均设备综合效率
@@ -495,7 +495,7 @@
 					})
 					let QualityRateAvg = arrQualityRate.length == 0 ? 0 : arrQualityRate.reduce((sum, current) =>
 						sum + current, 0) / arrQualityRate.length
-					this.KpiObj.QualityRateAvg = parseFloat(QualityRateAvg.toFixed((1)))
+					this.KpiObj.QualityRateAvg =QualityRateAvg<=100? parseFloat(QualityRateAvg.toFixed((2))):100
 				})
 			},
 			//今日

@@ -491,7 +491,7 @@
 					})
 					let UphAvg = arrUph.length == 0 ? 0 : arrUph.reduce((sum, current) => sum + current, 0) /
 						arrUph.length
-					this.KpiObj.UphAvg = UphAvg
+					this.KpiObj.UphAvg = parseFloat(UphAvg.toFixed((2))) 
 					//比较产距CT
 					let RealCt0 = result1.RealCt ? result1.RealCt : 0
 					let RealCt1 = result2.RealCt ? result2.RealCt : 0
@@ -513,7 +513,7 @@
 					let RealCtAvg = arrRealCt.length == 0 ? 0 : arrRealCt.reduce((sum, current) => sum + current,
 							0) /
 						arrRealCt.length
-					this.KpiObj.RealCtAvg = parseFloat(RealCtAvg.toFixed((1)))
+					this.KpiObj.RealCtAvg = parseFloat(RealCtAvg.toFixed((2)))
 				})
 			},
 			//今日
