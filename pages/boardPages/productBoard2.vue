@@ -60,7 +60,7 @@
 					</view>
 					<view class="footer-devices" style="flex: 4;padding: 0;">
 						<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 0px;">
-							<view class='state-block-container'>
+							<!-- <view class='state-block-container'>
 								<view class="state-block-item state-block-item-blue">
 									<view class="state-block-num">{{state_3010_len}}</view>
 									<view>待机</view>
@@ -77,7 +77,7 @@
 									<view class="state-block-num">{{state_3040_len}}</view>
 									<view>离线</view>
 								</view>
-							</view>
+							</view> -->
 							<view class="kpi-title">生产监控</view>
 							<view class="kpi-value" style="margin-top: 50px;height: calc(100% - 50px);">
 								<view class="table-out" style="height: 100%;padding: 4px 0 0 0;">
@@ -454,7 +454,7 @@
 								return a.AreaId
 							})
 							this.getAreaDailyKpi()
-							this.getDevices()
+							// this.getDevices()
 							this.getWorkOrders(1)
 						}
 					}

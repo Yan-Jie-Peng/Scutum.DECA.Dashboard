@@ -73,7 +73,7 @@
 									<view class="state-num-name">离线：{{state_3040_len}}</view>
 								</view>
 							</view>
-							<view class='state-block-container'>
+							<!-- <view class='state-block-container'>
 								<view class="state-block-item state-block-item-purple">
 									<view class="state-block-num">{{WaitingNum}}</view>
 									<view>待生产</view>
@@ -90,7 +90,7 @@
 									<view class="state-block-num">{{FinishNum}}</view>
 									<view>已完成</view>
 								</view>
-							</view>
+							</view> -->
 							<view class="kpi-title">设备监控
 							</view>
 							<view v-if="displayList.length>0"
@@ -918,7 +918,7 @@
 							})
 							this.getAreaDailyKpi()
 							this.getDevices(1)
-							this.getWorkOrders()
+							// this.getWorkOrders()
 						}
 
 					}
