@@ -207,8 +207,9 @@
 
 				</view>
 			</view>
+			<view class="footer-devices" style="flex:0"></view>
+		<swiperNotice @visibleSubtitle="setVisibleSubtitle"></swiperNotice>
 		</view>
-		<subtitle @visibleSubtitle="setVisibleSubtitle"></subtitle>
 	</view>
 </template>
 
@@ -523,6 +524,12 @@
 						.AreaId)).then(res => {
 						if (res.data.status == 200) {
 							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
+							result.AvailabilityRate=result.AvailabilityRate?result.AvailabilityRate*100:0
+							result.PerformanceRate=result.PerformanceRate?result.PerformanceRate*100:0
+							result.QualityRate=result.QualityRate?result.QualityRate*100:0
+							result.Oee=result.Oee?result.Oee*100:0
+							result.AttainmentRate=result.AttainmentRate?result.AttainmentRate*100:0
+							result.Ope=result.Ope?result.Ope*100:0
 							//达成率
 							let AttainmentRate = result.AttainmentRate ? result.AttainmentRate : 0
 							this.charts.achievement.setOption({
@@ -569,6 +576,12 @@
 						.AreaId)).then(res => {
 						if (res.data.status == 200) {
 							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
+							result.AvailabilityRate=result.AvailabilityRate?result.AvailabilityRate*100:0
+							result.PerformanceRate=result.PerformanceRate?result.PerformanceRate*100:0
+							result.QualityRate=result.QualityRate?result.QualityRate*100:0
+							result.Oee=result.Oee?result.Oee*100:0
+							result.AttainmentRate=result.AttainmentRate?result.AttainmentRate*100:0
+							result.Ope=result.Ope?result.Ope*100:0
 							resolve(result)
 						}
 					})
@@ -585,6 +598,14 @@
 						end, JSON.stringify(this.AreaId)).then(res => {
 						let result = res.data.data == 'null' ? [] : JSON.parse(res.data
 							.data)
+							result.forEach(item=>{
+								item.AvailabilityRate=item.AvailabilityRate?item.AvailabilityRate*100:0
+								item.PerformanceRate=item.PerformanceRate?item.PerformanceRate*100:0
+								item.QualityRate=item.QualityRate?item.QualityRate*100:0
+								item.Oee=item.Oee?item.Oee*100:0
+								item.AttainmentRate=item.AttainmentRate?item.AttainmentRate*100:0
+								item.Ope=item.Ope?item.Ope*100:0
+							})
 						resolve(result)
 					})
 				})
@@ -598,7 +619,7 @@
 				let num_3030 = 0
 				let num_3040 = 0
 				this.AreaId.forEach(item => {
-					let url = "/Api/FactoryModel/GetWorkCenterSummaryByAreaId?areaId=" + item
+					let url = "/Api/FactoryModel/GetWCSummaryByAreaId?areaId=" + item
 					this.$http.post(url).then(res1 => {
 						
 						if (res1.data.status == 200) {

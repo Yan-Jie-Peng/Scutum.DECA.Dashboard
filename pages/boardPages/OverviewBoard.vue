@@ -38,7 +38,7 @@
 						<view class="kpi-target"><text>本周平均: </text> {{KpiObj.OpeAvg}}%</view>
 					</view>
 					<view class="kpi-card" style="justify-content: flex-start;">
-						<view class="kpi-title">稼动率</view>
+						<view class="kpi-title">设备综合效率</view>
 						<view :class="['kpi-value' ]">
 							{{KpiObj.Oee}}%
 							<text :class="['trend',KpiObj.OeeTrend]">
@@ -159,7 +159,7 @@
 								<image :src="chartIcon" style="width:100%;height:4px;"></image>
 							</view>
 							<view class="chart-header"><text class="title"><i
-										class="scutumfont scutum-zhuzhuangtu"></i>时间开动率趋势</text></view>
+										class="scutumfont scutum-zhuzhuangtu"></i>稼动率趋势</text></view>
 							<view class="chart-content">
 								<l-echart ref="timeOeeChart"></l-echart>
 							</view>
@@ -179,7 +179,7 @@
 								<image :src="chartIcon" style="width:100%;height:4px;"></image>
 							</view>
 							<view class="chart-header"><text class="title"><i
-										class="scutumfont scutum-zhuzhuangtu"></i>稼动率趋势</text></view>
+										class="scutumfont scutum-zhuzhuangtu"></i>设备综合效率趋势</text></view>
 							<view class="chart-content">
 								<l-echart ref="oeeChart"></l-echart>
 							</view>
@@ -225,8 +225,8 @@
 
 				</view>
 			</view>
+			<swiperNotice @visibleSubtitle="setVisibleSubtitle"></swiperNotice>
 		</view>
-		<subtitle @visibleSubtitle="setVisibleSubtitle"></subtitle>
 	</view>
 </template>
 
@@ -456,7 +456,7 @@
 					let OpeAvg = arrOpe.length == 0 ? 0 : arrOpe.reduce((sum, current) => sum + current, 0) /
 						arrOpe.length
 					this.KpiObj.OpeAvg = OpeAvg
-					//比较稼动率
+					//比较设备综合效率
 					let Oee0 = result1.Oee ? result1.Oee : 0
 					let Oee1 = result2.Oee ? result2.Oee : 0
 					let OeeTrendValue = 0
@@ -468,7 +468,7 @@
 						OeeTrendValue = Oee0 == 0 ? 0 : parseFloat((((Oee1 - Oee0) / Oee0) * 100).toFixed(1))
 					}
 					this.KpiObj.OeeTrendValue = OeeTrendValue
-					//本周平均稼动率
+					//本周平均设备综合效率
 					let arrOee = result3.map(a => {
 						return a.Oee ? a.Oee : 0
 					})
@@ -489,7 +489,7 @@
 							QualityRate0) / QualityRate0) * 100).toFixed(1))
 					}
 					this.KpiObj.QualityRateTrendValue = QualityRateTrendValue
-					//本周平均稼动率
+					//本周平均设备综合效率
 					let arrQualityRate = result3.map(a => {
 						return a.QualityRate ? a.QualityRate : 0
 					})
@@ -505,7 +505,13 @@
 					this.$http.post("/api/PerfAnalysis/GetAreaDailyKpi?statsDateTime=" + start, JSON.stringify(this
 						.AreaId)).then(res => {
 						if (res.data.status == 200) {
-							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
+							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data) 
+							result.AvailabilityRate=result.AvailabilityRate?result.AvailabilityRate*100:0
+							result.PerformanceRate=result.PerformanceRate?result.PerformanceRate*100:0
+							result.QualityRate=result.QualityRate?result.QualityRate*100:0
+							result.Oee=result.Oee?result.Oee*100:0
+							result.AttainmentRate=result.AttainmentRate?result.AttainmentRate*100:0
+							result.Ope=result.Ope?result.Ope*100:0
 							resolve(result)
 						}
 					})
@@ -519,6 +525,12 @@
 						.AreaId)).then(res => {
 						if (res.data.status == 200) {
 							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
+							result.AvailabilityRate=result.AvailabilityRate?result.AvailabilityRate*100:0
+							result.PerformanceRate=result.PerformanceRate?result.PerformanceRate*100:0
+							result.QualityRate=result.QualityRate?result.QualityRate*100:0
+							result.Oee=result.Oee?result.Oee*100:0
+							result.AttainmentRate=result.AttainmentRate?result.AttainmentRate*100:0
+							result.Ope=result.Ope?result.Ope*100:0
 							resolve(result)
 						}
 					})
@@ -535,6 +547,14 @@
 						end, JSON.stringify(this.AreaId)).then(res => {
 						let result = res.data.data == 'null' ? [] : JSON.parse(res.data
 							.data)
+							result.forEach(item=>{
+								item.AvailabilityRate=item.AvailabilityRate?item.AvailabilityRate*100:0
+								item.PerformanceRate=item.PerformanceRate?item.PerformanceRate*100:0
+								item.QualityRate=item.QualityRate?item.QualityRate*100:0
+								item.Oee=item.Oee?item.Oee*100:0
+								item.AttainmentRate=item.AttainmentRate?item.AttainmentRate*100:0
+								item.Ope=item.Ope?item.Ope*100:0
+							})
 						resolve(result)
 					})
 				})
@@ -555,6 +575,14 @@
 						if (res.data.status == 200) {
 							let result = res.data.data == 'null' ? [] : JSON.parse(res.data
 								.data)
+							result.forEach(item=>{
+								item.AvailabilityRate=item.AvailabilityRate?item.AvailabilityRate*100:0
+								item.PerformanceRate=item.PerformanceRate?item.PerformanceRate*100:0
+								item.QualityRate=item.QualityRate?item.QualityRate*100:0
+								item.Oee=item.Oee?item.Oee*100:0
+								item.AttainmentRate=item.AttainmentRate?item.AttainmentRate*100:0
+								item.Ope=item.Ope?item.Ope*100:0
+							})
 							let dataX = this.$getDaysBetween(start, end)
 							let dataX1 = []
 							let dataY_Ope_radar = [] //综合效率
@@ -597,7 +625,7 @@
 									dataY_Performance.push(0)
 								}
 							})
-							//稼动率
+							//设备综合效率
 							this.charts.oee.setOption({
 								xAxis: {
 									data: dataX1,
@@ -617,7 +645,7 @@
 							});
 							//产量趋势
 							this.getOutputData(dataX1, dataY_RealQty)
-							//时间开动率趋势
+							//稼动率趋势
 							this.getTimeOeeData(dataX1, dataY_Availability)
 							//性能开动率
 							this.getPerformanceOeeData(dataX1, dataY_Performance)
@@ -626,7 +654,7 @@
 							let AvgOpe = dataY_Ope_radar.length == 0 ? 0 : dataY_Ope_radar.reduce((sum,
 									current) =>
 								sum + current, 0) / dataY_Ope_radar.length
-							//稼动率
+							//设备综合效率
 							let AvgOee = dataY_Oee_radar.length == 0 ? 0 : dataY_Oee_radar.reduce((sum,
 									current) =>
 								sum + current, 0) / dataY_Oee_radar.length
@@ -676,7 +704,7 @@
 				let num_3030 = 0
 				let num_3040 = 0
 				this.AreaId.forEach(item => {
-					let url = "/Api/FactoryModel/GetWorkCenterSummaryByAreaId?areaId=" + item
+					let url = "/Api/FactoryModel/GetWCSummaryByAreaId?areaId=" + item
 					this.$http.post(url).then(res1 => {
 						
 						if (res1.data.status == 200) {
@@ -1161,7 +1189,7 @@
 								max: 100
 							},
 							{
-								text: "稼动率",
+								text: "设备综合效率",
 								max: 100
 							},
 						],
@@ -1344,7 +1372,7 @@
 					]
 				});
 			},
-			//时间开动率趋势
+			//稼动率趋势
 			getTimeOeeData(arrX, arrY) {
 				let maxArr = []
 				arrY.forEach(a => {
@@ -1517,7 +1545,7 @@
 					this.charts.output = chart;
 					// this.getOutputData()
 				});
-				//时间开动率趋势
+				//稼动率趋势
 				const chartNodeTimeOee = this.getChartRef('timeOeeChart');
 				if (!chartNodeTimeOee || !chartNodeTimeOee.init) return;
 				let option1 = JSON.parse(JSON.stringify(option))
@@ -2109,14 +2137,13 @@
 		left: 50%;
 		top: 50%;
 		transform-origin: center center;
-		padding: 20px 45px;
+		padding: 20px 45px 0px 45px;
 		box-sizing: border-box;
 	}
 
-	.dashboard-container-subtitle {
-		padding-bottom: 60px;
-	}
-
+.dashboard-container-subtitle .footer-devices{
+	padding-bottom: 0;
+}
 	.header {
 		position: relative;
 		flex-shrink: 0;
@@ -2349,7 +2376,7 @@
 		flex: 1;
 		display: flex;
 		/* gap: 15px; */
-		padding: 0 15px 0px 15px;
+		padding: 0 15px 15px 15px;
 		min-height: 0;
 	}
 

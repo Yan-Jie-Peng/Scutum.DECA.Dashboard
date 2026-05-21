@@ -51,7 +51,7 @@
 					</view>
 				</view>
 				<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 0;">
-					<view class="kpi-title">稼动率</view>
+					<view class="kpi-title">设备综合效率</view>
 					<view class="chart-content" style="padding: 0;">
 						<l-echart ref="chartOee"></l-echart>
 					</view>
@@ -154,8 +154,8 @@
 					</view>
 				</view>
 			</view>
+		<swiperNotice @visibleSubtitle="setVisibleSubtitle"></swiperNotice>
 		</view>
-		<subtitle @visibleSubtitle="setVisibleSubtitle"></subtitle>
 	</view>
 </template>
 
@@ -736,6 +736,12 @@
 						.AreaId)).then(res => {
 						if (res.data.status == 200) {
 							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
+							result.AvailabilityRate=result.AvailabilityRate?result.AvailabilityRate*100:0
+							result.PerformanceRate=result.PerformanceRate?result.PerformanceRate*100:0
+							result.QualityRate=result.QualityRate?result.QualityRate*100:0
+							result.Oee=result.Oee?result.Oee*100:0
+							result.AttainmentRate=result.AttainmentRate?result.AttainmentRate*100:0
+							result.Ope=result.Ope?result.Ope*100:0
 							this.todayNum1=result.RealQty?parseFloat((result.RealQty).toFixed(0)):0
 							this.todayNum2=result.GoodQty?parseFloat((result.GoodQty).toFixed(0)):0
 							this.todayNum3=this.todayNum1-this.todayNum2>=0?parseFloat((this.todayNum1-this.todayNum2).toFixed(0)):0
@@ -750,7 +756,7 @@
 									}],
 								}]
 							})
-							//稼动率
+							//设备综合效率
 							let OpeRate = result.Ope ? result.Ope : 0
 							this.charts.chartOee.setOption({
 								series: [{
@@ -777,6 +783,14 @@
 						end, JSON.stringify(this.AreaId)).then(res => {
 						let result = res.data.data == 'null' ? [] : JSON.parse(res.data
 							.data)
+							result.forEach(item=>{
+								item.AvailabilityRate=item.AvailabilityRate?item.AvailabilityRate*100:0
+								item.PerformanceRate=item.PerformanceRate?item.PerformanceRate*100:0
+								item.QualityRate=item.QualityRate?item.QualityRate*100:0
+								item.Oee=item.Oee?item.Oee*100:0
+								item.AttainmentRate=item.AttainmentRate?item.AttainmentRate*100:0
+								item.Ope=item.Ope?item.Ope*100:0
+							})
 						resolve(result)
 					})
 				})
@@ -797,6 +811,14 @@
 						if (res.data.status == 200) {
 							let result = res.data.data == 'null' ? [] : JSON.parse(res.data
 								.data)
+								result.forEach(item=>{
+									item.AvailabilityRate=item.AvailabilityRate?item.AvailabilityRate*100:0
+									item.PerformanceRate=item.PerformanceRate?item.PerformanceRate*100:0
+									item.QualityRate=item.QualityRate?item.QualityRate*100:0
+									item.Oee=item.Oee?item.Oee*100:0
+									item.AttainmentRate=item.AttainmentRate?item.AttainmentRate*100:0
+									item.Ope=item.Ope?item.Ope*100:0
+								})
 							let dataX = this.$getDaysBetween(start, end)
 							let dataX1 = []
 							let dataY_RealQty = []
@@ -1142,7 +1164,7 @@
 					chart.setOption(optionsZtOee)
 					this.charts.ZtOee = chart;
 				})
-				//稼动率
+				//设备综合效率
 				const chartNode = this.getChartRef('chartOee');
 				if (!chartNode || !chartNode.init) return;
 				let optionsOee = JSON.parse(JSON.stringify(options))

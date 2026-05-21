@@ -7,7 +7,7 @@
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
 			left: 0;bottom:0px;"></image>
 			<header-board boardName="quality"></header-board>
-			<view class="main-content" style="flex: 1;">
+			<view class="main-content" style="flex: 1;padding: 0;">
 				<view class="right-panel">
 					<view style="height: 60%;display: flex;">
 						<view class="left-panel" style="width: 40%;">
@@ -156,9 +156,8 @@
 
 				</view>
 			</view>
-
+		<swiperNotice @visibleSubtitle="setVisibleSubtitle"></swiperNotice>
 		</view>
-		<subtitle @visibleSubtitle="setVisibleSubtitle"></subtitle>
 	</view>
 </template>
 
@@ -519,6 +518,14 @@
 						if (res.data.status == 200) {
 							let result = res.data.data == 'null' ? [] : JSON.parse(res.data
 								.data)
+								result.forEach(item=>{
+									item.AvailabilityRate=item.AvailabilityRate?item.AvailabilityRate*100:0
+									item.PerformanceRate=item.PerformanceRate?item.PerformanceRate*100:0
+									item.QualityRate=item.QualityRate?item.QualityRate*100:0
+									item.Oee=item.Oee?item.Oee*100:0
+									item.AttainmentRate=item.AttainmentRate?item.AttainmentRate*100:0
+									item.Ope=item.Ope?item.Ope*100:0
+								})
 							let dataX = this.$getDaysBetween(start, end)
 							let dataX1 = []
 							let dataY_QualityRate = []

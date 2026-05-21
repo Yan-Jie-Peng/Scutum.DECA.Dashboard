@@ -5,7 +5,7 @@ import uniPopup from '@/js_sdk/uni-popup/uni-popup.vue'
 import uniPopupMessage from '@/js_sdk/uni-popup/uni-popup-message.vue'
 import i18n from './common/lang/index'
 import headerBoard from '@/pages/boardPages/headerBoard.vue'
-import subtitle from '@/pages/boardPages/subtitle.vue'
+import swiperNotice from '@/components/swiperNotice.vue'
 import moment from './common/js/moment.js'
 import {
 		errorMsg,getPathByFile,getPathByServerPath,getRandomInRange,
@@ -13,7 +13,7 @@ import {
 Vue.component('uniPopup', uniPopup)
 Vue.component('uniPopupMessage', uniPopupMessage)
 Vue.component('headerBoard', headerBoard)
-Vue.component('subtitle', subtitle)
+Vue.component('swiperNotice', swiperNotice)
 import store from './store/index.js'
 Vue.prototype.$store = store;
 Vue.config.productionTip = false

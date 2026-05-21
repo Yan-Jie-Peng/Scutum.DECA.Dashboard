@@ -573,7 +573,7 @@
 				// 		let result = JSON.parse(res.data.data).Collection
 				// 		if (result.length > 0) {
 				// 			let areaId = result[0].AreaId
-				// 			let url = "/Api/FactoryModel/GetWorkCenterSummaryByAreaId?areaId=" + areaId
+				// 			let url = "/Api/FactoryModel/GetWCSummaryByAreaId?areaId=" + areaId
 				// 			this.$http.post(url).then(res1 => {
 				// 				this.loadingDevice = false
 				// 				if (res1.data.status == 200) {
