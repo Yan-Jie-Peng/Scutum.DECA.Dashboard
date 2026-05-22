@@ -357,7 +357,7 @@
 							//冲压五金加工总览
 						case "ChongYaWuJinTotal":
 							url =
-							"/pages/boardPages/OverviewBoard?name=ChongYaWuJinTotal&&AreaCode=35110100-1,35110300-1";
+								"/pages/boardPages/OverviewBoard?name=ChongYaWuJinTotal&&AreaCode=35110100-1,35110300-1";
 							break;
 						case "ZhuSuTotal":
 							url = "/pages/boardPages/OverviewBoard?name=ZhuSuTotal&&AreaCode=35110200-1";
@@ -394,14 +394,14 @@
 							//详情-生产    
 						case "ZiDongProduct":
 							url = "/pages/boardPages/productBoard2?name=ZiDongProduct&&AreaCode=35110000-3";
-							break; 
+							break;
 						case "ShouGongZiDongProduct":
 							url =
-							"/pages/boardPages/productBoard2?name=ShouGongZiDongProduct&&AreaCode=35110000-2";
+								"/pages/boardPages/productBoard2?name=ShouGongZiDongProduct&&AreaCode=35110000-2";
 							break;
 						case "ShouGongProduct":
 							url =
-							"/pages/boardPages/productBoard2?name=ShouGongProduct&&AreaCode=35110000-1";
+								"/pages/boardPages/productBoard2?name=ShouGongProduct&&AreaCode=35110000-1";
 							break;
 						case "KaiGuanProduct":
 							url = "/pages/boardPages/productBoard2?name=KaiGuanProduct&&AreaCode=35110002-1";
@@ -440,19 +440,18 @@
 				let doc = this
 				// 1. 创建下载任务
 				doc.showPopDownLoad = true
-				let downUrl = "http://192.168.76.110/TV.apk" //'http://192.168.2.199:8081/static/TV.apk'
+				let downUrl = "http://192.168.76.110/TV.apk" 
+				// let downUrl = "http://192.168.2.199:8081/static/TV.apk"
 				let lastDownloadedSize = 0; // 记录上次下载的数据量
 				let hasProgressed = false; // 是否有进度产生的标志
 				clearTimeout(timeoutTimer);
 				dtask = plus.downloader.createDownload(downUrl, {
-					filename: "_doc/update/" + new Date().getTime() + ".apk" // 指定下载路径
+					filename: "_doc/update/" + new Date().getTime() + ".apk"
 				}, (d, status) => {
 					if (status == 200) {
 						doc.showPopDownLoad = false
 						console.log("下载成功: " + d.filename);
-						// 使用 plus.io 转换成平台绝对路径
-						let path = plus.io.convertLocalFileSystemURL(d.filename);
-						this.installApk(path);
+
 						// 2. 下载完成，执行安装
 						doc.installApk(d.filename);
 					} else {
@@ -506,28 +505,35 @@
 			},
 			// 调用系统安装界面
 			installApk(path) {
-				// 检查路径是否包含 .apk
 				if (path.indexOf('.apk') === -1) {
 					console.error("路径识别异常，请检查文件后缀");
 				}
-				plus.runtime.install(path, {
-					force: true // 强制安装，跳过版本校验
-				}, () => {
-					console.log('安装成功');
-				}, (e) => {
-					console.error('安装失败详情：', JSON.stringify(e));
 
-					// 如果 plus.runtime.install 依然报 WGT 错误，使用 Android 原生 Intent 兜底
-					if (uni.getSystemInfoSync().platform === 'android') {
-						this.androidInstall(path);
-					}
-				});
-			},
-			androidInstall(path) {
-				dtask = plus.downloader.createDownload(url, {}, function(d, status) {
-					if (status == 200) {
-						plus.runtime.openFile(d.filename); // 利用系统自动关联 APK 开启安装
-					}
+				// 1. 获取文件的绝对路径
+				let absolutePath = plus.io.convertLocalFileSystemURL(path);
+
+				// 2. 确保包含 file:// 前缀，TCL系统对路径格式要求极高
+				if (absolutePath.indexOf("file://") !== 0) {
+					absolutePath = "file://" + absolutePath;
+				}
+				console.log("最终传给系统的路径: " + absolutePath);
+
+				// 3. 优先使用 openFile 唤起系统文件管理器进行安装（TCL电视的有效破除沙盒方案）
+				plus.runtime.openFile(absolutePath, {}, (e) => {
+					// 回调代表 openFile 失败，退回到标准的 plus.runtime.install
+					console.log("openFile唤起失败，尝试降级为标准安装:", e);
+					plus.runtime.install(absolutePath, {
+						force: true
+					}, () => {
+						console.log('标准安装成功');
+					}, (err) => {
+						console.error('标准安装失败详情：', JSON.stringify(err));
+						uni.showToast({
+							title: '安装被拦截，请在电视设置中允许未知来源应用安装',
+							icon: 'none',
+							duration: 4000
+						});
+					});
 				});
 			},
 			stopDownLoad() {

@@ -113,14 +113,14 @@
 													{{ parseFloat((device.Oee*100).toFixed(2)) }}%
 												</view>
 											</view>
-										
+
 											<view class="detail-item" style="display: flex;">
 												<view class='detail-item-text1'>产量：</view>
 												<view class='detail-item-text2'>{{ device.CalcQty }}</view>
 											</view>
 										</view>
 									</view>
-									
+
 
 								</view>
 							</view>
@@ -161,7 +161,7 @@
 				</view>
 			</view>
 			<view class="footer-devices" style="flex:0"></view>
-		<swiperNotice @visibleSubtitle="setVisibleSubtitle"></swiperNotice>
+			<swiperNotice @visibleSubtitle="setVisibleSubtitle"></swiperNotice>
 		</view>
 	</view>
 </template>
@@ -244,7 +244,7 @@
 				RunningNum: 0,
 				SuspendNum: 0,
 				FinishNum: 0,
-				isStart:false
+				isStart: false
 			};
 		},
 		computed: {
@@ -386,7 +386,7 @@
 			},
 
 			startRolling() {
-				this.isStart=true
+				this.isStart = true
 				// 如果数据不够，没必要开定时器
 				// if (this.deviceList.length <= 3) return;
 				if (this.timer) {
@@ -715,9 +715,9 @@
 				if (!chartNodeTimeState || !chartNodeTimeState.init) return;
 				let optionsTimeState = JSON.parse(JSON.stringify(options))
 				optionsTimeState.series[0].axisLine.lineStyle.color = [
-				[0.99, "#ff4b54"],
-				[0.995, "#ffd23e"], //黄字 #e7be38
-				[1, "#07a16e"],
+					[0.99, "#ff4b54"],
+					[0.995, "#ffd23e"], //黄字 #e7be38
+					[1, "#07a16e"],
 				]
 				optionsTimeState.series[0].data[0].value = 0 //值
 				// optionsTimeState.series[0].detail.textStyle.color = '#e7be38' //字颜色
@@ -934,8 +934,9 @@
 					timerDaily = setTimeout(() => {
 						this.getAreaDailyKpi()
 					}, this.$store.state.dailyTime)
-
 					this.KpiObj = result1
+					this.KpiObj.Mtbf = this.KpiObj.Mtbf ? parseFloat(this.KpiObj.Mtbf.toFixed(2)) : 0
+					this.KpiObj.Mttr = this.KpiObj.Mttr ? parseFloat(this.KpiObj.Mttr.toFixed(2)) : 0
 					//比较MTBF
 					let Mtbf0 = result1.Mtbf ? result1.Mtbf : 0
 					let Mtbf1 = result2.Mtbf ? result2.Mtbf : 0
@@ -987,12 +988,14 @@
 						.AreaId)).then(res => {
 						if (res.data.status == 200) {
 							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
-							result.AvailabilityRate=result.AvailabilityRate?result.AvailabilityRate*100:0
-							result.PerformanceRate=result.PerformanceRate?result.PerformanceRate*100:0
-							result.QualityRate=result.QualityRate?result.QualityRate*100:0
-							result.Oee=result.Oee?result.Oee*100:0
-							result.AttainmentRate=result.AttainmentRate?result.AttainmentRate*100:0
-							result.Ope=result.Ope?result.Ope*100:0
+							result.AvailabilityRate = result.AvailabilityRate ? result.AvailabilityRate *
+								100 : 0
+							result.PerformanceRate = result.PerformanceRate ? result.PerformanceRate *
+								100 : 0
+							result.QualityRate = result.QualityRate ? result.QualityRate * 100 : 0
+							result.Oee = result.Oee ? result.Oee * 100 : 0
+							result.AttainmentRate = result.AttainmentRate ? result.AttainmentRate * 100 : 0
+							result.Ope = result.Ope ? result.Ope * 100 : 0
 							//工单完工入库率
 							let QualityRate = result.QualityRate ? result.QualityRate : 0
 							this.charts.timeState.setOption({
@@ -1039,12 +1042,14 @@
 						.AreaId)).then(res => {
 						if (res.data.status == 200) {
 							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
-							result.AvailabilityRate=result.AvailabilityRate?result.AvailabilityRate*100:0
-							result.PerformanceRate=result.PerformanceRate?result.PerformanceRate*100:0
-							result.QualityRate=result.QualityRate?result.QualityRate*100:0
-							result.Oee=result.Oee?result.Oee*100:0
-							result.AttainmentRate=result.AttainmentRate?result.AttainmentRate*100:0
-							result.Ope=result.Ope?result.Ope*100:0
+							result.AvailabilityRate = result.AvailabilityRate ? result.AvailabilityRate *
+								100 : 0
+							result.PerformanceRate = result.PerformanceRate ? result.PerformanceRate *
+								100 : 0
+							result.QualityRate = result.QualityRate ? result.QualityRate * 100 : 0
+							result.Oee = result.Oee ? result.Oee * 100 : 0
+							result.AttainmentRate = result.AttainmentRate ? result.AttainmentRate * 100 : 0
+							result.Ope = result.Ope ? result.Ope * 100 : 0
 							resolve(result)
 						}
 					})
@@ -1061,14 +1066,17 @@
 						end, JSON.stringify(this.AreaId)).then(res => {
 						let result = res.data.data == 'null' ? [] : JSON.parse(res.data
 							.data)
-							result.forEach(item=>{
-								item.AvailabilityRate=item.AvailabilityRate?item.AvailabilityRate*100:0
-								item.PerformanceRate=item.PerformanceRate?item.PerformanceRate*100:0
-								item.QualityRate=item.QualityRate?item.QualityRate*100:0
-								item.Oee=item.Oee?item.Oee*100:0
-								item.AttainmentRate=item.AttainmentRate?item.AttainmentRate*100:0
-								item.Ope=item.Ope?item.Ope*100:0
-							})
+						result.forEach(item => {
+							item.AvailabilityRate = item.AvailabilityRate ? item.AvailabilityRate *
+								100 : 0
+							item.PerformanceRate = item.PerformanceRate ? item.PerformanceRate *
+								100 : 0
+							item.QualityRate = item.QualityRate ? item.QualityRate * 100 : 0
+							item.Oee = item.Oee ? item.Oee * 100 : 0
+							item.AttainmentRate = item.AttainmentRate ? item.AttainmentRate * 100 :
+								0
+							item.Ope = item.Ope ? item.Ope * 100 : 0
+						})
 						resolve(result)
 					})
 				})
@@ -1132,9 +1140,9 @@
 							clearTimeout(timerDevice)
 						}
 						timerDevice = setTimeout(() => {
-							if(this.isStart){
+							if (this.isStart) {
 								this.getDevices()
-							}else{
+							} else {
 								this.getDevices(1)
 							}
 						}, this.$store.state.EqTime)

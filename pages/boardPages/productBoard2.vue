@@ -473,6 +473,8 @@
 					}, this.$store.state.dailyTime)
 
 					this.KpiObj = result1
+					this.KpiObj.Uph = this.KpiObj.Uph ? parseFloat(this.KpiObj.Uph.toFixed(2)) : 0
+					this.KpiObj.RealCt = this.KpiObj.RealCt ? parseFloat(this.KpiObj.RealCt.toFixed(2)) : 0
 					//比较UPH
 					let Uph0 = result1.Uph ? result1.Uph : 0
 					let Uph1 = result2.Uph ? result2.Uph : 0
