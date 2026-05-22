@@ -31,7 +31,7 @@
 						<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 15px 15px; ">
 							<view class="kpi-title">平均故障间隔时间MTBF</view>
 							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
-								{{KpiObj.Mtbf?KpiObj.Mtbf.toLocaleString():""}}
+								{{KpiObj.Mtbf?KpiObj.Mtbf.toLocaleString():0}}
 								<text :class="['trend',KpiObj.MtbfTrend]">
 									{{KpiObj.MtbfTrendValue}}%
 									<image v-if="KpiObj.MtbfTrend=='up'" :src="green0Icon"
@@ -45,7 +45,7 @@
 						<view class="kpi-card" style="justify-content: flex-start;margin: 0 0 15px 0;">
 							<view class="kpi-title">平均修复时间MTTR</view>
 							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
-								{{KpiObj.Mttr?KpiObj.Mttr.toLocaleString():""}}
+								{{KpiObj.Mttr?KpiObj.Mttr.toLocaleString():0}}
 								<text :class="['trend',KpiObj.MttrTrend]">
 									{{KpiObj.MttrTrendValue}}%
 									<image v-if="KpiObj.MttrTrend=='up'" :src="green0Icon"

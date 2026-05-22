@@ -82,3 +82,24 @@ export function groupArr(arr, property) {
   }
   return color;
 }
+//显示千分位数，精确到小数点后面位数
+export function safeFormatNumber(num, decimals = 2) {
+  // 1. 容错处理：处理 null, undefined, NaN
+  if (num === null || num === undefined || isNaN(Number(num))) {
+    return '0.' + '0'.repeat(decimals);
+  }
+
+  // 2. 强制转为浮点数，并使用 toFixed 锁定小数位数
+  // toFixed 属于 ECMAScript 1 基础规范，在任何古董电视机上都绝对支持
+  let fixedNum = Number(num).toFixed(decimals);
+
+  // 3. 用小数点拆分整数部分和小数部分
+  const parts = fixedNum.split(".");
+  
+  // 4. 对整数部分使用正则添加千分位逗号
+  // 该正则只匹配字符位置，不依赖高级浏览器特性，老旧内核能完美执行
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  
+  // 5. 如果有小数部分则拼接，没有（decimals=0）则只返回整数
+  return parts.length > 1 ? parts.join(".") : parts[0];
+}

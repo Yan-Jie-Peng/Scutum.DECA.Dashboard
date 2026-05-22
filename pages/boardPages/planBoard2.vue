@@ -15,21 +15,21 @@
 					<view class="kpi-title">今日在制工单数</view>
 					<view :class="['kpi-value' ]"
 						style="margin-top: 12px;height: auto;text-align: center;font-size: 75px;">
-						{{todayNum1.toLocaleString()}}
+						{{$safeFormatNumber(todayNum1,0) }}
 					</view>
 				</view>
 				<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 0 0;">
 					<view class="kpi-title">已完工单数</view>
 					<view :class="['kpi-value' ]"
 						style="margin-top: 12px;height: auto;text-align: center;font-size: 75px;">
-						{{todayNum2.toLocaleString()}}
+						{{$safeFormatNumber(todayNum2,0)}}
 					</view>
 				</view>
 				<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 0 0;">
 					<view class="kpi-title">未完工单数</view>
 					<view :class="['kpi-value' ]"
 						style="margin-top: 12px;height: auto;text-align: center;font-size: 75px;">
-						{{todayNum3.toLocaleString()}}
+						{{$safeFormatNumber(todayNum3,0)}}
 					</view>
 				</view>
 				<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 0;">
@@ -86,7 +86,7 @@
 							<view class="table-row" v-for="item,index in displayList" :key="index">
 								<view class="table-col" style="flex:1">{{item.WorkOrderNo}}</view>
 								<view class="table-col" style="flex:2;display: block;">{{item.ProductCode}}</view>
-								<view class="table-col" style="flex:1">{{item.Qty.toLocaleString()}}</view>
+								<view class="table-col" style="flex:1">{{  $safeFormatNumber(item.Qty,0)}}</view>
 								<view class="table-col" style="flex:0.5">
 									<view :class="'status-name status-'+item.statusColor">
 										{{item.WorkOrderStatus==200?'待生产':item.WorkOrderStatus==210?'生产中':item.WorkOrderStatus==220?'暂停中':''}}
@@ -100,9 +100,9 @@
 									{{$moment(item.EndDateTime).format("YYYY-MM-DD HH:mm")}}
 								</view>
 								<view class="table-col" style="flex:0.5">{{getDuration(item)}}</view>
-								<view class="table-col" style="flex:1">{{todayNum4.toLocaleString()}}</view>
-								<view class="table-col" style="flex:0.5">{{item.CpltQty.toLocaleString()}}</view>
-								<view class="table-col" style="flex:0.5">{{item.CpltQty.toLocaleString()}}</view>
+								<view class="table-col" style="flex:1">{{ $safeFormatNumber(todayNum4,0)}}</view>
+								<view class="table-col" style="flex:0.5">{{  $safeFormatNumber(item.CpltQty,0) }}</view>
+								<view class="table-col" style="flex:0.5">{{ $safeFormatNumber(item.CpltQty,0)}}</view>
 								<view class="table-col" style="flex:1;display: block;">
 									<view style="">
 										<progress :percent="item.Percent" stroke-width="7" state='green'
@@ -929,16 +929,18 @@
 								const startStr = a.StartDateTime.split('T')[0];
 								const endStr = a.EndDateTime.split('T')[0];
 								return todayStr >= startStr && todayStr <= endStr && (a.WorkOrderStatus ==
-									200 || a.WorkOrderStatus == 210)
+									200 || a.WorkOrderStatus == 210|| a.WorkOrderStatus == 300)
 							})
 							this.todayNum1 = arr1.length
 							//已完工
 							let arr2 = result.filter(a => {
-								return a.WorkOrderStatus == 300
+								const startStr = a.StartDateTime.split('T')[0];
+								const endStr = a.EndDateTime.split('T')[0];
+								return  todayStr >= startStr && todayStr <= endStr &&a.WorkOrderStatus == 300
 							})
 							this.todayNum2 = arr2.length
 							//未完工
-							this.todayNum3 = result.length - this.todayNum2
+							this.todayNum3 =this.todayNum1  - this.todayNum2>=0?this.todayNum1  - this.todayNum2:0
 						}
 					}).catch(e => {
 						if (timerAllWorkOrder) {

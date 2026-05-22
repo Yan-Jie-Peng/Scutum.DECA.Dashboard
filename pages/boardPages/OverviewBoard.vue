@@ -439,6 +439,7 @@
 					result1.Ope=result1.Ope&&result1.Ope<=100?result1.Ope:result1.Ope&&result1.Ope>100?100:  0
 					result2.Ope=result2.Ope&&result2.Ope<=100?result2.Ope:result2.Ope&&result2.Ope>100?100:  0
 					this.KpiObj = result1
+					this.KpiObj.Ope=this.KpiObj.Ope?parseFloat(this.KpiObj.Ope.toFixed(2)):0
 					//比较综合效率
 					let Ope0 = result1.Ope
 					let Ope1 = result2.Ope
@@ -479,6 +480,7 @@
 					let OeeAvg = arrOee.length == 0 ? 0 : arrOee.reduce((sum, current) => sum + current, 0) /
 						arrOee.length
 					this.KpiObj.OeeAvg =OeeAvg<=100? parseFloat(OeeAvg.toFixed((2))):100
+					this.KpiObj.Oee=this.KpiObj.Oee?parseFloat(this.KpiObj.Oee.toFixed(2)):0
 					//比较工单完工入库率
 					result1.QualityRate=result1.QualityRate&&result1.QualityRate<=100?result1.QualityRate:result1.QualityRate&&result1.QualityRate>100?100:  0
 					result2.QualityRate=result2.QualityRate&&result2.QualityRate<=100?result2.QualityRate:result2.QualityRate&&result2.QualityRate>100?100:  0
@@ -495,6 +497,7 @@
 							QualityRate0) / QualityRate0) * 100).toFixed(2))
 					}
 					this.KpiObj.QualityRateTrendValue = QualityRateTrendValue
+					this.KpiObj.QualityRate=this.KpiObj.QualityRate?parseFloat(this.KpiObj.QualityRate.toFixed(2)):0
 					//本周平均设备综合效率
 					let arrQualityRate = result3.map(a => {
 						return a.QualityRate ? a.QualityRate : 0
@@ -691,10 +694,10 @@
 										},
 										{
 											value: [parseFloat(AvgOpe.toFixed(2)),
-												parseFloat(AvgOee.toFixed(2)),
-												parseFloat(GoodRateee.toFixed(2)),
 												parseFloat(AvgAttainmentRate
-													.toFixed(2))
+													.toFixed(2)),
+												parseFloat(GoodRateee.toFixed(2)),
+												parseFloat(AvgOee.toFixed(2))
 											],
 											name: "b",
 											label: {

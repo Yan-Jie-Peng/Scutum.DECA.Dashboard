@@ -9,7 +9,7 @@ import swiperNotice from '@/components/swiperNotice.vue'
 import moment from './common/js/moment.js'
 import {
 		errorMsg,getPathByFile,getPathByServerPath,getRandomInRange,
-	getDaysBetween,groupArr,getRandomColor} from "@/common/js/tools.js";
+	getDaysBetween,groupArr,getRandomColor,safeFormatNumber} from "@/common/js/tools.js";
 Vue.component('uniPopup', uniPopup)
 Vue.component('uniPopupMessage', uniPopupMessage)
 Vue.component('headerBoard', headerBoard)
@@ -26,8 +26,9 @@ Vue.prototype.$getPathByFile = getPathByFile
 Vue.prototype.$getRandomInRange = getRandomInRange
 Vue.prototype.$getDaysBetween = getDaysBetween
 Vue.prototype.$groupArr = groupArr
-Vue.prototype.$getPathByServerPath = getPathByServerPath
+Vue.prototype.$getPathByServerPath = getPathByServerPath 
 Vue.prototype.$getRandomColor = getRandomColor
+Vue.prototype.$safeFormatNumber = safeFormatNumber
 Vue.prototype.$moment = moment
 // 获取manifest.json文件里的版本号.
 //#ifdef APP-PLUS

@@ -32,7 +32,7 @@
 						<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 15px 15px; ">
 							<view class="kpi-title">人均时产能UPPH</view>
 							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
-								{{KpiObj.Uph?KpiObj.Uph.toLocaleString():""}}
+								{{KpiObj.Uph?KpiObj.Uph.toLocaleString():0}}
 								<text :class="['trend',KpiObj.UphTrend]">
 									{{KpiObj.UphTrendValue}}%
 									<image v-if="KpiObj.UphTrend=='up'" :src="green0Icon"
@@ -46,7 +46,7 @@
 						<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 15px;">
 							<view class="kpi-title">产距时间CT</view>
 							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
-									{{KpiObj.RealCt?KpiObj.RealCt.toLocaleString():""}}
+									{{KpiObj.RealCt?KpiObj.RealCt.toLocaleString():0}}
 								<text :class="['trend',KpiObj.RealCtTrend]">
 									{{KpiObj.RealCtTrendValue}}%
 									<image v-if="KpiObj.RealCtTrend=='up'" :src="green0Icon"
