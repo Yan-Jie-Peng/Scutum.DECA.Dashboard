@@ -15,21 +15,21 @@
 					<view class="kpi-title">今日在制工单数</view>
 					<view :class="['kpi-value' ]"
 						style="margin-top: 12px;height: auto;text-align: center;font-size: 75px;">
-						{{todayNum1}}
+						{{todayNum1.toLocaleString()}}
 					</view>
 				</view>
 				<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 0 0;">
 					<view class="kpi-title">已完工单数</view>
 					<view :class="['kpi-value' ]"
 						style="margin-top: 12px;height: auto;text-align: center;font-size: 75px;">
-						{{todayNum2}}
+						{{todayNum2.toLocaleString()}}
 					</view>
 				</view>
 				<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 0 0;">
 					<view class="kpi-title">未完工单数</view>
 					<view :class="['kpi-value' ]"
 						style="margin-top: 12px;height: auto;text-align: center;font-size: 75px;">
-						{{todayNum3}}
+						{{todayNum3.toLocaleString()}}
 					</view>
 				</view>
 				<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 0;">
@@ -70,39 +70,43 @@
 					<view class="table-out" style="padding-top: 0;height: calc(100% - 50px);overflow: hidden;">
 						<view class='table-head'>
 							<view class='table-col' style="flex:1">工单号</view>
-							<view class='table-col' style="flex:1">产品</view>
+							<view class='table-col' style="flex:2">产品</view>
 							<view class='table-col' style="flex:1">数量</view>
-							<view class='table-col' style="flex:1">状态</view>
+							<view class='table-col' style="flex:0.5">状态</view>
 							<view class='table-col' style="flex:1">生产中心</view>
 							<view class='table-col' style="flex:1">预计开始</view>
 							<view class='table-col' style="flex:1">预计结束</view>
-							<view class='table-col' style="flex:1">耗时(H)</view>
+							<view class='table-col' style="flex:0.5">耗时(H)</view>
 							<view class='table-col' style="flex:1">UPH</view>
-							<view class='table-col' style="flex:1">完工数量</view>
-							<view class='table-col' style="flex:1">合格数量</view>
+							<view class='table-col' style="flex:0.5">完工数量</view>
+							<view class='table-col' style="flex:0.5">合格数量</view>
 							<view class='table-col' style="flex:1">达成率</view>
 						</view>
 						<view class="table-body" v-show="displayList.length>0">
 							<view class="table-row" v-for="item,index in displayList" :key="index">
 								<view class="table-col" style="flex:1">{{item.WorkOrderNo}}</view>
-								<view class="table-col" style="flex:1">{{item.ProductCode}}</view>
-								<view class="table-col" style="flex:1">{{item.Qty}}</view>
-								<view class="table-col" style="flex:1">
+								<view class="table-col" style="flex:2;display: block;">{{item.ProductCode}}</view>
+								<view class="table-col" style="flex:1">{{item.Qty.toLocaleString()}}</view>
+								<view class="table-col" style="flex:0.5">
 									<view :class="'status-name status-'+item.statusColor">
 										{{item.WorkOrderStatus==200?'待生产':item.WorkOrderStatus==210?'生产中':item.WorkOrderStatus==220?'暂停中':''}}
 									</view>
 								</view>
-								<view class="table-col" style="flex:1">{{item.WorkCenterName}}</view>
-								<view class="table-col" style="flex:1">{{$moment(item.StartDateTime).format("YYYY-MM-DD HH:mm")}}</view>
-								<view class="table-col" style="flex:1">{{$moment(item.EndDateTime).format("YYYY-MM-DD HH:mm")}}</view>
-								<view class="table-col" style="flex:1">{{getDuration(item)}}</view>
-								<view class="table-col" style="flex:1">{{todayNum4}}</view>
-								<view class="table-col" style="flex:1">{{item.CpltQty}}</view>
-								<view class="table-col" style="flex:1">{{item.CpltQty}}</view>
+								<view class="table-col" style="flex:1;display: block;">{{item.WorkCenterName}}</view>
+								<view class="table-col" style="flex:1">
+									{{$moment(item.StartDateTime).format("YYYY-MM-DD HH:mm")}}
+								</view>
+								<view class="table-col" style="flex:1">
+									{{$moment(item.EndDateTime).format("YYYY-MM-DD HH:mm")}}
+								</view>
+								<view class="table-col" style="flex:0.5">{{getDuration(item)}}</view>
+								<view class="table-col" style="flex:1">{{todayNum4.toLocaleString()}}</view>
+								<view class="table-col" style="flex:0.5">{{item.CpltQty.toLocaleString()}}</view>
+								<view class="table-col" style="flex:0.5">{{item.CpltQty.toLocaleString()}}</view>
 								<view class="table-col" style="flex:1;display: block;">
 									<view style="">
-										<progress :percent="item.Percent" stroke-width="7" state='green' :show-info="true"
-											activeColor='#07a16e' />
+										<progress :percent="item.Percent" stroke-width="7" state='green'
+											:show-info="true" activeColor='#07a16e' />
 									</view>
 
 								</view>
@@ -154,7 +158,7 @@
 					</view>
 				</view>
 			</view>
-		<swiperNotice @visibleSubtitle="setVisibleSubtitle"></swiperNotice>
+			<swiperNotice @visibleSubtitle="setVisibleSubtitle"></swiperNotice>
 		</view>
 	</view>
 </template>
@@ -165,6 +169,7 @@
 	let timerOutPut;
 	let timerAlarm;
 	let timerWorkOrder;
+	let timerAllWorkOrder;
 	let durationTime0 = 5000;
 	let timerDaily;
 	let timerPeriod;
@@ -259,12 +264,12 @@
 				WorkOrderList: [],
 				currentSkin: uni.getStorageSync('currentSkin') ? uni.getStorageSync('currentSkin') : 2, //1 深色 ；2 浅色
 				showSubtitle: false,
-				todayNum1:0,
-				todayNum2:0,
-				todayNum3:0,
-				todayNum4:0,
-				AreaList:[],
-				AreaId:[]
+				todayNum1: 0,
+				todayNum2: 0,
+				todayNum3: 0,
+				todayNum4: 0,
+				AreaList: [],
+				AreaId: []
 			};
 		},
 		computed: {
@@ -399,8 +404,8 @@
 				daysList.push(EDate.format("YYYY-MM-DD"));
 				return daysList
 			},
-			getDuration(item){
-				let diff=this.$moment(item.EndDateTime).diff(this.$moment(item.StartDateTime))
+			getDuration(item) {
+				let diff = this.$moment(item.EndDateTime).diff(this.$moment(item.StartDateTime))
 				let hoursDiff = this.$moment.duration(diff).asHours();
 				return parseFloat(hoursDiff.toFixed(1))
 			},
@@ -410,6 +415,7 @@
 				this.initOutputChart([], []);
 				this.initAndonChart();
 				this.getWorkOrders(1)
+				this.getAllWorkOrders()
 				this.getArea()
 			},
 
@@ -687,6 +693,9 @@
 				if (timerWorkOrder) {
 					clearTimeout(timerWorkOrder)
 				}
+				if (timerAllWorkOrder) {
+					clearTimeout(timerAllWorkOrder)
+				}
 				if (timerDaily) {
 					clearTimeout(timerDaily)
 				}
@@ -713,9 +722,9 @@
 					}
 				})
 			},
-			
+
 			getAreaDailyKpi() {
-				Promise.all([this.getTodayKpi(),  this.getWeekPeriodKpi()]).then(([result1, 
+				Promise.all([this.getTodayKpi(), this.getWeekPeriodKpi()]).then(([result1,
 					result3
 				]) => {
 					if (timerDaily) {
@@ -724,7 +733,7 @@
 					timerDaily = setTimeout(() => {
 						this.getAreaDailyKpi()
 					}, this.$store.state.dailyTime)
-			
+
 					this.KpiObj = result1
 				})
 			},
@@ -736,18 +745,23 @@
 						.AreaId)).then(res => {
 						if (res.data.status == 200) {
 							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
-							result.AvailabilityRate=result.AvailabilityRate?result.AvailabilityRate*100:0
-							result.PerformanceRate=result.PerformanceRate?result.PerformanceRate*100:0
-							result.QualityRate=result.QualityRate?result.QualityRate*100:0
-							result.Oee=result.Oee?result.Oee*100:0
-							result.AttainmentRate=result.AttainmentRate?result.AttainmentRate*100:0
-							result.Ope=result.Ope?result.Ope*100:0
-							this.todayNum1=result.RealQty?parseFloat((result.RealQty).toFixed(0)):0
-							this.todayNum2=result.GoodQty?parseFloat((result.GoodQty).toFixed(0)):0
-							this.todayNum3=this.todayNum1-this.todayNum2>=0?parseFloat((this.todayNum1-this.todayNum2).toFixed(0)):0
-							this.todayNum4=result.Uph?parseFloat((result.Uph).toFixed(1)):0
+							result.AvailabilityRate = result.AvailabilityRate ? result.AvailabilityRate *
+								100 : 0
+							result.PerformanceRate = result.PerformanceRate ? result.PerformanceRate *
+								100 : 0
+							result.QualityRate = result.QualityRate ? result.QualityRate * 100 : 0
+							result.Oee = result.Oee ? result.Oee * 100 : 0
+							result.AttainmentRate = result.AttainmentRate ? result.AttainmentRate * 100 : 0
+							result.Ope = result.Ope ? result.Ope * 100 : 0
+							// this.todayNum1 = result.RealQty ? parseFloat((result.RealQty).toFixed(0)) : 0
+							// this.todayNum2 = result.GoodQty ? parseFloat((result.GoodQty).toFixed(0)) : 0
+							// this.todayNum3 = this.todayNum1 - this.todayNum2 >= 0 ? parseFloat((this
+							// 	.todayNum1 - this.todayNum2).toFixed(0)) : 0
+							this.todayNum4 = result.Uph ? parseFloat((result.Uph).toFixed(1)) : 0
 							//达成率 
-							let AttainmentRate = result.AttainmentRate&&result.AttainmentRate<=100 ? result.AttainmentRate:result.AttainmentRate&&result.AttainmentRate>100?100 : 0
+							let AttainmentRate = result.AttainmentRate && result.AttainmentRate <= 100 ?
+								result.AttainmentRate : result.AttainmentRate && result.AttainmentRate >
+								100 ? 100 : 0
 							this.charts.timeState.setOption({
 								series: [{
 									data: [{
@@ -757,15 +771,16 @@
 								}]
 							})
 							//设备综合效率
-							let OpeRate = result.Ope&&result.Ope<=100 ? result.Ope:result.Ope&&result.Ope>100?100 : 0
+							let OpeRate = result.Ope && result.Ope <= 100 ? result.Ope : result.Ope &&
+								result.Ope > 100 ? 100 : 0
 							this.charts.chartOee.setOption({
 								series: [{
 									data: [{
 										value: parseFloat(OpeRate.toFixed(
 											2))
 									}],
-			
-			
+
+
 								}]
 							})
 							resolve(result)
@@ -773,7 +788,7 @@
 					})
 				})
 			},
-			
+
 			//本周
 			getWeekPeriodKpi() {
 				let start = this.$moment().startOf('week').format("YYYY-MM-DD") //本周第一天--从周日开始
@@ -783,14 +798,17 @@
 						end, JSON.stringify(this.AreaId)).then(res => {
 						let result = res.data.data == 'null' ? [] : JSON.parse(res.data
 							.data)
-							result.forEach(item=>{
-								item.AvailabilityRate=item.AvailabilityRate?item.AvailabilityRate*100:0
-								item.PerformanceRate=item.PerformanceRate?item.PerformanceRate*100:0
-								item.QualityRate=item.QualityRate?item.QualityRate*100:0
-								item.Oee=item.Oee?item.Oee*100:0
-								item.AttainmentRate=item.AttainmentRate?item.AttainmentRate*100:0
-								item.Ope=item.Ope?item.Ope*100:0
-							})
+						result.forEach(item => {
+							item.AvailabilityRate = item.AvailabilityRate ? item.AvailabilityRate *
+								100 : 0
+							item.PerformanceRate = item.PerformanceRate ? item.PerformanceRate *
+								100 : 0
+							item.QualityRate = item.QualityRate ? item.QualityRate * 100 : 0
+							item.Oee = item.Oee ? item.Oee * 100 : 0
+							item.AttainmentRate = item.AttainmentRate ? item.AttainmentRate * 100 :
+								0
+							item.Ope = item.Ope ? item.Ope * 100 : 0
+						})
 						resolve(result)
 					})
 				})
@@ -811,14 +829,17 @@
 						if (res.data.status == 200) {
 							let result = res.data.data == 'null' ? [] : JSON.parse(res.data
 								.data)
-								result.forEach(item=>{
-									item.AvailabilityRate=item.AvailabilityRate?item.AvailabilityRate*100:0
-									item.PerformanceRate=item.PerformanceRate?item.PerformanceRate*100:0
-									item.QualityRate=item.QualityRate?item.QualityRate*100:0
-									item.Oee=item.Oee?item.Oee*100:0
-									item.AttainmentRate=item.AttainmentRate?item.AttainmentRate*100:0
-									item.Ope=item.Ope?item.Ope*100:0
-								})
+							result.forEach(item => {
+								item.AvailabilityRate = item.AvailabilityRate ? item
+									.AvailabilityRate * 100 : 0
+								item.PerformanceRate = item.PerformanceRate ? item
+									.PerformanceRate * 100 : 0
+								item.QualityRate = item.QualityRate ? item.QualityRate * 100 : 0
+								item.Oee = item.Oee ? item.Oee * 100 : 0
+								item.AttainmentRate = item.AttainmentRate ? item.AttainmentRate *
+									100 : 0
+								item.Ope = item.Ope ? item.Ope * 100 : 0
+							})
 							let dataX = this.$getDaysBetween(start, end)
 							let dataX1 = []
 							let dataY_RealQty = []
@@ -835,9 +856,9 @@
 									dataY_RealQty.push(0)
 								}
 							})
-							
+
 							this.getOutputData(dataX1, dataY_RealQty)
-						
+
 						}
 					})
 				})
@@ -881,9 +902,53 @@
 								this.startRolling();
 							}
 						}
+					}).catch(e => {
+						if (timerWorkOrder) {
+							clearTimeout(timerWorkOrder)
+						}
+						timerWorkOrder = setTimeout(() => {
+							this.getWorkOrders()
+						}, this.$store.state.WorkOrderTime)
 					})
 			},
-
+			getAllWorkOrders() {
+				this.$http
+					.post('/api/OrderMgmt/GetWorkOrderList', "{}")
+					.then(res => {
+						if (timerAllWorkOrder) {
+							clearTimeout(timerAllWorkOrder)
+						}
+						timerAllWorkOrder = setTimeout(() => {
+							this.getAllWorkOrders()
+						}, this.$store.state.WorkOrderTime)
+						if (res.data.status == 200) {
+							let result = JSON.parse(res.data.data).Collection
+							//今日在制
+							const todayStr = new Date().toISOString().split('T')[0];
+							let arr1 = result.filter(a => {
+								const startStr = a.StartDateTime.split('T')[0];
+								const endStr = a.EndDateTime.split('T')[0];
+								return todayStr >= startStr && todayStr <= endStr && (a.WorkOrderStatus ==
+									200 || a.WorkOrderStatus == 210)
+							})
+							this.todayNum1 = arr1.length
+							//已完工
+							let arr2 = result.filter(a => {
+								return a.WorkOrderStatus == 300
+							})
+							this.todayNum2 = arr2.length
+							//未完工
+							this.todayNum3 = result.length - this.todayNum2
+						}
+					}).catch(e => {
+						if (timerAllWorkOrder) {
+							clearTimeout(timerAllWorkOrder)
+						}
+						timerAllWorkOrder = setTimeout(() => {
+							this.getAllWorkOrders()
+						}, this.$store.state.WorkOrderTime)
+					})
+			},
 			getChartRef(refName) {
 				const ref = this.$refs[refName];
 				return Array.isArray(ref) ? ref[0] : ref;
@@ -1253,5 +1318,13 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.screen-wrapper-1 .kpi-card{
+		    background: #262639;
+    border-radius: 6px;
+	border:none;
 	}
 </style>

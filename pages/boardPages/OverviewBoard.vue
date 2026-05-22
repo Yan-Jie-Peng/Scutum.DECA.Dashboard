@@ -169,7 +169,7 @@
 								<image :src="chartIcon" style="width:100%;height:4px;"></image>
 							</view>
 							<view class="chart-header"><text class="title"><i
-										class="scutumfont scutum-zhuzhuangtu"></i>性能开动率趋势</text></view>
+										class="scutumfont scutum-zhuzhuangtu"></i>性能效率趋势</text></view>
 							<view class="chart-content">
 								<l-echart ref="performanceChart"></l-echart>
 							</view>
@@ -653,7 +653,7 @@
 							this.getOutputData(dataX1, dataY_RealQty)
 							//稼动率趋势
 							this.getTimeOeeData(dataX1, dataY_Availability)
-							//性能开动率
+							//性能效率
 							this.getPerformanceOeeData(dataX1, dataY_Performance)
 							//雷达图 
 							//综合效率
@@ -1447,7 +1447,7 @@
 					]
 				});
 			},
-			// 性能开动率趋势 
+			// 性能效率趋势 
 			getPerformanceOeeData(arrX, arrY) {
 				let maxArr = []
 				arrY.forEach(a => {
@@ -1587,7 +1587,7 @@
 					this.charts.timeOee = chart;
 					// this.getTimeOeeData()
 				});
-				//性能开动率趋势
+				//性能效率趋势
 
 				const chartNodePerformance = this.getChartRef('performanceChart');
 				if (!chartNodePerformance || !chartNodePerformance.init) return;

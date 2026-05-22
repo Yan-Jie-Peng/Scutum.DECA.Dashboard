@@ -31,7 +31,7 @@
 						<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 15px 15px; ">
 							<view class="kpi-title">平均故障间隔时间MTBF</view>
 							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
-								{{KpiObj.Mtbf}}
+								{{KpiObj.Mtbf?KpiObj.Mtbf.toLocaleString():""}}
 								<text :class="['trend',KpiObj.MtbfTrend]">
 									{{KpiObj.MtbfTrendValue}}%
 									<image v-if="KpiObj.MtbfTrend=='up'" :src="green0Icon"
@@ -45,7 +45,7 @@
 						<view class="kpi-card" style="justify-content: flex-start;margin: 0 0 15px 0;">
 							<view class="kpi-title">平均修复时间MTTR</view>
 							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
-								{{KpiObj.Mttr}}
+								{{KpiObj.Mttr?KpiObj.Mttr.toLocaleString():""}}
 								<text :class="['trend',KpiObj.MttrTrend]">
 									{{KpiObj.MttrTrendValue}}%
 									<image v-if="KpiObj.MttrTrend=='up'" :src="green0Icon"
@@ -116,7 +116,7 @@
 
 											<view class="detail-item" style="display: flex;">
 												<view class='detail-item-text1'>产量：</view>
-												<view class='detail-item-text2'>{{ device.CalcQty }}</view>
+												<view class='detail-item-text2'>{{ device.CalcQty.toLocaleString() }}</view>
 											</view>
 										</view>
 									</view>
@@ -935,7 +935,7 @@
 						this.getAreaDailyKpi()
 					}, this.$store.state.dailyTime)
 					this.KpiObj = result1
-					this.KpiObj.Mtbf = this.KpiObj.Mtbf ? parseFloat(this.KpiObj.Mtbf.toFixed(2)) : 0
+					this.KpiObj.Mtbf = this.KpiObj.Mtbf ?parseFloat(this.KpiObj.Mtbf.toFixed(2))  : 0
 					this.KpiObj.Mttr = this.KpiObj.Mttr ? parseFloat(this.KpiObj.Mttr.toFixed(2)) : 0
 					//比较MTBF
 					let Mtbf0 = result1.Mtbf ? result1.Mtbf : 0

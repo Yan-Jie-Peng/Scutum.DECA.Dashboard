@@ -2,7 +2,7 @@
 	<view class="board-out-config"
 		:style="{width: '3840px',height: '2160px',transform: 'scale('+xScaleIn +','+yScaleIn +')','transform-origin': '0px 0px'}">
 		<view class="board-out-line"></view>
-		<view class='settingContainer' :style="{zIndex:2}" v-if="!showPopDownLoad">
+		<view class='settingContainer' :style="{zIndex:2}" v-if="!showPopDownLoad&&!showPop0">
 			<view class='setting-in'>
 				<view tabindex='0' @click style="width: 0; height: 0; position: absolute; opacity: 0;">
 					<!-- 这是一个隐形的焦点陷阱 -->
@@ -127,6 +127,8 @@
 						<view class='setting-btn active-btn' style='background-color: #EBBB8D;color: #000;' tabindex="0"
 							@click='sureSetting'>{{$t('Message.Operator_Confirm')}}</view>
 					</view>
+					<view class="radio-name1" style="padding-left: 308px;margin-top: 100px;font-size: 38px;" v-if="currentVersion">版本号：v{{currentVersion}}
+					</view>
 				</view>
 			</view>
 		</view>
@@ -137,6 +139,16 @@
 				</view>
 				<view class='pop-text'>正在下载。下载并安装完成后，不要直接点击“打开”,请手动重启，以确保系统优化生效。</view>
 				<view class='tip-btn' tabindex="0" @click="stopDownLoad">取消下载</view>
+			</view>
+		</view>
+		<view class="tip-pop" v-show="showPop0">
+			<view class='tip-content'>
+				<view class='pop-text'>是否更新？</view>
+				<view style="display: flex;">
+					<button class='tip-btn' id="myDefaultBtn" tabindex="0" :trigger="focusSignal" 
+      :change:trigger="tv.focusTrigger"  @click="downUpload">是</button>
+					<button class='tip-btn'  @click="cancelPop">否</button>
+				</view>
 			</view>
 		</view>
 		<uni-popup ref="popup" type="message">
@@ -161,6 +173,7 @@
 		},
 		data(doc) {
 			return {
+				showPop0: false,
 				showPopDownLoad: false,
 				percentNum: 0,
 				showError: false,
@@ -208,7 +221,9 @@
 				choosedCardList: [], //选中的卡片设置
 				cardAddressList: [],
 				tabindex: 0,
-				AreaList: []
+				AreaList: [],
+				focusSignal: 0,
+				currentVersion:""
 			}
 		},
 		props: ["xScale", "yScale"],
@@ -231,14 +246,26 @@
 				"http://192.168.76.121:10086"
 			this.formData.PageType = uni.getStorageSync("PageType") ? uni.getStorageSync("PageType") : ""
 			this.setSize()
+			setTimeout(() => {
+			      this.focusSignal++; // 变量改变，触发底层的 RenderJS 执行
+			    }, 300);
+			//#ifdef APP-PLUS
+			this.showPop0 = true
+			plus.runtime.getProperty(plus.runtime.appid, (wgtinfo) => {
+					let currentVersion=wgtinfo.version
+					console.log(currentVersion)
+					this.currentVersion=currentVersion
+			})
+			// #endif
+			//#ifndef APP-PLUS
+			this.showPop0 = false
 			if (uni.getStorageSync("ConfigHttpIP")) {
-				this.login().then(() => {
-					// this.getArea()
-
-				})
+				this.login().then(() => {})
 			} else {
 				this.toShowSetting()
 			}
+			// #endif
+
 
 			// #ifdef APP-PLUS
 			plus.key.addEventListener("keydown", function(e) {
@@ -276,6 +303,14 @@
 			}
 		},
 		methods: {
+			cancelPop() {
+				this.showPop0 = false
+				if (uni.getStorageSync("ConfigHttpIP")) {
+					this.login().then(() => {})
+				} else {
+					this.toShowSetting()
+				}
+			},
 			radioChange2(evt) {
 				let value = evt.detail.value
 				this.$set(this.formData, "PageType", value)
@@ -428,6 +463,7 @@
 			},
 			// 下载并更新 APK 的主函数
 			downUpload() {
+				this.showPop0=false
 				// if (!this.formData.ConfigHttpIP) {
 				// 	uni.showToast({
 				// 		title: '请先配置IP地址',
@@ -440,7 +476,7 @@
 				let doc = this
 				// 1. 创建下载任务
 				doc.showPopDownLoad = true
-				let downUrl = "http://192.168.76.110/TV.apk" 
+				let downUrl = "http://192.168.76.110/TV.apk"
 				// let downUrl = "http://192.168.2.199:8081/static/TV.apk"
 				let lastDownloadedSize = 0; // 记录上次下载的数据量
 				let hasProgressed = false; // 是否有进度产生的标志
@@ -648,8 +684,23 @@
 		}
 	}
 </script>
-<style>
-</style>
+<!-- 视图层 (RenderJS)，运行在 Webview 环境 -->
+<script module="tv" lang="renderjs">
+export default {
+  methods: {
+    // 监听逻辑层 focusSignal 的变化
+    focusTrigger(newValue) {
+      if (newValue > 0) {
+        // 直接操作真实的 DOM 进行聚焦
+        const el = document.getElementById('myDefaultBtn');
+        if (el && typeof el.focus === 'function') {
+          el.focus();
+        }
+      }
+    }
+  }
+}
+</script>
 <style lang="less" scoped>
 	@spacing: var(--spacing); // 看板的每一块的间隔
 	@marginWidth: 36px;
@@ -1043,23 +1094,29 @@
 
 	.tip-btn {
 		margin-top: 30px;
-		width: 278px;
-		height: 98px;
+		width: 308px;
+		height: 128px;
 		background: #434343;
 		color: #fff;
-		font-size: 34px;
+		font-size: 42px;
 		margin-right: 40px;
 		text-align: center;
-		line-height: 98px;
+		line-height: 128px;
 		border-radius: 5px;
 		font-weight: bold;
+	}
+
+	.tip-btn:focus {
+		background-color: #0075fa;
+		border: none;
+		outline: #0075fa;
 	}
 
 	.pop-text {
 		width: 100%;
 		text-align: center;
 		color: #fff;
-		font-size: 34px;
+		font-size:38px;
 	}
 
 	>>>.uni-progress {
