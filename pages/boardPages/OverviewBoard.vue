@@ -8,7 +8,7 @@
 			left: 0;bottom:0px;"></image>
 			<header-board :boardName="boardName"></header-board>
 			<view class="main-content">
-				<view class="left-panel">
+				<view class="left-panel" style="margin-right: 6px;width: 300px;">
 					<view class='chart-icon' style="left: -75%;">
 						<image :src="chartIcon" style="width:100%;height:4px;"></image>
 					</view>
@@ -25,47 +25,53 @@
 						</view>
 					</view> -->
 					<view class="kpi-card" style="justify-content: flex-start;">
-						<view class="kpi-title">综合效率</view>
-						<view :class="['kpi-value' ,{ error: false }]">
+						<view class="kpi-title">当日生产综合效率</view>
+						<view :class="['kpi-value' ,{ error: false }]"
+							:style="{color:KpiObj.Ope?getColorOpe(KpiObj.Ope):'#000'}">
 							{{KpiObj.Ope}}%
-							<text :class="['trend',KpiObj.OpeTrend]">
+							<text :class="['trend',KpiObj.OpeTrendColor]">
 								{{KpiObj.OpeTrendValue}}%
-								<image v-if="KpiObj.OpeTrend=='up'" :src="green0Icon"
-									style="width:8px;height:12px;margin-left: 3px;"></image>
-								<image :src="red0Icon" v-else style="width:8px;height:12px;margin-left: 3px"></image>
+								<i class="scutumfont scutum-xiangshang4" v-if="KpiObj.OpeTrendColor=='green'"></i>
+								<i class="scutumfont scutum-xiangxia4" v-else></i>
 							</text>
 						</view>
-						<view class="kpi-target"><text>本周平均: </text> {{KpiObj.OpeAvg}}%</view>
+						<view class="kpi-target"><text>本周平均: </text> <text
+								:style="{color:KpiObj.OpeAvg?getColorOpe(KpiObj.OpeAvg):'#000'}">{{KpiObj.OpeAvg}}%</text>
+						</view>
 					</view>
 					<view class="kpi-card" style="justify-content: flex-start;">
-						<view class="kpi-title">设备综合效率</view>
-						<view :class="['kpi-value' ]">
+						<view class="kpi-title">当日设备综合效率</view>
+						<view :class="['kpi-value' ]" :style="{color:KpiObj.Oee?getColorOee(KpiObj.Oee):'#000'}">
 							{{KpiObj.Oee}}%
-							<text :class="['trend',KpiObj.OeeTrend]">
+							<text :class="['trend',KpiObj.OeeTrendColor]">
 								{{KpiObj.OeeTrendValue}}%
-								<image v-if="KpiObj.OeeTrend=='up'" :src="green0Icon"
-									style="width:8px;height:12px;margin-left: 3px;"></image>
-								<image :src="red0Icon" v-else style="width:8px;height:12px;margin-left: 3px"></image>
+								<i class="scutumfont scutum-xiangshang4" v-if="KpiObj.OeeTrendColor=='green'"></i>
+								<i class="scutumfont scutum-xiangxia4" v-else></i>
 							</text>
 						</view>
-						<view class="kpi-target"><text>本周平均: </text> {{KpiObj.OeeAvg}}%</view>
+						<view class="kpi-target"><text>本周平均: </text> <text
+								:style="{color:KpiObj.OeeAvg?getColorOee(KpiObj.OeeAvg):'#000'}">
+								{{KpiObj.OeeAvg}}%</text></view>
 					</view>
 					<view class="kpi-card" style="justify-content: flex-start;">
-						<view class="kpi-title">工单完工入库率</view>
-						<view :class="['kpi-value' ]">
+						<view class="kpi-title">当日工单完工入库率</view>
+						<view :class="['kpi-value' ]"
+							:style="{color:KpiObj.QualityRate?getColorQualityRate(KpiObj.QualityRate):'#000'}">
 							{{KpiObj.QualityRate}}%
-							<text :class="['trend',KpiObj.QualityRateTrend]">
+							<text :class="['trend',KpiObj.QualityRateTrendColor]">
 								{{KpiObj.QualityRateTrendValue}}%
-								<image v-if="KpiObj.QualityRateTrend=='up'" :src="green0Icon"
-									style="width:8px;height:12px;margin-left: 3px;"></image>
-								<image :src="red0Icon" v-else style="width:8px;height:12px;margin-left: 3px"></image>
+								<i class="scutumfont scutum-xiangshang4"
+									v-if="KpiObj.QualityRateTrendColor=='green'"></i>
+								<i class="scutumfont scutum-xiangxia4" v-else></i>
 							</text>
 						</view>
-						<view class="kpi-target"><text>本周平均: </text> {{KpiObj.QualityRateAvg}}%</view>
+						<view class="kpi-target"><text>本周平均: </text> <text
+								:style="{color:KpiObj.QualityRateAvg?getColorQualityRate(KpiObj.QualityRateAvg):'#000'}">{{KpiObj.QualityRateAvg}}%</text>
+						</view>
 					</view>
 					<view class="kpi-card" style="justify-content: flex-start;">
 						<view class="kpi-title">生产任务概览</view>
-						<view :class="['kpi-value']"> 
+						<view :class="['kpi-value']">
 							<view class='state-block-container'>
 								<view class="state-block-item state-block-item-purple">
 									<view class="state-block-num">{{WaitingNum}}</view>
@@ -104,8 +110,16 @@
 								</view>
 								<view class="state-block-item state-block-item-gray">
 									<view class="state-block-num">{{state_3040_len}}</view>
-									<view>离线</view>
+									<view>未开机</view>
 								</view>
+							</view>
+						</view>
+					</view>
+					<view class="kpi-card" style="justify-content: flex-start;flex: 2;">
+						<view class="kpi-title">生产异常TOP</view>
+						<view :class="['kpi-value' ]">
+							<view class="chart-content" style="height: 180px;padding: 0;">
+								<l-echart ref="andonChart"></l-echart>
 							</view>
 						</view>
 					</view>
@@ -118,7 +132,7 @@
 								<image :src="chartIcon" style="width:100%;height:4px;"></image>
 							</view>
 							<view class="chart-header">
-								<text class="title"> <i class="scutumfont scutum-zhuzhuangtu"></i>综合指标</text>
+								<text class="title"> <i class="scutumfont scutum-zhuzhuangtu"></i>本周综合指标</text>
 
 							</view>
 							<view class="chart-content">
@@ -139,7 +153,7 @@
 							</view>
 						</view>
 
-						<view class="chart-box" style="margin-bottom: 12px;">
+						<view class="chart-box" style="margin-bottom: 12px;margin-right: 0;">
 							<view class='chart-icon'>
 								<image :src="chartIcon" style="width:100%;height:4px;"></image>
 							</view>
@@ -174,7 +188,7 @@
 								<l-echart ref="performanceChart"></l-echart>
 							</view>
 						</view>
-						<view class="chart-box">
+						<view class="chart-box" style="margin-right: 0;">
 							<view class='chart-icon'>
 								<image :src="chartIcon" style="width:100%;height:4px;"></image>
 							</view>
@@ -188,10 +202,10 @@
 					</view>
 				</view>
 			</view>
-
+			<!-- 
 			<view class="footer-devices">
 				<view class="chart-row">
-					<view class="chart-box">
+					<view class="chart-box" style="margin-left: 0;">
 						<view class='chart-icon'>
 							<image :src="chartIcon" style="width:100%;height:4px;"></image>
 						</view>
@@ -212,7 +226,7 @@
 							<view v-show="AlarmList.length==0" class='no-data-chart'>暂无报警</view>
 						</view>
 					</view>
-					<view class="chart-box">
+					<view class="chart-box" style="margin-right: 0;">
 						<view class='chart-icon'>
 							<image :src="chartIcon" style="width:100%;height:4px;"></image>
 						</view>
@@ -224,7 +238,7 @@
 					</view>
 
 				</view>
-			</view>
+			</view> -->
 			<swiperNotice @visibleSubtitle="setVisibleSubtitle"></swiperNotice>
 		</view>
 	</view>
@@ -248,6 +262,7 @@
 	let chartIcon = require("@/common/images/icon7.png")
 	let green0Icon = require("@/common/images/green0.png")
 	let red0Icon = require("@/common/images/red0.png")
+	let yellow0Icon = require("@/common/images/yellow0.png")
 
 	let img1 = require("@/common/images/eq1.png")
 	let img2 = require("@/common/images/eq2.png")
@@ -273,6 +288,7 @@
 				chartIcon: chartIcon,
 				green0Icon: green0Icon,
 				red0Icon: red0Icon,
+				yellow0Icon: yellow0Icon,
 				backLine: backLine,
 				backImg: backImg,
 				logImg: logImg,
@@ -374,6 +390,7 @@
 
 		},
 		mounted() {
+			uni.showLoading({})
 			this.currentSkin = uni.getStorageSync('currentSkin') ? uni.getStorageSync('currentSkin') : 2
 
 			// 使用严谨的渲染顺序：先恢复比例1:1加载图表，再进行自适应拉伸
@@ -400,6 +417,91 @@
 
 		},
 		methods: {
+			//生产综合效率
+			getColorOpe(value) {
+				let color = '#000'
+				if (value < 60 || value == 100) {
+					color = "#ff4b54"
+				} else if (value >= 60 && value <= 85) {
+					color = "#ffd23e"
+				} else if (value > 85) {
+					color = "#07a16e"
+				}
+				return color
+			},
+			getColorRadar(name, value) {
+				let color;
+				if (name == "生产综合效率") {
+					if (value < 60 || value == 100) {
+						color = 'dataRed'
+					} else if (value >= 60 && value <= 85) {
+						color = 'dataYellow'
+					} else if (value > 85) {
+						color = 'dataGreen'
+					}
+				} else if (name == "设备综合效率") {
+					if (value < 60) {
+						color = 'dataRed'
+					} else if (value >= 60 && value <= 85) {
+						color = 'dataYellow'
+					} else if (value > 85) {
+						color = 'dataGreen'
+					}
+				} else if (name == "工单完工入库率") {
+					if (value < 95) {
+						color = 'dataRed'
+					} else if (value >= 95 && value <= 99) {
+						color = 'dataYellow'
+					} else if (value > 99) {
+						color = 'dataGreen'
+					}
+				} else if (name == "计划达成率") {
+					if (value < 85) {
+						color = 'dataRed'
+					} else if (value >= 85 && value <= 92) {
+						color = 'dataYellow'
+					} else if (value > 92) {
+						color = 'dataGreen'
+					}
+				}
+				return color
+			},
+			//设备综合效率
+			getColorOee(value) {
+				let color = '#000'
+				if (value < 60) {
+					color = "#ff4b54"
+				} else if (value >= 60 && value <= 85) {
+					color = "#ffd23e"
+				} else if (value > 85) {
+					color = "#07a16e"
+				}
+				return color
+			},
+			//工单完工入库率
+			getColorQualityRate(value) {
+				let color = '#000'
+				if (value < 95) {
+					color = "#ff4b54"
+				} else if (value >= 95 && value <= 99) {
+					color = "#ffd23e"
+				} else if (value > 99) {
+					color = "#07a16e"
+				}
+				return color
+			},
+			//计划达成率
+			getColorAttainmentRate(value) {
+				let color = '#000'
+				if (value < 85) {
+					color = "#ff4b54"
+				} else if (value >= 85 && value <= 92) {
+					color = "#ffd23e"
+				} else if (value > 92) {
+					color = "#07a16e"
+				}
+				return color
+			},
 			getArea() {
 				if (!this.AreaCode) {
 					return
@@ -413,6 +515,7 @@
 							return areaList.indexOf(a.AreaCode) > -1
 						})
 						if (list.length == 0) {
+							uni.hideLoading()
 							return
 						} else {
 							this.AreaId = list.map(a => {
@@ -423,10 +526,17 @@
 							this.getDevices()
 							this.getWorkOrders()
 						}
+					} else {
+						uni.hideLoading({})
 					}
 				})
 			},
+			getChangePercent(val0, val1) { //val0当前值 ，val1本周平均
+				let p = val1 == 0 ? 0 : parseFloat(((val0 - val1) / val1 * 100).toFixed(2))
+				return p
+			},
 			getAreaDailyKpi() {
+				let doc = this
 				Promise.all([this.getTodayKpi(), this.getYesTodayKpi(), this.getWeekPeriodKpi()]).then(([result1, result2,
 					result3
 				]) => {
@@ -436,75 +546,234 @@
 					timerDaily = setTimeout(() => {
 						this.getAreaDailyKpi()
 					}, this.$store.state.dailyTime)
-					result1.Ope=result1.Ope&&result1.Ope<=100?result1.Ope:result1.Ope&&result1.Ope>100?100:  0
-					result2.Ope=result2.Ope&&result2.Ope<=100?result2.Ope:result2.Ope&&result2.Ope>100?100:  0
+					result1.Ope = result1.Ope && result1.Ope <= 100 ? result1.Ope : result1.Ope && result1.Ope >
+						100 ? 100 : 0
+					result2.Ope = result2.Ope && result2.Ope <= 100 ? result2.Ope : result2.Ope && result2.Ope >
+						100 ? 100 : 0
 					this.KpiObj = result1
-					this.KpiObj.Ope=this.KpiObj.Ope?parseFloat(this.KpiObj.Ope.toFixed(2)):0
-					//比较综合效率
-					let Ope0 = result1.Ope
-					let Ope1 = result2.Ope
-					let OpeTrendValue = 0
-					if (Ope0 > Ope1) {
-						this.KpiObj.OpeTrend = 'up'
-						OpeTrendValue = Ope0 == 0 ? 0 : parseFloat((((Ope0 - Ope1) / Ope0) * 100).toFixed(2))
-					} else {
-						this.KpiObj.OpeTrend = 'down'
-						OpeTrendValue = Ope0 == 0 ? 0 : parseFloat((((Ope1 - Ope0) / Ope0) * 100).toFixed(2))
-					}
-					this.KpiObj.OpeTrendValue = OpeTrendValue
+					this.KpiObj.Ope = this.KpiObj.Ope ? parseFloat(this.KpiObj.Ope.toFixed(2)) : 0
 					//本周平均综合效率
 					let arrOpe = result3.map(a => {
 						return a.Ope ? a.Ope : 0
 					})
 					let OpeAvg = arrOpe.length == 0 ? 0 : arrOpe.reduce((sum, current) => sum + current, 0) /
 						arrOpe.length
-					this.KpiObj.OpeAvg = OpeAvg<=100?parseFloat(OpeAvg.toFixed(2)):100
-					//比较设备综合效率
-					result1.Oee=result1.Oee&&result1.Oee<=100?result1.Oee:result1.Oee&&result1.Oee>100?100:  0
-					result2.Oee=result2.Oee&&result2.Oee<=100?result2.Oee:result2.Oee&&result2.Oee>100?100:  0
-					let Oee0 = result1.Oee ? result1.Oee : 0
-					let Oee1 = result2.Oee ? result2.Oee : 0
-					let OeeTrendValue = 0
-					if (Oee0 > Oee1) {
-						this.KpiObj.OeeTrend = 'up'
-						OeeTrendValue = Oee0 == 0 ? 0 : parseFloat((((Oee0 - Oee1) / Oee0) * 100).toFixed(2))
+					this.KpiObj.OpeAvg = OpeAvg <= 100 ? parseFloat(OpeAvg.toFixed(2)) : 100
+					//比较综合效率
+					let Ope0 = result1.Ope ? parseFloat(result1.Ope.toFixed(2)) : 0
+					let Ope1 = this.KpiObj.OpeAvg
+					let OpeTrendValue = 0
+					let OpeChangePercent = this.getChangePercent(Ope0, Ope1)
+					if (OpeChangePercent >= 0) {
+						this.KpiObj.OpeTrend = 'up'
+						OpeTrendValue = OpeChangePercent
+						this.KpiObj.OpeTrendColor = 'green'
+					} else if (OpeChangePercent < 0 && OpeChangePercent > -3) {
+						this.KpiObj.OpeTrend = 'down'
+						OpeTrendValue = -OpeChangePercent
+						this.KpiObj.OpeTrendColor = 'yellow'
 					} else {
-						this.KpiObj.OeeTrend = 'down'
-						OeeTrendValue = Oee0 == 0 ? 0 : parseFloat((((Oee1 - Oee0) / Oee0) * 100).toFixed(2))
+						this.KpiObj.OpeTrend = 'down'
+						OpeTrendValue = -OpeChangePercent
+						this.KpiObj.OpeTrendColor = 'red'
 					}
-					this.KpiObj.OeeTrendValue = OeeTrendValue
+					this.KpiObj.OpeTrendValue = OpeTrendValue
+
 					//本周平均设备综合效率
 					let arrOee = result3.map(a => {
 						return a.Oee ? a.Oee : 0
 					})
 					let OeeAvg = arrOee.length == 0 ? 0 : arrOee.reduce((sum, current) => sum + current, 0) /
 						arrOee.length
-					this.KpiObj.OeeAvg =OeeAvg<=100? parseFloat(OeeAvg.toFixed((2))):100
-					this.KpiObj.Oee=this.KpiObj.Oee?parseFloat(this.KpiObj.Oee.toFixed(2)):0
-					//比较工单完工入库率
-					result1.QualityRate=result1.QualityRate&&result1.QualityRate<=100?result1.QualityRate:result1.QualityRate&&result1.QualityRate>100?100:  0
-					result2.QualityRate=result2.QualityRate&&result2.QualityRate<=100?result2.QualityRate:result2.QualityRate&&result2.QualityRate>100?100:  0
-					let QualityRate0 = result1.QualityRate ? result1.QualityRate : 0
-					let QualityRate1 = result2.QualityRate ? result2.QualityRate : 0
-					let QualityRateTrendValue = 0
-					if (QualityRate0 > QualityRate1) {
-						this.KpiObj.QualityRateTrend = 'up'
-						QualityRateTrendValue = QualityRate0 == 0 ? 0 : parseFloat((((QualityRate0 -
-							QualityRate1) / QualityRate0) * 100).toFixed(2))
+					this.KpiObj.OeeAvg = OeeAvg <= 100 ? parseFloat(OeeAvg.toFixed((2))) : 100
+					this.KpiObj.Oee = this.KpiObj.Oee ? parseFloat(this.KpiObj.Oee.toFixed(2)) : 0
+					//比较设备综合效率
+					let Oee0 = result1.Oee ? parseFloat(result1.Oee.toFixed(2)) : 0
+					let Oee1 = this.KpiObj.OeeAvg
+					let OeeTrendValue = 0
+					let OeeChangePercent = this.getChangePercent(Oee0, Oee1)
+					if (OeeChangePercent >= 0) {
+						this.KpiObj.OeeTrend = 'up'
+						OeeTrendValue = OeeChangePercent
+						this.KpiObj.OeeTrendColor = 'green'
+					} else if (OeeChangePercent < 0 && OeeChangePercent > -3) {
+						this.KpiObj.OeeTrend = 'down'
+						OeeTrendValue = -OeeChangePercent
+						this.KpiObj.OeeTrendColor = 'yellow'
 					} else {
-						this.KpiObj.QualityRateTrend = 'down'
-						QualityRateTrendValue = QualityRate0 == 0 ? 0 : parseFloat((((QualityRate1 -
-							QualityRate0) / QualityRate0) * 100).toFixed(2))
+						this.KpiObj.OeeTrend = 'down'
+						OeeTrendValue = -OeeChangePercent
+						this.KpiObj.OeeTrendColor = 'red'
 					}
-					this.KpiObj.QualityRateTrendValue = QualityRateTrendValue
-					this.KpiObj.QualityRate=this.KpiObj.QualityRate?parseFloat(this.KpiObj.QualityRate.toFixed(2)):0
-					//本周平均设备综合效率
+					this.KpiObj.OeeTrendValue = OeeTrendValue
+
+					//本周平均工单完工入库
 					let arrQualityRate = result3.map(a => {
 						return a.QualityRate ? a.QualityRate : 0
 					})
 					let QualityRateAvg = arrQualityRate.length == 0 ? 0 : arrQualityRate.reduce((sum, current) =>
 						sum + current, 0) / arrQualityRate.length
-					this.KpiObj.QualityRateAvg =QualityRateAvg<=100? parseFloat(QualityRateAvg.toFixed((2))):100
+					this.KpiObj.QualityRateAvg = QualityRateAvg <= 100 ? parseFloat(QualityRateAvg.toFixed((2))) :
+						100
+					this.KpiObj.QualityRate = this.KpiObj.QualityRate ? parseFloat(this.KpiObj.QualityRate.toFixed(
+						2)) : 0
+					//比较工单完工入库率
+					let QualityRate0 = result1.QualityRate ? parseFloat(result1.QualityRate.toFixed(2)) : 0
+					let QualityRate1 = this.KpiObj.QualityRateAvg
+					let QualityRateTrendValue = 0
+					let QualityRateChangePercent = this.getChangePercent(QualityRate0, QualityRate1)
+					if (QualityRateChangePercent >= 0) {
+						this.KpiObj.QualityRateTrend = 'up'
+						QualityRateTrendValue = QualityRateChangePercent
+						this.KpiObj.QualityRateTrendColor = 'green'
+					} else if (QualityRateChangePercent < 0 && QualityRateChangePercent > -3) {
+						this.KpiObj.QualityRateTrend = 'down'
+						QualityRateTrendValue = -QualityRateChangePercent
+						this.KpiObj.QualityRateTrendColor = 'yellow'
+					} else {
+						this.KpiObj.QualityRateTrend = 'down'
+						QualityRateTrendValue = -QualityRateChangePercent
+						this.KpiObj.QualityRateTrendColor = 'red'
+					}
+					this.KpiObj.QualityRateTrendValue = QualityRateTrendValue
+
+					//本周平均计划达成率
+					let arrAttainmentRate = result3.map(a => {
+						return a.AttainmentRate ? a.AttainmentRate : 0
+					})
+					let AttainmentRateAvg = arrAttainmentRate.length == 0 ? 0 : arrAttainmentRate.reduce((sum,
+							current) =>
+						sum + current, 0) / arrAttainmentRate.length
+					//雷达图
+					//综合效率
+					let AvgOpe = OpeAvg
+					//设备综合效率
+					let AvgOee = OeeAvg
+					//工单完工入库率
+					let GoodRateee = QualityRateAvg
+					//计划达成率
+					let AvgAttainmentRate = AttainmentRateAvg
+
+					this.charts.totalRate.setOption({
+						radar: [{
+							indicator: [{
+									text: "生产综合效率",
+									max: 100,
+									actualValue: parseFloat(AvgOpe.toFixed(2))
+								},
+								{
+									text: "计划达成率",
+									max: 100,
+									actualValue: parseFloat(AvgAttainmentRate.toFixed(2))
+								},
+								{
+									text: "工单完工入库率",
+									max: 100,
+									actualValue: parseFloat(GoodRateee.toFixed(
+										2))
+								},
+								{
+									text: "设备综合效率",
+									max: 100,
+									actualValue: parseFloat(AvgOee.toFixed(2))
+								},
+							],
+							center: ["50%", "50%"],
+							radius: 100,
+							splitNumber: 4,
+							splitArea: {
+								// 坐标轴在 grid 区域中的分隔区域，默认不显示。
+								show: true,
+								areaStyle: {
+									// 分隔区域的样式设置。
+									color: ["rgba(0,0,0,0)",
+										"rgba(100,100,100,0.1)"
+									], // 分隔区域颜色。分隔区域会按数组中颜色的顺序依次循环设置颜色。默认是一个深浅的间隔色。
+								},
+							},
+							name: {
+								backgroundColor: 'transparent',
+								formatter: function(value, indicatorOpt) {
+									// value 对应 indicator 中的 name
+									// indicatorOpt 对应当前的 indicator 对象，可以拿到 actualValue
+									let dataStyleName = doc.getColorRadar(value, indicatorOpt
+										.actualValue);
+
+									return '{title|' + value + '}\n{' + dataStyleName + '|' +
+										indicatorOpt.actualValue + '%' + '}';
+								},
+								rich: {
+									title: {
+										backgroundColor: 'transparent', // 背景色
+										color: this.$store.state.currentSkin == 1 ? "#BED3FF" :
+											"#42567e", // 文字颜色
+										fontSize: 16, // 字号
+										align: 'center', // 居中对齐
+										lineHeight: 25 // 行高，可用于控制两行文字的间距
+									},
+									data: {
+										color: '#3b82f6', // 数值颜色（例如蓝色）
+										fontSize: 16, // 数值字号稍大
+										// fontWeight: 'bold', // 加粗
+										align: 'center', // 居中对齐
+										// backgroundColor: '#eff6ff', // 背景色
+										padding: [4, 8], // 内边距 [上/下, 左/右]
+										borderRadius: 4 // 圆角
+									},
+									dataRed: {
+										color: '#ff4b54',
+										fontSize: 16,
+										// fontWeight: 'bold',
+										align: 'center'
+									},
+									dataYellow: {
+										color: '#ffd23e',
+										fontSize: 16,
+										// fontWeight: 'bold',
+										align: 'center'
+									},
+									dataGreen: {
+										color: '#07a16e',
+										fontSize: 16,
+										// fontWeight: 'bold',
+										align: 'center'
+									}
+								}
+							},
+
+						}, ],
+						series: [{
+							name: "雷达图",
+							type: "radar",
+							data: [{
+									value: [90, 90, 90, 90],
+									name: "a",
+									lineStyle: {
+										normal: {
+											type: "dashed",
+										},
+									},
+								},
+								{
+									value: [parseFloat(AvgOpe.toFixed(2)),
+										parseFloat(AvgAttainmentRate.toFixed(2)),
+										parseFloat(GoodRateee.toFixed(2)),
+										parseFloat(AvgOee.toFixed(2))
+									],
+									name: "b",
+									label: {
+										normal: {
+											show: false,
+											offset: [0, 10],
+											formatter: function(params) {
+												return params.value + '%';
+											},
+										},
+									},
+								},
+							],
+						}, ]
+					})
 				})
 			},
 			//今日
@@ -514,13 +783,15 @@
 					this.$http.post("/api/PerfAnalysis/GetAreaDailyKpi?statsDateTime=" + start, JSON.stringify(this
 						.AreaId)).then(res => {
 						if (res.data.status == 200) {
-							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data) 
-							result.AvailabilityRate=result.AvailabilityRate?result.AvailabilityRate*100:0
-							result.PerformanceRate=result.PerformanceRate?result.PerformanceRate*100:0
-							result.QualityRate=result.QualityRate?result.QualityRate*100:0
-							result.Oee=result.Oee?result.Oee*100:0
-							result.AttainmentRate=result.AttainmentRate?result.AttainmentRate*100:0
-							result.Ope=result.Ope?result.Ope*100:0
+							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
+							result.AvailabilityRate = result.AvailabilityRate ? result.AvailabilityRate *
+								100 : 0
+							result.PerformanceRate = result.PerformanceRate ? result.PerformanceRate *
+								100 : 0
+							result.QualityRate = result.QualityRate ? result.QualityRate * 100 : 0
+							result.Oee = result.Oee ? result.Oee * 100 : 0
+							result.AttainmentRate = result.AttainmentRate ? result.AttainmentRate * 100 : 0
+							result.Ope = result.Ope ? result.Ope * 100 : 0
 							resolve(result)
 						}
 					})
@@ -534,12 +805,14 @@
 						.AreaId)).then(res => {
 						if (res.data.status == 200) {
 							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
-							result.AvailabilityRate=result.AvailabilityRate?result.AvailabilityRate*100:0
-							result.PerformanceRate=result.PerformanceRate?result.PerformanceRate*100:0
-							result.QualityRate=result.QualityRate?result.QualityRate*100:0
-							result.Oee=result.Oee?result.Oee*100:0
-							result.AttainmentRate=result.AttainmentRate?result.AttainmentRate*100:0
-							result.Ope=result.Ope?result.Ope*100:0
+							result.AvailabilityRate = result.AvailabilityRate ? result.AvailabilityRate *
+								100 : 0
+							result.PerformanceRate = result.PerformanceRate ? result.PerformanceRate *
+								100 : 0
+							result.QualityRate = result.QualityRate ? result.QualityRate * 100 : 0
+							result.Oee = result.Oee ? result.Oee * 100 : 0
+							result.AttainmentRate = result.AttainmentRate ? result.AttainmentRate * 100 : 0
+							result.Ope = result.Ope ? result.Ope * 100 : 0
 							resolve(result)
 						}
 					})
@@ -556,25 +829,30 @@
 						end, JSON.stringify(this.AreaId)).then(res => {
 						let result = res.data.data == 'null' ? [] : JSON.parse(res.data
 							.data)
-							result.forEach(item=>{
-								item.AvailabilityRate=item.AvailabilityRate?item.AvailabilityRate*100:0
-								item.PerformanceRate=item.PerformanceRate?item.PerformanceRate*100:0
-								item.QualityRate=item.QualityRate?item.QualityRate*100:0
-								item.Oee=item.Oee?item.Oee*100:0
-								item.AttainmentRate=item.AttainmentRate?item.AttainmentRate*100:0
-								item.Ope=item.Ope?item.Ope*100:0
-							})
+						result.forEach(item => {
+							item.AvailabilityRate = item.AvailabilityRate ? item.AvailabilityRate *
+								100 : 0
+							item.PerformanceRate = item.PerformanceRate ? item.PerformanceRate *
+								100 : 0
+							item.QualityRate = item.QualityRate ? item.QualityRate * 100 : 0
+							item.Oee = item.Oee ? item.Oee * 100 : 0
+							item.AttainmentRate = item.AttainmentRate ? item.AttainmentRate * 100 :
+								0
+							item.Ope = item.Ope ? item.Ope * 100 : 0
+						})
 						resolve(result)
 					})
 				})
 			},
 			//近7日-曲线图
 			getAreaPeriodKpi() {
+				let doc = this
 				let start = this.$moment().add(-6, "days").format("YYYY-MM-DD")
 				let end = this.$moment().format("YYYY-MM-DD")
 				return new Promise(resolve => {
 					this.$http.post("/api/PerfAnalysis/GetAreaPeriodKpi?beginDateTime=" + start + "&endDateTime=" +
 						end, JSON.stringify(this.AreaId)).then(res => {
+						uni.hideLoading({})
 						if (timerPeriod) {
 							clearTimeout(timerPeriod)
 						}
@@ -584,13 +862,16 @@
 						if (res.data.status == 200) {
 							let result = res.data.data == 'null' ? [] : JSON.parse(res.data
 								.data)
-							result.forEach(item=>{
-								item.AvailabilityRate=item.AvailabilityRate?item.AvailabilityRate*100:0
-								item.PerformanceRate=item.PerformanceRate?item.PerformanceRate*100:0
-								item.QualityRate=item.QualityRate?item.QualityRate*100:0
-								item.Oee=item.Oee?item.Oee*100:0
-								item.AttainmentRate=item.AttainmentRate?item.AttainmentRate*100:0
-								item.Ope=item.Ope?item.Ope*100:0
+							result.forEach(item => {
+								item.AvailabilityRate = item.AvailabilityRate ? item
+									.AvailabilityRate * 100 : 0
+								item.PerformanceRate = item.PerformanceRate ? item
+									.PerformanceRate * 100 : 0
+								item.QualityRate = item.QualityRate ? item.QualityRate * 100 : 0
+								item.Oee = item.Oee ? item.Oee * 100 : 0
+								item.AttainmentRate = item.AttainmentRate ? item.AttainmentRate *
+									100 : 0
+								item.Ope = item.Ope ? item.Ope * 100 : 0
 							})
 							let dataX = this.$getDaysBetween(start, end)
 							let dataX1 = []
@@ -612,15 +893,15 @@
 								})
 								if (obj) {
 									obj.Ope = obj.Ope ? obj.Ope : 0
-									dataY_Ope_radar.push(parseFloat((obj.Ope).toFixed(1)))
+									dataY_Ope_radar.push(parseFloat((obj.Ope).toFixed(2)))
 									dataY_AttainmentRate_radar.push(parseFloat((obj.AttainmentRate)
-										.toFixed(1)))
-									dataY_Oee_radar.push(parseFloat((obj.Oee).toFixed(1)))
-									dataY_Oee.push(parseFloat((obj.Oee).toFixed(1)))
+										.toFixed(2)))
+									dataY_Oee_radar.push(parseFloat((obj.Oee).toFixed(2)))
+									dataY_Oee.push(parseFloat((obj.Oee).toFixed(2)))
 									dataY_good_radar.push(parseFloat((obj.QualityRate)
-										.toFixed(1)))
+										.toFixed(2)))
 									dataY_good.push(parseFloat((obj.QualityRate)
-										.toFixed(1)))
+										.toFixed(2)))
 									dataY_RealQty.push(parseFloat((obj.RealQty)))
 									dataY_Availability.push(parseFloat((obj
 										.AvailabilityRate)))
@@ -658,62 +939,7 @@
 							this.getTimeOeeData(dataX1, dataY_Availability)
 							//性能效率
 							this.getPerformanceOeeData(dataX1, dataY_Performance)
-							//雷达图 
-							//综合效率
-							let AvgOpe = dataY_Ope_radar.length == 0 ? 0 : dataY_Ope_radar.reduce((sum,
-									current) =>
-								sum + current, 0) / dataY_Ope_radar.length
-							//设备综合效率
-							let AvgOee = dataY_Oee_radar.length == 0 ? 0 : dataY_Oee_radar.reduce((sum,
-									current) =>
-								sum + current, 0) / dataY_Oee_radar.length
-							//工单完工入库率
-							let GoodRateee = dataY_good_radar.length == 0 ? 0 : dataY_good_radar.reduce((
-								sum,
-								current) => sum + current, 0) / dataY_good_radar.length
-								AvgOpe=AvgOpe<=100?AvgOpe:100
-								AvgOee=AvgOee<=100?AvgOee:100
-								GoodRateee=GoodRateee<=100?GoodRateee:100
-								GoodRateee=GoodRateee<=100?GoodRateee:100
-							//计划达成率
-							let AvgAttainmentRate = dataY_AttainmentRate_radar.length == 0 ? 0 :
-								dataY_AttainmentRate_radar.reduce((sum, current) => sum + current, 0) /
-								dataY_AttainmentRate_radar.length
-							this.charts.totalRate.setOption({
-								series: [{
-									name: "雷达图",
-									type: "radar",
-									data: [{
-											value: [90, 90, 90, 90],
-											name: "a",
-											lineStyle: {
-												normal: {
-													type: "dashed",
-												},
-											},
-										},
-										{
-											value: [parseFloat(AvgOpe.toFixed(2)),
-												parseFloat(AvgAttainmentRate
-													.toFixed(2)),
-												parseFloat(GoodRateee.toFixed(2)),
-												parseFloat(AvgOee.toFixed(2))
-											],
-											name: "b",
-											label: {
-												normal: {
-													show: true,
-												offset: [0, 10],
-													formatter: function(params) {
-														
-														return params.value;
-													},
-												},
-											},
-										},
-									],
-								}, ]
-							})
+
 						}
 					})
 				})
@@ -729,10 +955,10 @@
 				this.AreaId.forEach(item => {
 					let url = "/Api/FactoryModel/GetWCSummaryByAreaId?areaId=" + item
 					this.$http.post(url).then(res1 => {
-						
+
 						if (res1.data.status == 200) {
 							let result1 = JSON.parse(res1.data.data)
-							// 3010 待机;3020 生产; 3030 故障; 3040 离线
+							// 3010 待机;3020 生产; 3030 故障; 3040 未开机
 							let state_3010 = result1.filter(a => {
 								return a.WorkCenterStatus == 3010
 							})
@@ -793,12 +1019,12 @@
 				this.$http
 					.post('/api/OrderMgmt/GetWorkOrderList', JSON.stringify(sortFilter))
 					.then(res => {
-						if(timerWorkOrder){
+						if (timerWorkOrder) {
 							clearTimeout(timerWorkOrder)
 						}
-						timerWorkOrder=setTimeout(()=>{
+						timerWorkOrder = setTimeout(() => {
 							this.getWorkOrders()
-						},this.$store.state.WorkOrderTime)
+						}, this.$store.state.WorkOrderTime)
 						if (res.data.status == 200) {
 							let result = JSON.parse(res.data.data).Collection
 
@@ -829,7 +1055,7 @@
 				this.showSubtitle = val
 			},
 			updateSkin() {
-				this.initTotalChart()
+				// this.initTotalChart()
 				this.charts.oee.setOption({
 					yAxis: {
 						splitLine: this.getSplitLine(),
@@ -1039,11 +1265,11 @@
 				dateArr.forEach(item => {
 					arrX.push(moment(item).format("MM/DD"))
 				})
+				this.initAndonChart();
 				this.initTotalChart(0, 0, 0, 0)
 				this.initOEEChart([], [])
 				this.initOutputChart(arrX, []);
 				this.initgoodRateChart();
-				this.initAndonChart();
 				this.initAlarmChart();
 				this.initDefectTypeChart();
 				// this.getWorkerOrder()
@@ -1117,7 +1343,7 @@
 				if (timerDaily) {
 					clearTimeout(timerDaily)
 				}
-				if(timerWorkOrder){
+				if (timerWorkOrder) {
 					clearTimeout(timerWorkOrder)
 				}
 			},
@@ -1151,7 +1377,7 @@
 				} else if (state == 3030) {
 					return "故障"
 				} else if (state == 3040) {
-					return "离线"
+					return "未开机"
 				} else {
 					return state
 				}
@@ -1163,10 +1389,10 @@
 			// 【调整】压缩图表留白，把 bottom 和 left 压紧
 			getCommonGrid() {
 				return {
-					top: '15%',
+					top: '5%',
 					left: '1%',
 					right: '2%',
-					bottom: '2%',
+					bottom: '8%',
 					containLabel: true
 				};
 			},
@@ -1196,10 +1422,10 @@
 			},
 			//综合指标
 			initTotalChart(num1, num2, num3, num4) {
-				num1=num1<100?num1:100
-				num2=num2<100?num2:100
-				num3=num3<100?num3:100
-				num4=num4<100?num4:100
+				num1 = num1 < 100 ? num1 : 100
+				num2 = num2 < 100 ? num2 : 100
+				num3 = num3 < 100 ? num3 : 100
+				num4 = num4 < 100 ? num4 : 100
 				const chartNode = this.getChartRef('totalChart');
 				if (!chartNode || !chartNode.init) return;
 				let color1 = this.$store.state.currentSkin == 1 ? "#3b77b3" : "#55aaff"
@@ -1212,23 +1438,27 @@
 					radar: [{
 						indicator: [{
 								text: "生产综合效率",
-								max: 100
+								max: 100,
+								actualValue: num1
 							},
 							{
 								text: "计划达成率",
-								max: 100
+								max: 100,
+								actualValue: num2
 							},
 							{
 								text: "工单完工入库率",
-								max: 100
+								max: 100,
+								actualValue: num3
 							},
 							{
 								text: "设备综合效率",
-								max: 100
+								max: 100,
+								actualValue: num4
 							},
 						],
 						center: ["50%", "50%"],
-						radius: 70,
+						radius: 100,
 						splitNumber: 4,
 						splitArea: {
 							// 坐标轴在 grid 区域中的分隔区域，默认不显示。
@@ -1241,17 +1471,61 @@
 							},
 						},
 						name: {
-							formatter: "{value}",
-							textStyle: {
-								color: "#ffffff",
-								backgroundColor: this.$store.state.currentSkin == 1 ? this.$store
-									.state
-									.barBackDark : "#666",
-								borderRadius: 2,
-								padding: [4, 4],
-								fontSize: 14,
+							backgroundColor: 'transparent',
+							formatter: function(value, indicatorOpt) {
+								// value 对应 indicator 中的 name
+								// indicatorOpt 对应当前的 indicator 对象，可以拿到 actualValue
+								let dataStyleName = "dataRed"
+
+								return '{title|' + value + '}\n{' + dataStyleName + '|' + indicatorOpt
+									.actualValue + '%' + '}';
 							},
+							rich: {
+								title: {
+									backgroundColor: 'transparent', // 背景色
+									color: this.$store.state
+										.getTextColor, // 文字颜色
+									fontSize: 16, // 字号
+									align: 'center', // 居中对齐
+									lineHeight: 25 // 行高，可用于控制两行文字的间距
+								},
+								data: {
+									color: this.$store.state.currentSkin == 1 ? "#BED3FF" :
+									"#42567e", // 数值颜色（例如蓝色）
+									fontSize: 18, // 数值字号稍大
+									fontWeight: 'bold', // 加粗
+									align: 'center', // 居中对齐
+									// backgroundColor: '#eff6ff', // 背景色
+									padding: [4, 8], // 内边距 [上/下, 左/右]
+									borderRadius: 4 // 圆角
+								},
+								dataRed: {
+									color: '#ff4b54',
+									fontSize: 16,
+									align: 'center'
+								},
+								dataYellow: {
+									color: '#ffd23e',
+									fontSize: 16,
+									align: 'center'
+								},
+								dataGreen: {
+									color: '#07a16e',
+									fontSize: 16,
+									align: 'center'
+								}
+							}
+							// textStyle: {
+							// 	color: "#ffffff",
+							// 	backgroundColor: this.$store.state.currentSkin == 1 ? this.$store
+							// 		.state
+							// 		.barBackDark : "#666",
+							// 	borderRadius: 2,
+							// 	padding: [4, 4],
+							// 	fontSize: 14,
+							// },
 						},
+
 					}, ],
 
 					series: [
@@ -1267,8 +1541,6 @@
 											type: "dashed",
 										},
 									},
-
-
 								},
 								{
 									value: [num1, num2, num3, num4],
@@ -1701,7 +1973,7 @@
 						grid: {
 							top: '2%',
 							left: '0%',
-							right: '10%',
+							right: '2%',
 							bottom: '2%',
 							containLabel: true
 						},
@@ -1933,6 +2205,7 @@
 				});
 			},
 			initAlarmChart() {
+				return
 				const chartNode = this.getChartRef('alarmChart');
 				if (!chartNode || !chartNode.init) return;
 
@@ -2040,6 +2313,7 @@
 				});
 			},
 			initDefectTypeChart() {
+				return
 				const chartNode = this.getChartRef('defectTypeChart');
 				if (!chartNode || !chartNode.init) return;
 
@@ -2150,46 +2424,7 @@
 	};
 </script>
 <style scoped>
-	/* 确保全屏隐藏溢出，背景黑铺底 */
-
-	.screen-wrapper {
-		width: 100vw;
-		height: 100vh;
-		overflow: hidden;
-		position: relative;
-	}
-
-	/* 核心画板：固定为 1920*1080。通过 translate 保证自身中心点对准屏幕中心点，再由 JS 执行 scale 拉伸 */
-	.dashboard-container {
-		width: 1920px;
-		height: 1080px;
-		color: #fff;
-		display: flex;
-		flex-direction: column;
-		font-family: 'Helvetica Neue', Arial, sans-serif;
-		position: absolute;
-		left: 50%;
-		top: 50%;
-		transform-origin: center center;
-		padding: 20px 45px 0px 45px;
-		box-sizing: border-box;
-	}
-
-.dashboard-container-subtitle .footer-devices{
-	padding-bottom: 0;
-}
-	.header {
-		position: relative;
-		flex-shrink: 0;
-		height: 70px;
-		width: 100%;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		/* background-color: linear-gradient(90deg, #162238 0%, #0b1120 100%); */
-		/* border-bottom: 1px solid #1e293b; */
-		box-sizing: border-box;
-	}
+	@import '@/common/css/skin.less';
 
 	.logo {
 		display: flex;
@@ -2228,7 +2463,6 @@
 	.main-content {
 		flex: 2.4;
 		display: flex;
-		padding: 15px;
 		/* gap: 15px; */
 		min-height: 0;
 	}
@@ -2239,7 +2473,6 @@
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
-		margin-right: 6px;
 	}
 
 	.kpi-card {
@@ -2425,7 +2658,7 @@
 
 	.state-block-item {
 		padding: 15px 0;
-		width: 53px;
+		width: 63px;
 		color: #fff;
 		font-size: 14px;
 		font-weight: normal;

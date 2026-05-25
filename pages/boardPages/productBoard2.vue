@@ -33,12 +33,10 @@
 							<view class="kpi-title">人均时产能UPPH</view>
 							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
 								{{KpiObj.Uph?KpiObj.Uph.toLocaleString():0}}
-								<text :class="['trend',KpiObj.UphTrend]">
+								<text :class="['trend',KpiObj.UphTrendColor]">
 									{{KpiObj.UphTrendValue}}%
-									<image v-if="KpiObj.UphTrend=='up'" :src="green0Icon"
-										style="width:8px;height:12px;margin-left: 3px;"></image>
-									<image v-else :src="red0Icon" style="width:8px;height:12px;margin-left: 3px">
-									</image>
+									<i class="scutumfont scutum-xiangshang4" v-if="KpiObj.UphTrendColor=='green'"></i>
+									<i class="scutumfont scutum-xiangxia4" v-else></i>
 								</text>
 							</view>
 							<view class="kpi-target"><text>本周平均: </text> {{KpiObj.UphAvg}}</view>
@@ -46,13 +44,11 @@
 						<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 15px;">
 							<view class="kpi-title">产距时间CT</view>
 							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
-									{{KpiObj.RealCt?KpiObj.RealCt.toLocaleString():0}}
-								<text :class="['trend',KpiObj.RealCtTrend]">
+								{{KpiObj.RealCt?KpiObj.RealCt.toLocaleString():0}}
+								<text :class="['trend',KpiObj.RealCtTrendColor]">
 									{{KpiObj.RealCtTrendValue}}%
-									<image v-if="KpiObj.RealCtTrend=='up'" :src="green0Icon"
-										style="width:8px;height:12px;margin-left: 3px;"></image>
-									<image :src="red0Icon" v-else style="width:8px;height:12px;margin-left: 3px">
-									</image>
+									<i class="scutumfont scutum-xiangxia4" v-if="KpiObj.RealCtTrendColor=='green'"></i>
+									<i class="scutumfont scutum-xiangshang4" v-else></i>
 								</text>
 							</view>
 							<view class="kpi-target"><text>本周平均: </text> {{KpiObj.RealCtAvg}}</view>
@@ -83,21 +79,20 @@
 								<view class="table-out" style="height: 100%;padding: 4px 0 0 0;">
 									<view class='table-head'>
 										<view class='table-col' style="flex:1">工单号</view>
-										<view class='table-col' style="flex:1">产品编码</view>
-										<view class='table-col' style="flex:1">产品名称</view>
-										<view class='table-col' style="flex:1.5">产品规格</view>
+										<view class='table-col' style="flex:2">产品编码</view>
+										<view class='table-col' style="flex:3;">产品名称</view>
 										<view class='table-col' style="flex:1">数量</view>
 										<view class='table-col' style="flex:1">状态</view>
 										<view class='table-col' style="flex:1">生产中心</view>
 										<!-- <view class='table-col' style="flex:1">模具</view> -->
-										<view class='table-col' style="flex:1.5">达成率</view>
 									</view>
 									<view class="table-body" v-show="displayList.length>0">
 										<view class="table-row" v-for="item,index in displayList" :key="index">
 											<view class="table-col" style="flex:1">{{item.WorkOrderNo}}</view>
-											<view class="table-col" style="flex:1">{{item.ProductCode}}</view>
-											<view class="table-col" style="flex:1">{{item.ProductName}}</view>
-											<view class="table-col" style="flex:1.5">{{item.ProductModelNo}}</view>
+											<view class="table-col" style="flex:2;;display: block;">{{item.ProductCode}}
+											</view>
+											<view class="table-col" style="flex:3;display: block;">{{item.ProductName}}
+											</view>
 											<view class="table-col" style="flex:1">{{item.Qty}}</view>
 											<view class="table-col" style="flex:1">
 												<view :class="'status-name status-'+item.statusColor">
@@ -106,15 +101,11 @@
 											</view>
 											<view class="table-col" style="flex:1">{{item.WorkCenterName}}</view>
 											<!-- <view class="table-col" style="flex:1">M000{{index+1}}</view> -->
-
-											<view class="table-col" style="flex:1.5">
-												<progress :percent="item.Percent" stroke-width="5" state='green' />
-												<text style="width: 100px;text-align: left;">{{item.Percent}}%</text>
-											</view>
 										</view>
 									</view>
-									
-									<view v-show="displayList.length==0" class='no-data-chart' style="margin-top: 64px;">暂无数据</view>
+
+									<view v-show="displayList.length==0" class='no-data-chart'
+										style="margin-top: 64px;">暂无数据</view>
 								</view>
 							</view>
 
@@ -124,96 +115,123 @@
 				</view>
 
 				<view class="left-panel" style="width: 420px;">
-					<view class="kpi-card" style="margin-bottom: 0;">
-						<view class="kpi-title">生产异常TOP</view>
-						<view class="chart-content">
+					<view class="kpi-card" style="margin-bottom: 0;flex:1;padding: 0;">
+						<view class="chart-header" style="margin-top: 0;">
+							<text class="title"> <i class="scutumfont scutum-zhuzhuangtu"></i>生产异常TOP</text>
+						</view>
+						<view class="chart-content"  style="margin-top: 0;padding: 10px;">
 							<l-echart ref="andonChart"></l-echart>
 						</view>
 					</view>
-					<view class="kpi-card" style="margin-bottom: 0;flex:3;margin-top: 15px;">
-						<view class="kpi-title">生产异常</view>
-						<view :class="['kpi-value']">
-							<view class='operation-list-container'>
-								<view class='operation-list-item'>
-									<view class='operation-list-time'>
-										<text class="operation-list-name">工单号：</text>
-										<text class="operation-list-value">WO100011</text>
-									</view>
-									<view class='operation-list-time'>
-										<text class="operation-list-name">产品：</text>
-										<text class="operation-list-value">多功能插排</text>
-									</view>
-									<view class='operation-list-time'>
-										<text class="operation-list-name">数量：</text>
-										<text class="operation-list-value">50</text>
-									</view>
-									<view class='operation-list-time'>
-										<text class="operation-list-name">异常原因：</text>
-										<text class="operation-list-value">缺料</text>
-									</view>
-									<view class='operation-list-time'>
-										<text class="operation-list-name">发生时间：</text>
-										<text class="operation-list-value">2026/05/13 10:00</text>
-									</view>
-								</view>
-								<view class='operation-list-item'>
-									<view class='operation-list-time'>
-										<text class="operation-list-name">工单号：</text>
-										<text class="operation-list-value">WO100011</text>
-									</view>
-									<view class='operation-list-time'>
-										<text class="operation-list-name">产品：</text>
-										<text class="operation-list-value">多功能插排</text>
-									</view>
-									<view class='operation-list-time'>
-										<text class="operation-list-name">数量：</text>
-										<text class="operation-list-value">50</text>
-									</view>
-									<view class='operation-list-time'>
-										<text class="operation-list-name">异常原因：</text>
-										<text class="operation-list-value">缺料</text>
-									</view>
-									<view class='operation-list-time'>
-										<text class="operation-list-name">发生时间：</text>
-										<text class="operation-list-value">2026/05/13 10:00</text>
-									</view>
-								</view>
-								<view class='operation-list-item'>
-									<view class='operation-list-time'>
-										<text class="operation-list-name">工单号：</text>
-										<text class="operation-list-value">WO100011</text>
-									</view>
-									<view class='operation-list-time'>
-										<text class="operation-list-name">产品：</text>
-										<text class="operation-list-value">多功能插排</text>
-									</view>
-									<view class='operation-list-time'>
-										<text class="operation-list-name">数量：</text>
-										<text class="operation-list-value">50</text>
-									</view>
-									<view class='operation-list-time'>
-										<text class="operation-list-name">异常原因：</text>
-										<text class="operation-list-value">缺料</text>
-									</view>
-									<view class='operation-list-time'>
-										<text class="operation-list-name">发生时间：</text>
-										<text class="operation-list-value">2026/05/13 10:00</text>
-									</view>
-								</view>
-
-							</view>
+					<!-- <view class="kpi-card" style="margin-bottom: 0;flex:3;margin-top: 15px;">
+											<view class="kpi-title">生产异常</view>
+											<view :class="['kpi-value']">
+												<view class='operation-list-container'>
+													<view class='operation-list-item'>
+														<view class='operation-list-time'>
+															<text class="operation-list-name">工单号：</text>
+															<text class="operation-list-value">WO100011</text>
+														</view>
+														<view class='operation-list-time'>
+															<text class="operation-list-name">产品：</text>
+															<text class="operation-list-value">多功能插排</text>
+														</view>
+														<view class='operation-list-time'>
+															<text class="operation-list-name">数量：</text>
+															<text class="operation-list-value">50</text>
+														</view>
+														<view class='operation-list-time'>
+															<text class="operation-list-name">异常原因：</text>
+															<text class="operation-list-value">缺料</text>
+														</view>
+														<view class='operation-list-time'>
+															<text class="operation-list-name">发生时间：</text>
+															<text class="operation-list-value">2026/05/13 10:00</text>
+														</view>
+													</view>
+													<view class='operation-list-item'>
+														<view class='operation-list-time'>
+															<text class="operation-list-name">工单号：</text>
+															<text class="operation-list-value">WO100011</text>
+														</view>
+														<view class='operation-list-time'>
+															<text class="operation-list-name">产品：</text>
+															<text class="operation-list-value">多功能插排</text>
+														</view>
+														<view class='operation-list-time'>
+															<text class="operation-list-name">数量：</text>
+															<text class="operation-list-value">50</text>
+														</view>
+														<view class='operation-list-time'>
+															<text class="operation-list-name">异常原因：</text>
+															<text class="operation-list-value">缺料</text>
+														</view>
+														<view class='operation-list-time'>
+															<text class="operation-list-name">发生时间：</text>
+															<text class="operation-list-value">2026/05/13 10:00</text>
+														</view>
+													</view>
+													<view class='operation-list-item'>
+														<view class='operation-list-time'>
+															<text class="operation-list-name">工单号：</text>
+															<text class="operation-list-value">WO100011</text>
+														</view>
+														<view class='operation-list-time'>
+															<text class="operation-list-name">产品：</text>
+															<text class="operation-list-value">多功能插排</text>
+														</view>
+														<view class='operation-list-time'>
+															<text class="operation-list-name">数量：</text>
+															<text class="operation-list-value">50</text>
+														</view>
+														<view class='operation-list-time'>
+															<text class="operation-list-name">异常原因：</text>
+															<text class="operation-list-value">缺料</text>
+														</view>
+														<view class='operation-list-time'>
+															<text class="operation-list-name">发生时间：</text>
+															<text class="operation-list-value">2026/05/13 10:00</text>
+														</view>
+													</view>
+					
+												</view>
+											</view>
+										</view> -->
+					<view class="kpi-card" style="margin-bottom: 0;flex:1;margin-top: 10px;padding: 0;">
+					<view class="chart-header">
+						<text class="title"> <i class="scutumfont scutum-zhuzhuangtu"></i>达成率</text>
+					</view>
+						<view class="chart-content" style="margin-top: 0;">  
+							<l-echart ref="AttainmentRateChart"></l-echart>
+						</view>
+					</view>
+					<view class="kpi-card" style="margin-bottom: 0;flex:1;margin-top: 10px;padding: 0;">
+						<view class="chart-header">
+							<text class="title"> <i class="scutumfont scutum-zhuzhuangtu"></i>综合效率</text>
+						</view>
+						<view class="chart-content" style="margin-top: 0;">
+							<l-echart ref="OpeChart"></l-echart>
+						</view>
+					</view>
+					<view class="kpi-card" style="margin-bottom: 0;flex:1;margin-top: 10px;padding: 0;">
+					<view class="chart-header">
+						<text class="title"> <i class="scutumfont scutum-zhuzhuangtu"></i>工单完工入库趋势</text>
+					</view>
+						<view class="chart-content" style="margin-top: 0;">
+							<l-echart ref="QualityRateChart"></l-echart>
 						</view>
 					</view>
 
 				</view>
 			</view>
 			<view class="footer-devices" style="flex:0"></view>
-		<swiperNotice @visibleSubtitle="setVisibleSubtitle"></swiperNotice>
+			<swiperNotice @visibleSubtitle="setVisibleSubtitle"></swiperNotice>
 		</view>
 	</view>
 </template>
 
 <script>
+	let timerPeriod;
 	let timerDevice;
 	let timerOee;
 	let timerOutPut;
@@ -336,7 +354,67 @@
 				this.showSubtitle = val
 			},
 			updateSkin() {
-				this.initOeeChart()
+				this.initOeeChart()   
+				this.charts.AttainmentRate.setOption({
+					yAxis: {
+						axisLabel: {
+							color: this.$store.state.getTextColor,
+						}
+					},
+					xAxis: {
+						axisLabel: {
+							color: this.$store.state.getTextColor
+						}
+					},
+					series: [{
+						itemStyle: {
+							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this
+								.$store
+								.state.barBackLight,
+							borderRadius: 0
+						},
+					}, ]
+				})
+				this.charts.Ope.setOption({
+					yAxis: {
+						axisLabel: {
+							color: this.$store.state.getTextColor,
+						}
+					},
+					xAxis: {
+						axisLabel: {
+							color: this.$store.state.getTextColor
+						}
+					},
+					series: [{
+						itemStyle: {
+							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this
+								.$store
+								.state.barBackLight,
+							borderRadius: 0
+						},
+					}, ]
+				})
+				this.charts.QualityRate.setOption({
+					yAxis: {
+						axisLabel: {
+							color: this.$store.state.getTextColor,
+						}
+					},
+					xAxis: {
+						axisLabel: {
+							color: this.$store.state.getTextColor
+						}
+					},
+					series: [{
+						itemStyle: {
+							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this
+								.$store
+								.state.barBackLight,
+							borderRadius: 0
+						},
+					}, ]
+				})
 				// this.initStateChart()
 			},
 			// 【核心解决：大屏图表变小/错位问题】
@@ -386,10 +464,28 @@
 				daysList.push(EDate.format("YYYY-MM-DD"));
 				return daysList
 			},
+			// 【调整】压缩图表留白，把 bottom 和 left 压紧
+			getCommonGrid() {
+				return {
+					top: '5%',
+					left: '1%',
+					right: '2%',
+					bottom: '8%',
+					containLabel: true
+				};
+			},
 			initAllCharts() {
 				this.initOeeChart();
 				this.initAndonChart();
 				this.getArea()
+				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
+				let end = moment().format("YYYY-MM-DD")
+				let dateArr = this.$getDaysBetween(start, end)
+				let arrX = []
+				dateArr.forEach(item => {
+					arrX.push(moment(item).format("MM/DD"))
+				})
+				this.initOutputChart(arrX, []);
 			},
 			getImg(item) {
 				let EqImage = this.$getPathByServerPath(item)
@@ -434,6 +530,9 @@
 				if (timerAlarm) {
 					clearTimeout(timerAlarm)
 				}
+				if (timerPeriod) {
+					clearTimeout(timerPeriod)
+				}
 			},
 			getArea() {
 				if (!this.AreaCode) {
@@ -454,6 +553,7 @@
 								return a.AreaId
 							})
 							this.getAreaDailyKpi()
+							this.getAreaPeriodKpi()
 							// this.getDevices()
 							this.getWorkOrders(1)
 						}
@@ -461,6 +561,10 @@
 				})
 			},
 
+			getChangePercent(val0, val1) { //val0当前值 ，val1本周平均
+				let p = val1 == 0 ? 0 : parseFloat(((val0 - val1) / val1 * 100).toFixed(2))
+				return p
+			},
 			getAreaDailyKpi() {
 				Promise.all([this.getTodayKpi(), this.getYesTodayKpi(), this.getWeekPeriodKpi()]).then(([result1, result2,
 					result3
@@ -475,39 +579,35 @@
 					this.KpiObj = result1
 					this.KpiObj.Uph = this.KpiObj.Uph ? parseFloat(this.KpiObj.Uph.toFixed(2)) : 0
 					this.KpiObj.RealCt = this.KpiObj.RealCt ? parseFloat(this.KpiObj.RealCt.toFixed(2)) : 0
-					//比较UPH
-					let Uph0 = result1.Uph ? result1.Uph : 0
-					let Uph1 = result2.Uph ? result2.Uph : 0
-					let UphTrendValue = 0
-					if (Uph0 > Uph1) {
-						this.KpiObj.UphTrend = 'up'
-						UphTrendValue = Uph0 == 0 ? 0 : parseFloat((((Uph0 - Uph1) / Uph0) * 100).toFixed(1))
-					} else {
-						this.KpiObj.UphTrend = 'down'
-						UphTrendValue = Uph0 == 0 ? 0 : parseFloat((((Uph1 - Uph0) / Uph0) * 100).toFixed(1))
-					}
-					this.KpiObj.UphTrendValue = UphTrendValue
+					
 					//本周平均UPH
 					let arrUph = result3.map(a => {
 						return a.Uph ? a.Uph : 0
 					})
 					let UphAvg = arrUph.length == 0 ? 0 : arrUph.reduce((sum, current) => sum + current, 0) /
 						arrUph.length
-					this.KpiObj.UphAvg = parseFloat(UphAvg.toFixed((2))) 
-					//比较产距CT
-					let RealCt0 = result1.RealCt ? result1.RealCt : 0
-					let RealCt1 = result2.RealCt ? result2.RealCt : 0
-					let RealCtTrendValue = 0
-					if (RealCt0 > RealCt1) {
-						this.KpiObj.RealCtTrend = 'up'
-						RealCtTrendValue = RealCt0 == 0 ? 0 : parseFloat((((RealCt0 - RealCt1) / RealCt0) * 100)
-							.toFixed(1))
+					this.KpiObj.UphAvg = parseFloat(UphAvg.toFixed((2)))
+					//比较UPH
+					let Uph0 = result1.Uph ? parseFloat(result1.Uph.toFixed(2)) : 0
+					let Uph1 = this.KpiObj.UphAvg
+					let UphTrendValue = 0
+					let UphChangePercent = this.getChangePercent(Uph0, Uph1)
+					if (UphChangePercent >= 0) {
+						this.KpiObj.UphTrend = 'up'
+						UphTrendValue = UphChangePercent
+						this.KpiObj.UphTrendColor = 'green'
+					} else if (UphChangePercent < 0 && UphChangePercent > -3) {
+						this.KpiObj.UphTrend = 'down'
+						UphTrendValue = -UphChangePercent
+						this.KpiObj.UphTrendColor = 'yellow'
 					} else {
-						this.KpiObj.RealCtTrend = 'down'
-						RealCtTrendValue = RealCt0 == 0 ? 0 : parseFloat((((RealCt1 - RealCt0) / RealCt0) * 100)
-							.toFixed(1))
+						this.KpiObj.UphTrend = 'down'
+						UphTrendValue = -UphChangePercent
+						this.KpiObj.UphTrendColor = 'red'
 					}
-					this.KpiObj.RealCtTrendValue = RealCtTrendValue
+					this.KpiObj.UphTrendValue = UphTrendValue
+					
+					
 					//本周平均ct
 					let arrRealCt = result3.map(a => {
 						return a.RealCt ? a.RealCt : 0
@@ -516,6 +616,26 @@
 							0) /
 						arrRealCt.length
 					this.KpiObj.RealCtAvg = parseFloat(RealCtAvg.toFixed((2)))
+					//比较产距CT
+					let RealCt0 = result1.RealCt ? parseFloat(result1.RealCt.toFixed(2)) : 0
+					let RealCt1 = this.KpiObj.RealCtAvg
+					let RealCtTrendValue = 0
+					let RealCtChangePercent = this.getChangePercent(RealCt0, RealCt1)
+					if (RealCtChangePercent<= 0) {
+						this.KpiObj.RealCtTrend = 'down'
+						RealCtTrendValue = -RealCtChangePercent
+						this.KpiObj.RealCtTrendColor = 'green'
+					} else if (RealCtChangePercent > 0 && RealCtChangePercent <3) {
+						this.KpiObj.RealCtTrend = 'up'
+						RealCtTrendValue = RealCtChangePercent
+						this.KpiObj.RealCtTrendColor = 'yellow'
+					} else {
+						this.KpiObj.RealCtTrend = 'up'
+						RealCtTrendValue = RealCtChangePercent
+						this.KpiObj.RealCtTrendColor = 'red'
+					}
+					this.KpiObj.RealCtTrendValue = RealCtTrendValue
+					
 				})
 			},
 			//今日
@@ -526,12 +646,14 @@
 						.AreaId)).then(res => {
 						if (res.data.status == 200) {
 							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
-							result.AvailabilityRate=result.AvailabilityRate?result.AvailabilityRate*100:0
-							result.PerformanceRate=result.PerformanceRate?result.PerformanceRate*100:0
-							result.QualityRate=result.QualityRate?result.QualityRate*100:0
-							result.Oee=result.Oee?result.Oee*100:0
-							result.AttainmentRate=result.AttainmentRate?result.AttainmentRate*100:0
-							result.Ope=result.Ope?result.Ope*100:0
+							result.AvailabilityRate = result.AvailabilityRate ? result.AvailabilityRate *
+								100 : 0
+							result.PerformanceRate = result.PerformanceRate ? result.PerformanceRate *
+								100 : 0
+							result.QualityRate = result.QualityRate ? result.QualityRate * 100 : 0
+							result.Oee = result.Oee ? result.Oee * 100 : 0
+							result.AttainmentRate = result.AttainmentRate ? result.AttainmentRate * 100 : 0
+							result.Ope = result.Ope ? result.Ope * 100 : 0
 							//达成率
 							let AttainmentRate = result.AttainmentRate ? result.AttainmentRate : 0
 							this.charts.achievement.setOption({
@@ -542,7 +664,7 @@
 									}],
 								}]
 							})
-							//综合效率
+							//综合效率 
 							let OpeRate = result.Ope ? result.Ope : 0
 							this.charts.total.setOption({
 								series: [{
@@ -578,12 +700,14 @@
 						.AreaId)).then(res => {
 						if (res.data.status == 200) {
 							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
-							result.AvailabilityRate=result.AvailabilityRate?result.AvailabilityRate*100:0
-							result.PerformanceRate=result.PerformanceRate?result.PerformanceRate*100:0
-							result.QualityRate=result.QualityRate?result.QualityRate*100:0
-							result.Oee=result.Oee?result.Oee*100:0
-							result.AttainmentRate=result.AttainmentRate?result.AttainmentRate*100:0
-							result.Ope=result.Ope?result.Ope*100:0
+							result.AvailabilityRate = result.AvailabilityRate ? result.AvailabilityRate *
+								100 : 0
+							result.PerformanceRate = result.PerformanceRate ? result.PerformanceRate *
+								100 : 0
+							result.QualityRate = result.QualityRate ? result.QualityRate * 100 : 0
+							result.Oee = result.Oee ? result.Oee * 100 : 0
+							result.AttainmentRate = result.AttainmentRate ? result.AttainmentRate * 100 : 0
+							result.Ope = result.Ope ? result.Ope * 100 : 0
 							resolve(result)
 						}
 					})
@@ -600,21 +724,319 @@
 						end, JSON.stringify(this.AreaId)).then(res => {
 						let result = res.data.data == 'null' ? [] : JSON.parse(res.data
 							.data)
-							result.forEach(item=>{
-								item.AvailabilityRate=item.AvailabilityRate?item.AvailabilityRate*100:0
-								item.PerformanceRate=item.PerformanceRate?item.PerformanceRate*100:0
-								item.QualityRate=item.QualityRate?item.QualityRate*100:0
-								item.Oee=item.Oee?item.Oee*100:0
-								item.AttainmentRate=item.AttainmentRate?item.AttainmentRate*100:0
-								item.Ope=item.Ope?item.Ope*100:0
-							})
+						result.forEach(item => {
+							item.AvailabilityRate = item.AvailabilityRate ? item.AvailabilityRate *
+								100 : 0
+							item.PerformanceRate = item.PerformanceRate ? item.PerformanceRate *
+								100 : 0
+							item.QualityRate = item.QualityRate ? item.QualityRate * 100 : 0
+							item.Oee = item.Oee ? item.Oee * 100 : 0
+							item.AttainmentRate = item.AttainmentRate ? item.AttainmentRate * 100 :
+								0
+							item.Ope = item.Ope ? item.Ope * 100 : 0
+						})
 						resolve(result)
 					})
 				})
 			},
 
+			//近7日-曲线图
+			getAreaPeriodKpi() {
+				let start = this.$moment().add(-6, "days").format("YYYY-MM-DD")
+				let end = this.$moment().format("YYYY-MM-DD")
+				return new Promise(resolve => {
+					this.$http.post("/api/PerfAnalysis/GetAreaPeriodKpi?beginDateTime=" + start + "&endDateTime=" +
+						end, JSON.stringify(this.AreaId)).then(res => {
+						if (timerPeriod) {
+							clearTimeout(timerPeriod)
+						}
+						timerPeriod = setTimeout(() => {
+							this.getAreaPeriodKpi()
+						}, this.$store.state.PeriodTime)
+						if (res.data.status == 200) {
+							let result = res.data.data == 'null' ? [] : JSON.parse(res.data
+								.data)
+							result.forEach(item=>{
+								item.AttainmentRate=item.AttainmentRate?item.AttainmentRate*100:0
+								item.Ope=item.Ope?item.Ope*100:0
+								item.QualityRate=item.QualityRate?item.QualityRate*100:0
+							})
+							let dataX = this.$getDaysBetween(start, end)
+							let dataX1 = []
+							let dataY_AttainmentRate = []
+							let dataY_Ope = []
+							let dataY_QualityRate = []
+							dataX.forEach(item0 => {
+								dataX1.push(this.$moment(item0).format("MM/DD"))
+								let obj = result.find(a => {
+									return this.$moment(a.StatsDate).format(
+											"YYYY-MM-DD") ==
+										item0
+								})
+								if (obj) {
+									dataY_AttainmentRate.push(parseFloat((obj.AttainmentRate)
+										.toFixed(1)))
+									dataY_Ope.push(parseFloat((obj.Ope)))
+									dataY_QualityRate.push(parseFloat((obj
+										.QualityRate)))
+								} else {
+									dataY_AttainmentRate.push(0)
+									dataY_Ope.push(0)
+									dataY_QualityRate.push(0)
+								}
+							})
+							//达成率
+							this.getOutputData(dataX1, dataY_AttainmentRate)
+							//综合效率
+							this.getTimeOeeData(dataX1, dataY_Ope)
+							//工单完工入库
+							this.getPerformanceOeeData(dataX1, dataY_QualityRate)
+							
+						}
+					})
+				})
+
+			},
+			
+			//达成率
+			getOutputData(arrX, arrY) {
+				let maxArr = []
+				arrY.forEach(a => {
+					maxArr.push(100)
+				})
+				let symbolY = []
+				arrY.forEach(a => {
+					if (a > 0) {
+						symbolY.push({
+							value: a,
+							symbol: 'rect',
+							symbolSize: [15, 3],
+							symbolOffset: [0, -5],
+							symbolPosition: 'end',
+			
+						})
+					} else {
+						symbolY.push({
+							value: a,
+							symbol: 'rect',
+							symbolSize: [15, 3],
+							symbolOffset: [0, -1],
+							symbolPosition: 'end',
+			
+						})
+					}
+				})
+				this.charts.AttainmentRate.setOption({
+					xAxis: {
+						data: arrX,
+					},
+					series: [{
+							data: maxArr
+						},
+						{
+							data: arrY
+						},
+						{ //顶部的白色横杠
+							data: symbolY,
+						},
+					]
+				});
+			},
+			//综合效率
+			getTimeOeeData(arrX, arrY) {
+				let maxArr = []
+				arrY.forEach(a => {
+					maxArr.push(100)
+				})
+				let symbolY = []
+				arrY.forEach(a => {
+					if (a > 0) {
+						symbolY.push({
+							value: a,
+							symbol: 'rect',
+							symbolSize: [15, 3],
+							symbolOffset: [0, -5],
+							symbolPosition: 'end',
+			
+						})
+					} else {
+						symbolY.push({
+							value: a,
+							symbol: 'rect',
+							symbolSize: [15, 3],
+							symbolOffset: [0, -1],
+							symbolPosition: 'end',
+			
+						})
+					}
+				})
+				this.charts.Ope.setOption({
+					xAxis: {
+						data: arrX,
+					},
+					series: [{
+							data: maxArr
+						},
+						{
+							data: arrY
+						},
+						{ //顶部的白色横杠
+							data: symbolY,
+						},
+					]
+				});
+			},
+			
+			initOutputChart(dataX, dataY) {
+				let dataY1 = [0, 0, 0, 0, 0, 0, 0]
+				let option = {
+					grid: this.getCommonGrid(),
+					animation: false,
+					xAxis: {
+						type: 'category',
+						data: dataX,
+						axisLabel: {
+							color: this.$store.state.getTextColor
+						}
+					},
+					yAxis: {
+						type: 'value',
+						axisLabel: {
+							formatter:'{value}%',
+							color: this.$store.state.getTextColor
+						},
+						splitLine: false
+					},
+					series: [{
+							// data: [800, 800, 800, 800, 800, 800, 800],
+							data: [0, 0, 0, 0, 0, 0, 0],
+							type: 'bar',
+							barWidth: '25%',
+							barGap: '-100%', // 调整柱形间的距离
+							itemStyle: {
+								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this
+									.$store.state
+									.barBackLight,
+								borderRadius: 0
+							},
+							z: 1
+						},
+						{
+							data: dataY1,
+							type: 'bar',
+							barWidth: '25%',
+
+							itemStyle: {
+								color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+										offset: 0,
+										color: '#B98BFF'
+									},
+									{
+										offset: 1,
+										color: '#9798FF'
+									} // 底部颜色（
+								]),
+								borderRadius: 0
+							},
+							label: {
+								show: false
+							},
+							z: 2
+						},
+						{ //顶部的白色横杠
+							type: 'pictorialBar',
+							symbol: 'rect',
+							symbolSize: [15, 0],
+							symbolOffset: [0, -6],
+							symbolPosition: 'end',
+							data: dataY1,
+							itemStyle: {
+								color: '#7318FF',
+							},
+						},
+					]
+				}
+				//达成率    
+				const chartNodeOutput = this.getChartRef('AttainmentRateChart');
+				if (!chartNodeOutput || !chartNodeOutput.init) return;
+				let option0 = JSON.parse(JSON.stringify(option))
+				option0.yAxis.max = 100
+				option0.yAxis.axisLabel.formatter = '{value}%'
+				chartNodeOutput.init(echarts, chart => {
+					chart.setOption(option);
+					this.charts.AttainmentRate = chart;
+					// this.getOutputData()
+				});
+				//综合效率
+				const chartNodeTimeOee = this.getChartRef('OpeChart');
+				if (!chartNodeTimeOee || !chartNodeTimeOee.init) return;
+				let option1 = JSON.parse(JSON.stringify(option))
+				option1.yAxis.max = 100
+				option1.yAxis.axisLabel.formatter = '{value}%'
+				chartNodeTimeOee.init(echarts, chart => {
+					chart.setOption(option1);
+					this.charts.Ope = chart;
+					// this.getTimeOeeData()
+				});
+				//工单完工入库 
+			
+				const chartNodePerformance = this.getChartRef('QualityRateChart');
+				if (!chartNodePerformance || !chartNodePerformance.init) return;
+				let option2 = JSON.parse(JSON.stringify(option))
+				option2.yAxis.max = 100
+				option2.yAxis.axisLabel.formatter = '{value}%'
+				chartNodePerformance.init(echarts, chart => {
+					chart.setOption(option2);
+					this.charts.QualityRate = chart;
+					// this.getPerformanceOeeData()
+				});
+			},
+			// 工单完工入库
+			getPerformanceOeeData(arrX, arrY) {
+				let maxArr = []
+				arrY.forEach(a => {
+					maxArr.push(100)
+				})
+				let symbolY = []
+				arrY.forEach(a => {
+					if (a > 0) {
+						symbolY.push({
+							value: a,
+							symbol: 'rect',
+							symbolSize: [15, 3],
+							symbolOffset: [0, -5],
+							symbolPosition: 'end',
+			
+						})
+					} else {
+						symbolY.push({
+							value: a,
+							symbol: 'rect',
+							symbolSize: [15, 3],
+							symbolOffset: [0, -1],
+							symbolPosition: 'end',
+			
+						})
+					}
+				})
+				this.charts.QualityRate.setOption({
+					xAxis: {
+						data: arrX,
+					},
+					series: [{
+							data: maxArr
+						},
+						{
+							data: arrY
+						},
+						{ //顶部的白色横杠
+							data: symbolY,
+						},
+					]
+				});
+			},
 			//设备运行概览
-			getDevices() {	
+			getDevices() {
 				let num = 0
 				let num_3010 = 0
 				let num_3020 = 0
@@ -623,7 +1045,7 @@
 				this.AreaId.forEach(item => {
 					let url = "/Api/FactoryModel/GetWCSummaryByAreaId?areaId=" + item
 					this.$http.post(url).then(res1 => {
-						
+
 						if (res1.data.status == 200) {
 							let result1 = JSON.parse(res1.data.data)
 							// 3010 待机;3020 生产; 3030 故障; 3040 离线
@@ -1155,15 +1577,16 @@
 						if (res.data.status == 200) {
 							let result = JSON.parse(res.data.data).Collection
 							this.WorkOrderList = result
-							result.forEach(item=>{
-								let p=item.Qty==0?0:parseFloat(((item.CpltQty/item.Qty)*100).toFixed(0))
-								this.$set(item,'Percent',p)
-								if(item.WorkOrderStatus==200){
-									this.$set(item,'statusColor','blue')
-								}else if(item.WorkOrderStatus==210){
-									this.$set(item,'statusColor','green')
-								}else if(item.WorkOrderStatus==220){
-									this.$set(item,'statusColor','orange')
+							result.forEach(item => {
+								let p = item.Qty == 0 ? 0 : parseFloat(((item.CpltQty / item.Qty) * 100)
+									.toFixed(0))
+								this.$set(item, 'Percent', p)
+								if (item.WorkOrderStatus == 200) {
+									this.$set(item, 'statusColor', 'blue')
+								} else if (item.WorkOrderStatus == 210) {
+									this.$set(item, 'statusColor', 'green')
+								} else if (item.WorkOrderStatus == 220) {
+									this.$set(item, 'statusColor', 'orange')
 								}
 							})
 							if (n == 1) {
@@ -1317,6 +1740,9 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	.status-name {

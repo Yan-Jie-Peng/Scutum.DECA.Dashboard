@@ -8,7 +8,7 @@
 			left: 0;bottom:0px;"></image>
 			<header-board :boardName="boardName"></header-board>
 			<view class="main-content" style="flex: 1;padding-bottom: 0;">
-				<view class="right-panel " style="margin-right: 15px;">
+				<view class="right-panel " style="margin-right: 0px;">
 					<view class="main-content" style="flex: 1;padding: 0;">
 						<view class="kpi-card" style="justify-content: flex-start;margin:0 0 15px 0;">
 							<view class="kpi-title">工单完工入库率</view>
@@ -29,29 +29,25 @@
 							</view>
 						</view>
 						<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 15px 15px; ">
-							<view class="kpi-title">平均故障间隔时间MTBF</view>
+							<view class="kpi-title">平均故障间隔时间(MTBF)</view>
 							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
 								{{KpiObj.Mtbf?KpiObj.Mtbf.toLocaleString():0}}
-								<text :class="['trend',KpiObj.MtbfTrend]">
+								<text :class="['trend',KpiObj.MtbfTrendColor]">
 									{{KpiObj.MtbfTrendValue}}%
-									<image v-if="KpiObj.MtbfTrend=='up'" :src="green0Icon"
-										style="width:8px;height:12px;margin-left: 3px;"></image>
-									<image v-else :src="red0Icon" style="width:8px;height:12px;margin-left: 3px">
-									</image>
+									<i class="scutumfont scutum-xiangxia4" v-if="KpiObj.MtbfTrendColor=='green'"></i>
+									<i class="scutumfont scutum-xiangshang4" v-else></i>
 								</text>
 							</view>
 							<view class="kpi-target"><text>本周平均: </text> {{KpiObj.MtbfAvg}}</view>
 						</view>
 						<view class="kpi-card" style="justify-content: flex-start;margin: 0 0 15px 0;">
-							<view class="kpi-title">平均修复时间MTTR</view>
+							<view class="kpi-title">平均修复时间(MTTR)</view>
 							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
 								{{KpiObj.Mttr?KpiObj.Mttr.toLocaleString():0}}
-								<text :class="['trend',KpiObj.MttrTrend]">
+								<text :class="['trend',KpiObj.MttrTrendColor]">
 									{{KpiObj.MttrTrendValue}}%
-									<image v-if="KpiObj.MttrTrend=='up'" :src="green0Icon"
-										style="width:8px;height:12px;margin-left: 3px;"></image>
-									<image v-else :src="red0Icon" style="width:8px;height:12px;margin-left: 3px">
-									</image>
+									<i class="scutumfont scutum-xiangxia4" v-if="KpiObj.MttrTrendColor=='green'"></i>
+									<i class="scutumfont scutum-xiangshang4" v-else></i>
 								</text>
 							</view>
 							<view class="kpi-target"><text>本周平均: </text> {{KpiObj.MttrAvg}}</view>
@@ -70,7 +66,7 @@
 									<view class="state-num-name">故障：{{state_3030_len}}</view>
 								</view>
 								<view class="state-num-item state-num-item-3040">
-									<view class="state-num-name">离线：{{state_3040_len}}</view>
+									<view class="state-num-name">未开机：{{state_3040_len}}</view>
 								</view>
 							</view>
 							<!-- <view class='state-block-container'>
@@ -109,8 +105,8 @@
 											style="display: block;padding-left: 10px;width: 110px;padding-top: 10px;">
 											<view class="detail-item" style="display: flex;">
 												<view class='detail-item-text1'>稼动率：</view>
-												<view class='detail-item-text2'>
-													{{ parseFloat((device.Oee*100).toFixed(2)) }}%
+												<view class='detail-item-text2' :style="{color:getOeeColor(device)}">
+													{{device.CalcQty==0?0: parseFloat((device.Oee*100).toFixed(2)) }}%
 												</view>
 											</view>
 
@@ -130,13 +126,12 @@
 
 				</view>
 
-				<view class="left-panel" style="width: 420px;">
+			<!-- 	<view class="left-panel" style="width: 420px;">
 
 					<view class="kpi-card">
 						<view class="kpi-title">设备报警分布</view>
 						<view class="chart-content">
 							<l-echart ref="deviceAlarmChart"></l-echart>
-							<!-- <view v-show="AlarmList.length==0" class='no-data-chart'>暂无报警</view> -->
 						</view>
 
 					</view>
@@ -158,7 +153,7 @@
 						</view>
 					</view>
 
-				</view>
+				</view> -->
 			</view>
 			<view class="footer-devices" style="flex:0"></view>
 			<swiperNotice @visibleSubtitle="setVisibleSubtitle"></swiperNotice>
@@ -209,7 +204,7 @@
 				list1: [{}, {}],
 				loadingDevice: true,
 				startIndex: 0,
-				visibleNum: 20, //每页显示多少条设备数据
+				visibleNum: 24, //每页显示多少条设备数据
 				// 定时器引用
 				timer: null,
 				// 轮播间隔（毫秒）
@@ -428,6 +423,17 @@
 			getChartRef(refName) {
 				const ref = this.$refs[refName];
 				return Array.isArray(ref) ? ref[0] : ref;
+			},
+			getOeeColor(item){ 
+				let color='#000'
+				if(item.CalcQty==0||item.Oee<0.6){
+					color="#ff4b54"
+				}else if(item.Oee>=0.6&&item.Oee<=0.85){
+					color="#ffd23e"
+				}else if(item.Oee>0.85){
+					color="#07a16e"
+				}
+				return color
 			},
 			initAlarmChart() {
 				const chartNode = this.getChartRef('deviceAlarmChart');
@@ -837,7 +843,7 @@
 					name: "故障",
 					value: num3
 				}, {
-					name: "离线",
+					name: "未开机",
 					value: num4
 				}, {
 					name: "",
@@ -853,7 +859,7 @@
 
 				let colors = ['#388dff', '#10b981', '#ef4444', '#9aa7ba',
 					'rgba(0,0,0,0)'
-				] //3010 待机;3020 生产; 3030 故障; 3040 离线
+				] //3010 待机;3020 生产; 3030 故障; 3040 未开机
 				statelist[statelist.length - 1].value = sum
 				let options = {
 					animation: false,
@@ -924,6 +930,10 @@
 			},
 
 
+			getChangePercent(val0, val1) { //val0当前值 ，val1本周平均
+				let p = val1 == 0 ? 0 : parseFloat(((val0 - val1) / val1 * 100).toFixed(2))
+				return p
+			},
 			getAreaDailyKpi() {
 				Promise.all([this.getTodayKpi(), this.getYesTodayKpi(), this.getWeekPeriodKpi()]).then(([result1, result2,
 					result3
@@ -937,18 +947,6 @@
 					this.KpiObj = result1
 					this.KpiObj.Mtbf = this.KpiObj.Mtbf ?parseFloat(this.KpiObj.Mtbf.toFixed(2))  : 0
 					this.KpiObj.Mttr = this.KpiObj.Mttr ? parseFloat(this.KpiObj.Mttr.toFixed(2)) : 0
-					//比较MTBF
-					let Mtbf0 = result1.Mtbf ? result1.Mtbf : 0
-					let Mtbf1 = result2.Mtbf ? result2.Mtbf : 0
-					let MtbfTrendValue = 0
-					if (Mtbf0 > Mtbf1) {
-						this.KpiObj.MtbfTrend = 'up'
-						MtbfTrendValue = Mtbf0 == 0 ? 0 : parseFloat((((Mtbf0 - Mtbf1) / Mtbf0) * 100).toFixed(1))
-					} else {
-						this.KpiObj.MtbfTrend = 'down'
-						MtbfTrendValue = Mtbf0 == 0 ? 0 : parseFloat((((Mtbf1 - Mtbf0) / Mtbf0) * 100).toFixed(1))
-					}
-					this.KpiObj.MtbfTrendValue = MtbfTrendValue
 					//本周平均MTBF
 					let arrMtbf = result3.map(a => {
 						return a.Mtbf ? a.Mtbf : 0
@@ -956,28 +954,54 @@
 					let MtbfAvg = arrMtbf.length == 0 ? 0 : arrMtbf.reduce((sum, current) => sum + current, 0) /
 						arrMtbf.length
 					this.KpiObj.MtbfAvg = parseFloat(MtbfAvg.toFixed(2))
-					//比较MTTR
-					let Mttr0 = result1.Mttr ? result1.Mttr : 0
-					let Mttr1 = result2.Mttr ? result2.Mttr : 0
-					let MttrTrendValue = 0
-					if (Mttr0 > Mttr1) {
-						this.KpiObj.MttrTrend = 'up'
-						MttrTrendValue = Mttr0 == 0 ? 0 : parseFloat((((Mttr0 - Mttr1) / Mttr0) * 100)
-							.toFixed(1))
+					//比较MTBF
+					let Mtbf0 = result1.Mtbf ? parseFloat(result1.Mtbf.toFixed(2)) : 0
+					let Mtbf1 = this.KpiObj.MtbfAvg
+					let MtbfTrendValue = 0
+					let MtbfChangePercent = this.getChangePercent(Mtbf0, Mtbf1)
+					if (MtbfChangePercent<= 0) {
+						this.KpiObj.MtbfTrend = 'down'
+						MtbfTrendValue = -MtbfChangePercent
+						this.KpiObj.MtbfTrendColor = 'green'
+					} else if (MtbfChangePercent > 0 && MtbfChangePercent <3) {
+						this.KpiObj.MtbfTrend = 'up'
+						MtbfTrendValue = MtbfChangePercent
+						this.KpiObj.MtbfTrendColor = 'yellow'
 					} else {
+						this.KpiObj.MtbfTrend = 'up'
+						MtbfTrendValue = MtbfChangePercent
+						this.KpiObj.MtbfTrendColor = 'red'
+					}
+					this.KpiObj.MtbfTrendValue = MtbfTrendValue
+					
+				//本周平均MTTR
+				let arrMttr = result3.map(a => {
+					return a.Mttr ? a.Mttr : 0
+				})
+				let MttrAvg = arrMttr.length == 0 ? 0 : arrMttr.reduce((sum, current) => sum + current,
+						0) /
+					arrMttr.length
+				this.KpiObj.MttrAvg = parseFloat(MttrAvg.toFixed((2)))
+					//比较MTTR
+					let Mttr0 = result1.Mttr ? parseFloat(result1.Mttr.toFixed(2)) : 0
+					let Mttr1 = this.KpiObj.MttrAvg
+					let MttrTrendValue = 0
+					let MttrChangePercent = this.getChangePercent(Mttr0, Mttr1)
+					if (MttrChangePercent <= 0) {
 						this.KpiObj.MttrTrend = 'down'
-						MttrTrendValue = Mttr0 == 0 ? 0 : parseFloat((((Mttr1 - Mttr0) / Mttr0) * 100)
-							.toFixed(1))
+						MttrTrendValue = -MttrChangePercent
+						this.KpiObj.MttrTrendColor = 'green'
+					} else if (MttrChangePercent >0 && MttrChangePercent < 3) {
+						this.KpiObj.MttrTrend = 'up'
+						MttrTrendValue = MttrChangePercent
+						this.KpiObj.MttrTrendColor = 'yellow'
+					} else {
+						this.KpiObj.MttrTrend = 'up'
+						MttrTrendValue = MttrChangePercent
+						this.KpiObj.MttrTrendColor = 'red'
 					}
 					this.KpiObj.MttrTrendValue = MttrTrendValue
-					//本周平均ct
-					let arrMttr = result3.map(a => {
-						return a.Mttr ? a.Mttr : 0
-					})
-					let MttrAvg = arrMttr.length == 0 ? 0 : arrMttr.reduce((sum, current) => sum + current,
-							0) /
-						arrMttr.length
-					this.KpiObj.MttrAvg = parseFloat(MttrAvg.toFixed((2)))
+					
 				})
 			},
 			//今日
@@ -1095,7 +1119,7 @@
 						this.loadingDevice = false
 						if (res1.data.status == 200) {
 							let result1 = JSON.parse(res1.data.data)
-							// 3010 待机;3020 生产; 3030 故障; 3040 离线
+							// 3010 待机;3020 生产; 3030 故障; 3040 未开机
 							let state_3010 = result1.filter(a => {
 								return a.WorkCenterStatus == 3010
 							})
@@ -1112,7 +1136,7 @@
 							num_3020 = num_3020 + state_3020.length
 							num_3030 = num_3030 + state_3030.length
 							num_3040 = num_3040 + state_3040.length
-							result = result.concat(result1)
+							result = result1
 						}
 						if (num == this.AreaId.length - 1) {
 							this.state_3010_len = num_3010
@@ -1241,7 +1265,7 @@
 	.device-card {
 		border: 1px solid #d3d3d3;
 		box-sizing: border-box;
-		width: calc(20% - 12px);
+		width: calc(100% / 6 - 12px);
 		margin-right: 6px;
 		margin-left: 6px;
 		margin-bottom: 20px;
@@ -1266,7 +1290,7 @@
 	.screen-wrapper-1 .device-card:before {
 		position: absolute;
 		content: '';
-		width: 4px;
+		width: 8px;
 		left: 0;
 		top: 0;
 		bottom: 0;

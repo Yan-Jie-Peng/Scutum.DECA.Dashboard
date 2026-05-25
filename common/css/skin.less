@@ -1,10 +1,11 @@
 
-
+/* 核心修复：强制所有标签使用 border-box，彻底杜绝 padding 撑破宽度 */
 	.screen-wrapper {
-		width: 100vw;
-		height: 100vh;
-		overflow: hidden;
-		position: relative;
+	width: 100vw;
+	height: 100vh;
+	overflow: hidden;
+	position: relative;
+	 
 	}
 
 	/* 核心画板：固定为 1920*1080。通过 translate 保证自身中心点对准屏幕中心点，再由 JS 执行 scale 拉伸 */
@@ -16,10 +17,10 @@
 		flex-direction: column;
 		font-family: 'Helvetica Neue', Arial, sans-serif;
 		position: absolute;
-		left: 50%;
+		left:50%;
 		top: 50%;
 		transform-origin: center center;
-		padding: 20px 45px 0px 45px;
+		padding: 20px 8px 0px 4px;
 		box-sizing: border-box;
 	}
 
@@ -125,13 +126,16 @@
 
 	}
 
-	.trend.up {
+	.trend.up ,.trend.green{
 		color: #10b981;
 		margin-left: 2px;
 	}
 
-	.trend.down {
+	.trend.down,.trend.red {
 		color: #ef4444;
+	}
+	.trend.yellow {
+		color: #ffd23e;
 	}
 
 	.up-icon {

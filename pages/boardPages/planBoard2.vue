@@ -58,7 +58,7 @@
 				</view>
 			</view>
 
-			<view class="footer-devices">
+			<view class="footer-devices" style="margin-top: 0;">
 				<!-- 	<view class="device-card" v-for="(device, index) in displayList" :key="index"
 					style="padding-top: 54px;">
 					
@@ -116,9 +116,9 @@
 				</view>
 
 			</view>
-			<view class="footer-devices" style="flex:0.7;margin-top:15px">
+			<view class="footer-devices" style="flex:0.7;margin-top:10px">
 				<view class="chart-row">
-					<view class="chart-box">
+					<view class="chart-box" style="margin-left: 0;">
 						<view class='chart-icon'>
 							<image :src="chartIcon" style="width:100%;height:4px;"></image>
 						</view>
@@ -144,7 +144,7 @@
 						</view>
 					</view>
 
-					<view class="chart-box">
+					<view class="chart-box" style="margin-right: 0;">
 						<view class='chart-icon'>
 							<image :src="chartIcon" style="width:100%;height:4px;"></image>
 						</view>

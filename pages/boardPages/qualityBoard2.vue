@@ -7,7 +7,7 @@
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
 			left: 0;bottom:0px;"></image>
 			<header-board boardName="quality"></header-board>
-			<view class="main-content" style="flex: 1;padding: 0;">
+			<view class="main-content" style="flex: 1;padding: 0 10px;">
 				<view class="right-panel">
 					<view style="height: 60%;display: flex;">
 						<view class="left-panel" style="width: 40%;">
@@ -53,7 +53,7 @@
 
 						</view>
 						<view class="right-panel">
-							<view class="chart-box" style="padding-right: 6px;">
+							<view class="chart-box" style="margin-right: 0;">
 								
 								<view class="chart-header"><text class="title"><i
 											class="scutumfont scutum-zhuzhuangtu"></i>TOP1不良趋势</text></view>
@@ -65,9 +65,9 @@
 
 					</view>
 					<view class="footer-devices"
-						style="height: 40%;margin-top: 12px;padding-left: 0;padding-right: 6px;">
+						style="height: 40%;margin-top: 12px;padding-left: 0;padding-right: 0px;">
 						<view class="chart-row">
-							<view class="chart-box">
+							<view class="chart-box" style="margin-left: 0;">
 								<view class='chart-icon'>
 									<image :src="chartIcon" style="width:100%;height:4px;"></image>
 								</view>
@@ -132,7 +132,7 @@
 									<l-echart ref="SGChart"></l-echart>
 								</view>
 							</view>
-							<view class="chart-box">
+							<view class="chart-box" style="margin-right: 0;">
 								<view class='chart-icon'>
 									<image :src="chartIcon" style="width:100%;height:4px;"></image>
 								</view>
@@ -781,7 +781,7 @@ getActualNum(num){
 						top: '2%',
 						left: '1%',
 						right: '2%',
-						bottom: '13%',
+						bottom: '16%',
 						containLabel: true
 					},
 					legend: {
@@ -1717,8 +1717,6 @@ getActualNum(num){
 		.list-item {
 			background-color: #47476b;
 		}
-		.main-content{
-			padding-top: 15px !important;
-		}
+	
 	}
 </style>

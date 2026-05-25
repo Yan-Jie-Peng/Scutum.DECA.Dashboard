@@ -1,14 +1,13 @@
 <template>
 	<view
-		style="position: relative;width: calc(100% + 90px);bottom: 0;height: 60px;margin-top: 0px;transform: translateX(-45px);"
+		style="position: relative;width: calc(100%);bottom: 0;height: 60px;margin-top: 0px;transform: translateX(0px);"
 		v-if="SystemSubtitleList.length>0">
 		<view class="notice-container" :style="{ backgroundColor: currentBackColor }">
 
 			<view class="marquee-box" id="marquee-box">
 				<!-- 【核心修改1】：增加 marquee-content 层，把动画和样式加在这一层 -->
 				<view class="marquee-content" id="marquee-content" :key="renderKey" :style="textStyle">
-					<text class="marquee-text" :style="{ color: currentForeColor }">
-						{{ currentNotice.text }}
+					<text class="marquee-text" v-html=" currentNotice.text" :style="{ color: currentForeColor }">
 					</text>
 				</view>
 			</view>
@@ -80,7 +79,9 @@
 							let result = JSON.parse(res.data.data).Collection
 							this.SystemSubtitleList = result
 							if (this.SystemSubtitleList.length > 0) {
-								this.$emit("visibleSubtitle", true)
+								this.$nextTick(function(){
+										this.$emit("visibleSubtitle", true)
+								})
 							} else {
 								this.$emit("visibleSubtitle", false)
 								if (timer0) clearTimeout(timer0)
@@ -250,7 +251,7 @@
 		/* 防止部分低端安卓 App 在特殊字符（如标点或英文单词）处自动折行 */
 		word-break: keep-all;
 
-		font-size: 30px;
+		font-size: 45px;
 		line-height: 40px;
 	}
 </style>
