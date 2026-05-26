@@ -17,7 +17,8 @@ export function optionBar1() {
 			type: 'category',
 			// data: [],
 			axisLabel: {
-				color: store.state.getTextColor
+				color: store.state.getTextColor,
+							fontSize:store.state.xAxisLabelSize,
 			}
 		},
 
@@ -25,6 +26,7 @@ export function optionBar1() {
 			type: 'value',
 			axisLabel: {
 				color: store.state.getTextColor,
+							fontSize: store.state.yAxisLabelSize,
 			},
 			splitLine: false
 		},

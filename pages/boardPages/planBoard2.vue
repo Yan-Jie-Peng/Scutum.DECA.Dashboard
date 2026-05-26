@@ -74,8 +74,8 @@
 							<view class='table-col' style="flex:1">数量</view>
 							<view class='table-col' style="flex:0.5">状态</view>
 							<view class='table-col' style="flex:1">生产中心</view>
-							<view class='table-col' style="flex:1">预计开始</view>
-							<view class='table-col' style="flex:1">预计结束</view>
+							<view class='table-col' style="flex:1.2">预计开始</view>
+							<view class='table-col' style="flex:1.2">预计结束</view>
 							<view class='table-col' style="flex:0.5">耗时(H)</view>
 							<view class='table-col' style="flex:1">UPH</view>
 							<view class='table-col' style="flex:0.5">完工数量</view>
@@ -86,22 +86,22 @@
 							<view class="table-row" v-for="item,index in displayList" :key="index">
 								<view class="table-col" style="flex:1">{{item.WorkOrderNo}}</view>
 								<view class="table-col" style="flex:2;display: block;">{{item.ProductCode}}</view>
-								<view class="table-col" style="flex:1">{{  $safeFormatNumber(item.Qty,0)}}</view>
+								<view class="table-col" style="flex:1">{{ $safeFormatNumber(item.Qty,0)}}</view>
 								<view class="table-col" style="flex:0.5">
 									<view :class="'status-name status-'+item.statusColor">
 										{{item.WorkOrderStatus==200?'待生产':item.WorkOrderStatus==210?'生产中':item.WorkOrderStatus==220?'暂停中':''}}
 									</view>
 								</view>
 								<view class="table-col" style="flex:1;display: block;">{{item.WorkCenterName}}</view>
-								<view class="table-col" style="flex:1">
+								<view class="table-col" style="flex:1.2">
 									{{$moment(item.StartDateTime).format("YYYY-MM-DD HH:mm")}}
 								</view>
-								<view class="table-col" style="flex:1">
+								<view class="table-col" style="flex:1.2">
 									{{$moment(item.EndDateTime).format("YYYY-MM-DD HH:mm")}}
 								</view>
 								<view class="table-col" style="flex:0.5">{{getDuration(item)}}</view>
 								<view class="table-col" style="flex:1">{{ $safeFormatNumber(todayNum4,0)}}</view>
-								<view class="table-col" style="flex:0.5">{{  $safeFormatNumber(item.CpltQty,0) }}</view>
+								<view class="table-col" style="flex:0.5">{{ $safeFormatNumber(item.CpltQty,0) }}</view>
 								<view class="table-col" style="flex:0.5">{{ $safeFormatNumber(item.CpltQty,0)}}</view>
 								<view class="table-col" style="flex:1;display: block;">
 									<view style="">
@@ -477,7 +477,8 @@
 								show: false
 							},
 							axisLabel: {
-								color: this.getTextColor()
+								color: this.getTextColor(),
+								fontSize: this.$store.state.yAxisLabelSize
 							}
 						},
 						series: [{
@@ -524,6 +525,7 @@
 				});
 			},
 			initOutputChart(dataX, dataY) {
+				let doc=this
 				// let dataY1 = [350, 360, 300, 380, 340, 350, 400]
 				let dataY1 = [0, 0, 0, 0, 0, 0, 0]
 				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
@@ -541,13 +543,15 @@
 						type: 'category',
 						data: dataX,
 						axisLabel: {
-							color: this.getTextColor()
+							color: this.getTextColor(),
+							fontSize: this.$store.state.xAxisLabelSize,
 						}
 					},
 					yAxis: {
 						type: 'value',
 						axisLabel: {
-							color: this.getTextColor()
+							color: this.getTextColor(),
+							fontSize: this.$store.state.yAxisLabelSize,
 						},
 						splitLine: false
 					},
@@ -582,7 +586,19 @@
 								borderRadius: 0
 							},
 							label: {
-								show: false
+								show: true, // 开启数值显示
+								position: 'top',
+								distance: 8,
+								  formatter: function (params) {
+								          // params.value 是当前柱子的原始数值
+								          // Number() 确保它是数字类型，toFixed(2) 强制保留两位小数
+								          // return Number(params.value).toFixed(2); 
+										  if(params.value>0){
+											  return doc.$safeFormatNumber(params.value,0)
+										  }else{
+											  return ''
+										  }
+								        }
 							},
 							z: 2
 						},
@@ -609,11 +625,21 @@
 
 			},
 			//产量趋势
-			getOutputData(arrX, arrY) {
+			getOutputData(arrX, arrY, planY) {
+				let colors = {}
 				let maxY = Math.max(...arrY) * 1
 				let maxArr = []
-				arrY.forEach(a => {
+				arrY.forEach((item, index) => {
 					maxArr.push(maxY)
+					let percent = planY[index] == 0 && arrY[index] > 0 ? 1 : planY[index] == 0 ? 0 : arrY[index] /
+						planY[index] //与日计划比较
+					if (percent >= 1) {
+						this.$set(colors, arrX[index], 'green')
+					} else if (percent < 1 && percent >= 0.8) {
+						this.$set(colors, arrX[index], 'yellow')
+					} else {
+						this.$set(colors, arrX[index], 'red')
+					}
 				})
 				let symbolY = []
 				arrY.forEach(a => {
@@ -645,10 +671,59 @@
 							data: maxArr
 						},
 						{
-							data: arrY
+							data: arrY,
+							itemStyle: {
+								color: function(params) {
+									let color;
+									if (colors[params.name] == 'green') {
+										return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+												offset: 0,
+												color: '#00d400'
+											},
+											{
+												offset: 1,
+												color: '#00ad00'
+											} // 底部颜色（
+										])
+									} else if (colors[params.name] == 'yellow') {
+										return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+												offset: 0,
+												color: '#f9ea11'
+											},
+											{
+												offset: 1,
+												color: '#ddd60e'
+											} // 底部颜色（
+										])
+									} else {
+										return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+												offset: 0,
+												color: '#ff4c05'
+											},
+											{
+												offset: 1,
+												color: '#da3a0a'
+											} // 底部颜色（
+										])
+									}
+								},
+								borderRadius: 0
+							},
 						},
 						{ //顶部的白色横杠
 							data: symbolY,
+							itemStyle: {
+								color: function(params) {
+									// 根据数值大小返回不同颜色
+									if (colors[params.name] == 'green') {
+										return "#00d400"
+									} else if (colors[params.name] == 'yellow') {
+										return '#f9ea11'
+									} else {
+										return '#ff4c05'
+									}
+								}
+							},
 						},
 					]
 				});
@@ -843,6 +918,7 @@
 							let dataX = this.$getDaysBetween(start, end)
 							let dataX1 = []
 							let dataY_RealQty = []
+							let dataY_PlanQty = []
 							dataX.forEach(item0 => {
 								dataX1.push(this.$moment(item0).format("MM/DD"))
 								let obj = result.find(a => {
@@ -852,12 +928,14 @@
 								})
 								if (obj) {
 									dataY_RealQty.push(parseFloat((obj.RealQty)))
+									dataY_PlanQty.push(parseFloat((obj.PlanQty)))
 								} else {
 									dataY_RealQty.push(0)
+									dataY_PlanQty.push(0)
 								}
 							})
 
-							this.getOutputData(dataX1, dataY_RealQty)
+							this.getOutputData(dataX1, dataY_RealQty, dataY_PlanQty)
 
 						}
 					})
@@ -929,18 +1007,18 @@
 								const startStr = a.StartDateTime.split('T')[0];
 								const endStr = a.EndDateTime.split('T')[0];
 								return todayStr >= startStr && todayStr <= endStr && (a.WorkOrderStatus ==
-									200 || a.WorkOrderStatus == 210|| a.WorkOrderStatus == 300)
+									200 || a.WorkOrderStatus == 210 || a.WorkOrderStatus == 300)
 							})
 							this.todayNum1 = arr1.length
 							//已完工
 							let arr2 = result.filter(a => {
 								const startStr = a.StartDateTime.split('T')[0];
 								const endStr = a.EndDateTime.split('T')[0];
-								return  todayStr >= startStr && todayStr <= endStr &&a.WorkOrderStatus == 300
+								return todayStr >= startStr && todayStr <= endStr && a.WorkOrderStatus == 300
 							})
 							this.todayNum2 = arr2.length
 							//未完工
-							this.todayNum3 =this.todayNum1  - this.todayNum2>=0?this.todayNum1  - this.todayNum2:0
+							this.todayNum3 = this.todayNum1 - this.todayNum2 >= 0 ? this.todayNum1 - this.todayNum2 : 0
 						}
 					}).catch(e => {
 						if (timerAllWorkOrder) {
@@ -1046,7 +1124,7 @@
 						min: 0,
 						max: 100,
 						radius: "130%",
-						center: ["50%", "70%"],
+						center: ["50%", "65%"],
 						axisTick: {
 							show: false, //刻度线
 							distance: 0,
@@ -1062,9 +1140,9 @@
 						axisLabel: {
 							show: true,
 							color: this.$store.state.getTextColor,
-							distance: -2,
+							distance: -6,
 							textStyle: {
-								fontSize: 11
+								fontSize: 13
 							},
 							formatter: function(v) {
 								switch (v + "") {
@@ -1091,7 +1169,7 @@
 								shadowBlur: 0,
 								color: [
 									[0.33, "#ff4b54"],
-									[0.66, "#ffd23e"],
+									[0.66, "#e6be38"],
 									[1, "#07a16e"],
 								],
 							},
@@ -1116,7 +1194,7 @@
 							offsetCenter: [0, "30%"],
 							textStyle: {
 								color: '',
-								fontSize: 18,
+								fontSize: 20,
 								fontWeight: 'bold',
 							},
 						},
@@ -1132,7 +1210,7 @@
 				let optionsTimeState = JSON.parse(JSON.stringify(options))
 				optionsTimeState.series[0].axisLine.lineStyle.color = [
 					[0.72, "#ff4b54"],
-					[0.85, "#ffd23e"], //黄字 #e7be38
+					[0.85, "#e6be38"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
 				optionsTimeState.series[0].data[0].value = 0 //值
@@ -1167,7 +1245,7 @@
 				let optionsPerformance = JSON.parse(JSON.stringify(options))
 				optionsPerformance.series[0].axisLine.lineStyle.color = [
 					[0.85, "#ff4b54"],
-					[0.92, "#ffd23e"], //黄字 #e7be38
+					[0.92, "#e6be38"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
 				optionsPerformance.series[0].data[0].value = 98 //值
@@ -1202,7 +1280,7 @@
 				let optionsZtOee = JSON.parse(JSON.stringify(options))
 				optionsZtOee.series[0].axisLine.lineStyle.color = [
 					[0.85, "#ff4b54"],
-					[0.93, "#ffd23e"], //黄字 #e7be38
+					[0.93, "#e6be38"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
 				optionsZtOee.series[0].data[0].value = 96 //值
@@ -1237,7 +1315,7 @@
 				let optionsOee = JSON.parse(JSON.stringify(options))
 				optionsOee.series[0].axisLine.lineStyle.color = [
 					[0.85, "#ff4b54"],
-					[0.93, "#ffd23e"], //黄字 #e7be38
+					[0.93, "#e6be38"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
 				optionsOee.series[0].data[0].value = 0 //值
@@ -1295,9 +1373,9 @@
 	@import '@/common/css/skin.less';
 
 	.status-name {
-		padding: 0px 4px;
+		padding: 0px 6px;
 		border-radius: 4px;
-		font-size: 13px;
+		font-size: 15px;
 		height: 26px;
 		width: 45px;
 		line-height: 28px;
@@ -1324,9 +1402,10 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
-	.screen-wrapper-1 .kpi-card{
-		    background: #262639;
-    border-radius: 6px;
-	border:none;
+
+	.screen-wrapper-1 .kpi-card {
+		background: #262639;
+		border-radius: 6px;
+		border: none;
 	}
 </style>

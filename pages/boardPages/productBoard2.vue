@@ -32,7 +32,7 @@
 						<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 15px 15px; ">
 							<view class="kpi-title">人均时产能UPPH</view>
 							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
-								{{KpiObj.Uph?KpiObj.Uph.toLocaleString():0}}
+								{{KpiObj.Uph?$safeFormatNumber(KpiObj.Uph):0}}
 								<text :class="['trend',KpiObj.UphTrendColor]">
 									{{KpiObj.UphTrendValue}}%
 									<i class="scutumfont scutum-xiangshang4" v-if="KpiObj.UphTrendColor=='green'"></i>
@@ -44,7 +44,7 @@
 						<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 15px;">
 							<view class="kpi-title">产距时间CT</view>
 							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
-								{{KpiObj.RealCt?KpiObj.RealCt.toLocaleString():0}}
+								{{KpiObj.RealCt?$safeFormatNumber(KpiObj.RealCt):0}}
 								<text :class="['trend',KpiObj.RealCtTrendColor]">
 									{{KpiObj.RealCtTrendValue}}%
 									<i class="scutumfont scutum-xiangxia4" v-if="KpiObj.RealCtTrendColor=='green'"></i>
@@ -89,11 +89,19 @@
 									<view class="table-body" v-show="displayList.length>0">
 										<view class="table-row" v-for="item,index in displayList" :key="index">
 											<view class="table-col" style="flex:1">{{item.WorkOrderNo}}</view>
-											<view class="table-col" style="flex:2;;display: block;">{{item.ProductCode}}
+											<view class="table-col" style="flex:2;;display: block;">
+												<view
+													style="text-align: left;padding: 0 30px;box-sizing: border-box;overflow: hidden;text-overflow: ellipsis;white-space: nowrap;">
+													{{item.ProductCode}}
+												</view>
 											</view>
-											<view class="table-col" style="flex:3;display: block;">{{item.ProductName}}
+											<view class="table-col" style="flex:3;display: block;">
+												<view
+													style="text-align: left;padding: 0 10px;box-sizing: border-box;overflow: hidden;text-overflow: ellipsis;white-space: nowrap;">
+													{{item.ProductName}}
+												</view>
 											</view>
-											<view class="table-col" style="flex:1">{{item.Qty}}</view>
+											<view class="table-col" style="flex:1">{{$safeFormatNumber(item.Qty,0)}}</view>
 											<view class="table-col" style="flex:1">
 												<view :class="'status-name status-'+item.statusColor">
 													{{item.WorkOrderStatus==200?'待生产':item.WorkOrderStatus==210?'生产中':item.WorkOrderStatus==220?'暂停中':''}}
@@ -119,7 +127,7 @@
 						<view class="chart-header" style="margin-top: 0;">
 							<text class="title"> <i class="scutumfont scutum-zhuzhuangtu"></i>生产异常TOP</text>
 						</view>
-						<view class="chart-content"  style="margin-top: 0;padding: 10px;">
+						<view class="chart-content" style="margin-top: 0;padding: 6px;">
 							<l-echart ref="andonChart"></l-echart>
 						</view>
 					</view>
@@ -198,10 +206,10 @@
 											</view>
 										</view> -->
 					<view class="kpi-card" style="margin-bottom: 0;flex:1;margin-top: 10px;padding: 0;">
-					<view class="chart-header">
-						<text class="title"> <i class="scutumfont scutum-zhuzhuangtu"></i>达成率</text>
-					</view>
-						<view class="chart-content" style="margin-top: 0;">  
+						<view class="chart-header">
+							<text class="title"> <i class="scutumfont scutum-zhuzhuangtu"></i>达成率</text>
+						</view>
+						<view class="chart-content" style="margin-top: 0;">
 							<l-echart ref="AttainmentRateChart"></l-echart>
 						</view>
 					</view>
@@ -214,9 +222,9 @@
 						</view>
 					</view>
 					<view class="kpi-card" style="margin-bottom: 0;flex:1;margin-top: 10px;padding: 0;">
-					<view class="chart-header">
-						<text class="title"> <i class="scutumfont scutum-zhuzhuangtu"></i>工单完工入库趋势</text>
-					</view>
+						<view class="chart-header">
+							<text class="title"> <i class="scutumfont scutum-zhuzhuangtu"></i>工单完工入库趋势</text>
+						</view>
 						<view class="chart-content" style="margin-top: 0;">
 							<l-echart ref="QualityRateChart"></l-echart>
 						</view>
@@ -354,7 +362,7 @@
 				this.showSubtitle = val
 			},
 			updateSkin() {
-				this.initOeeChart()   
+				this.initOeeChart()
 				this.charts.AttainmentRate.setOption({
 					yAxis: {
 						axisLabel: {
@@ -467,9 +475,9 @@
 			// 【调整】压缩图表留白，把 bottom 和 left 压紧
 			getCommonGrid() {
 				return {
-					top: '5%',
-					left: '1%',
-					right: '2%',
+					top: '12%',
+					left: '2%',
+					right: '4%',
 					bottom: '8%',
 					containLabel: true
 				};
@@ -579,7 +587,7 @@
 					this.KpiObj = result1
 					this.KpiObj.Uph = this.KpiObj.Uph ? parseFloat(this.KpiObj.Uph.toFixed(2)) : 0
 					this.KpiObj.RealCt = this.KpiObj.RealCt ? parseFloat(this.KpiObj.RealCt.toFixed(2)) : 0
-					
+
 					//本周平均UPH
 					let arrUph = result3.map(a => {
 						return a.Uph ? a.Uph : 0
@@ -606,8 +614,8 @@
 						this.KpiObj.UphTrendColor = 'red'
 					}
 					this.KpiObj.UphTrendValue = UphTrendValue
-					
-					
+
+
 					//本周平均ct
 					let arrRealCt = result3.map(a => {
 						return a.RealCt ? a.RealCt : 0
@@ -621,11 +629,11 @@
 					let RealCt1 = this.KpiObj.RealCtAvg
 					let RealCtTrendValue = 0
 					let RealCtChangePercent = this.getChangePercent(RealCt0, RealCt1)
-					if (RealCtChangePercent<= 0) {
+					if (RealCtChangePercent <= 0) {
 						this.KpiObj.RealCtTrend = 'down'
 						RealCtTrendValue = -RealCtChangePercent
 						this.KpiObj.RealCtTrendColor = 'green'
-					} else if (RealCtChangePercent > 0 && RealCtChangePercent <3) {
+					} else if (RealCtChangePercent > 0 && RealCtChangePercent < 3) {
 						this.KpiObj.RealCtTrend = 'up'
 						RealCtTrendValue = RealCtChangePercent
 						this.KpiObj.RealCtTrendColor = 'yellow'
@@ -635,7 +643,7 @@
 						this.KpiObj.RealCtTrendColor = 'red'
 					}
 					this.KpiObj.RealCtTrendValue = RealCtTrendValue
-					
+
 				})
 			},
 			//今日
@@ -756,10 +764,11 @@
 						if (res.data.status == 200) {
 							let result = res.data.data == 'null' ? [] : JSON.parse(res.data
 								.data)
-							result.forEach(item=>{
-								item.AttainmentRate=item.AttainmentRate?item.AttainmentRate*100:0
-								item.Ope=item.Ope?item.Ope*100:0
-								item.QualityRate=item.QualityRate?item.QualityRate*100:0
+							result.forEach(item => {
+								item.AttainmentRate = item.AttainmentRate ? item.AttainmentRate *
+									100 : 0
+								item.Ope = item.Ope ? item.Ope * 100 : 0
+								item.QualityRate = item.QualityRate ? item.QualityRate * 100 : 0
 							})
 							let dataX = this.$getDaysBetween(start, end)
 							let dataX1 = []
@@ -791,13 +800,13 @@
 							this.getTimeOeeData(dataX1, dataY_Ope)
 							//工单完工入库
 							this.getPerformanceOeeData(dataX1, dataY_QualityRate)
-							
+
 						}
 					})
 				})
 
 			},
-			
+
 			//达成率
 			getOutputData(arrX, arrY) {
 				let maxArr = []
@@ -813,7 +822,7 @@
 							symbolSize: [15, 3],
 							symbolOffset: [0, -5],
 							symbolPosition: 'end',
-			
+
 						})
 					} else {
 						symbolY.push({
@@ -822,7 +831,7 @@
 							symbolSize: [15, 3],
 							symbolOffset: [0, -1],
 							symbolPosition: 'end',
-			
+
 						})
 					}
 				})
@@ -857,7 +866,7 @@
 							symbolSize: [15, 3],
 							symbolOffset: [0, -5],
 							symbolPosition: 'end',
-			
+
 						})
 					} else {
 						symbolY.push({
@@ -866,7 +875,7 @@
 							symbolSize: [15, 3],
 							symbolOffset: [0, -1],
 							symbolPosition: 'end',
-			
+
 						})
 					}
 				})
@@ -886,7 +895,7 @@
 					]
 				});
 			},
-			
+
 			initOutputChart(dataX, dataY) {
 				let dataY1 = [0, 0, 0, 0, 0, 0, 0]
 				let option = {
@@ -896,14 +905,16 @@
 						type: 'category',
 						data: dataX,
 						axisLabel: {
-							color: this.$store.state.getTextColor
+							color: this.$store.state.getTextColor,
+							fontSize: this.$store.state.xAxisLabelSize,
 						}
 					},
 					yAxis: {
 						type: 'value',
 						axisLabel: {
-							formatter:'{value}%',
-							color: this.$store.state.getTextColor
+							formatter: '{value}%',
+							color: this.$store.state.getTextColor,
+							fontSize: this.$store.state.yAxisLabelSize,
 						},
 						splitLine: false
 					},
@@ -939,7 +950,11 @@
 								borderRadius: 0
 							},
 							label: {
-								show: false
+								
+									show: true, // 开启数值显示
+									position: 'top',
+									distance: 8,
+									
 							},
 							z: 2
 						},
@@ -962,8 +977,62 @@
 				let option0 = JSON.parse(JSON.stringify(option))
 				option0.yAxis.max = 100
 				option0.yAxis.axisLabel.formatter = '{value}%'
+				option0.series[1].label.formatter= (params=>{
+					if (params.value > 0) {
+						return parseFloat(Number(params.value).toFixed(2))+'%'
+						// return doc.$safeFormatNumber(params.value, 0)
+					} else {
+						return ''
+					}
+				})
+				option0.series[1].itemStyle.color = (params => {
+					let val = params.value;
+					// 根据数值大小返回不同颜色
+					if (val >= 92) {
+						return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+								offset: 0,
+								color: '#00d400'
+							},
+							{
+								offset: 1,
+								color: '#00ad00'
+							} // 底部颜色（
+						])
+					} else if (val >= 85) {
+						return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+								offset: 0,
+								color: '#f9ea11'
+							},
+							{
+								offset: 1,
+								color: '#ddd60e'
+							} // 底部颜色（
+						])
+					} else {
+						return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+								offset: 0,
+								color: '#ff4c05'
+							},
+							{
+								offset: 1,
+								color: '#da3a0a'
+							} // 底部颜色（
+						])
+					}
+				})
+				option0.series[2].itemStyle.color = (params => {
+					let val = params.value;
+					// 根据数值大小返回不同颜色
+					if (val >= 92) {
+						return "#00d400"
+					} else if (val >= 85) {
+						return '#f9ea11'
+					} else {
+						return '#ff4c05'
+					}
+				})
 				chartNodeOutput.init(echarts, chart => {
-					chart.setOption(option);
+					chart.setOption(option0);
 					this.charts.AttainmentRate = chart;
 					// this.getOutputData()
 				});
@@ -973,18 +1042,127 @@
 				let option1 = JSON.parse(JSON.stringify(option))
 				option1.yAxis.max = 100
 				option1.yAxis.axisLabel.formatter = '{value}%'
+				option1.series[1].label.formatter= (params=>{
+					if (params.value > 0) {
+						return parseFloat(Number(params.value).toFixed(2))+'%'
+						// return doc.$safeFormatNumber(params.value, 0)
+					} else {
+						return ''
+					}
+				})
+				option1.series[1].itemStyle.color = (params => {
+					let val = params.value;
+					// 根据数值大小返回不同颜色
+					if (val >= 85) {
+						return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+								offset: 0,
+								color: '#00d400'
+							},
+							{
+								offset: 1,
+								color: '#00ad00'
+							} // 底部颜色（
+						])
+					} else if (val >= 60) {
+						return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+								offset: 0,
+								color: '#f9ea11'
+							},
+							{
+								offset: 1,
+								color: '#ddd60e'
+							} // 底部颜色（
+						])
+					} else {
+						return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+								offset: 0,
+								color: '#ff4c05'
+							},
+							{
+								offset: 1,
+								color: '#da3a0a'
+							} // 底部颜色（
+						])
+					}
+				})
+				
+				option1.series[2].itemStyle.color = (params => {
+					let val = params.value;
+					// 根据数值大小返回不同颜色
+					if (val >= 85) {
+						return "#00d400"
+					} else if (val >= 60) {
+						return '#f9ea11'
+					} else {
+						return '#ff4c05'
+					}
+				})
 				chartNodeTimeOee.init(echarts, chart => {
 					chart.setOption(option1);
 					this.charts.Ope = chart;
 					// this.getTimeOeeData()
 				});
 				//工单完工入库 
-			
+
 				const chartNodePerformance = this.getChartRef('QualityRateChart');
 				if (!chartNodePerformance || !chartNodePerformance.init) return;
 				let option2 = JSON.parse(JSON.stringify(option))
 				option2.yAxis.max = 100
 				option2.yAxis.axisLabel.formatter = '{value}%'
+				option2.series[1].label.formatter= (params=>{
+					if (params.value > 0) {
+						return parseFloat(Number(params.value).toFixed(2))+'%'
+						// return doc.$safeFormatNumber(params.value, 0)
+					} else {
+						return ''
+					}
+				})
+				option2.series[1].itemStyle.color = (params => {
+					let val = params.value;
+					// 根据数值大小返回不同颜色
+					if (val >= 99) {
+						return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+								offset: 0,
+								color: '#00d400'
+							},
+							{
+								offset: 1,
+								color: '#00ad00'
+							} // 底部颜色（
+						])
+					} else if (val >= 95) {
+						return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+								offset: 0,
+								color: '#f9ea11'
+							},
+							{
+								offset: 1,
+								color: '#ddd60e'
+							} // 底部颜色（
+						])
+					} else {
+						return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+								offset: 0,
+								color: '#ff4c05'
+							},
+							{
+								offset: 1,
+								color: '#da3a0a'
+							} // 底部颜色（
+						])
+					}
+				})
+				option2.series[2].itemStyle.color = (params => {
+					let val = params.value;
+					// 根据数值大小返回不同颜色
+					if (val >= 99) {
+						return "#00d400"
+					} else if (val >= 95) {
+						return '#f9ea11'
+					} else {
+						return '#ff4c05'
+					}
+				})
 				chartNodePerformance.init(echarts, chart => {
 					chart.setOption(option2);
 					this.charts.QualityRate = chart;
@@ -1006,7 +1184,7 @@
 							symbolSize: [15, 3],
 							symbolOffset: [0, -5],
 							symbolPosition: 'end',
-			
+
 						})
 					} else {
 						symbolY.push({
@@ -1015,7 +1193,7 @@
 							symbolSize: [15, 3],
 							symbolOffset: [0, -1],
 							symbolPosition: 'end',
-			
+
 						})
 					}
 				})
@@ -1182,7 +1360,7 @@
 						min: 0,
 						max: 100,
 						radius: "130%",
-						center: ["50%", "70%"],
+						center: ["50%", "65%"],
 						axisTick: {
 							show: false, //刻度线
 							distance: 0,
@@ -1198,9 +1376,9 @@
 						axisLabel: {
 							show: true,
 							color: this.$store.state.getTextColor,
-							distance: -2,
+							distance: -6,
 							textStyle: {
-								fontSize: 11
+								fontSize: 13
 							},
 							formatter: function(v) {
 								switch (v + "") {
@@ -1252,7 +1430,7 @@
 							offsetCenter: [0, "30%"],
 							textStyle: {
 								color: '',
-								fontSize: 18,
+								fontSize: 20,
 								fontWeight: 'bold',
 							},
 						},
@@ -1267,8 +1445,8 @@
 				if (!chartNodeAchievement || !chartNodeAchievement.init) return;
 				let optionsAchievement = JSON.parse(JSON.stringify(options))
 				optionsAchievement.series[0].axisLine.lineStyle.color = [
-					[0.72, "#ff4b54"],
-					[0.85, "#ffd23e"], //黄字 #e7be38
+					[0.85, "#ff4b54"],
+					[0.92, "#e6be38"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
 
@@ -1304,8 +1482,8 @@
 				if (!chartNodeTotal || !chartNodeTotal.init) return;
 				let optionsTotal = JSON.parse(JSON.stringify(options))
 				optionsTotal.series[0].axisLine.lineStyle.color = [
-					[0.85, "#ff4b54"],
-					[0.92, "#ffd23e"], //黄字 #e7be38
+					[0.60, "#ff4b54"],
+					[0.85, "#e6be38"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
 				optionsTotal.series[0].data[0].value = 90 //值
@@ -1341,8 +1519,8 @@
 				if (!chartNode || !chartNode.init) return;
 				let optionsGoodState = JSON.parse(JSON.stringify(options))
 				optionsGoodState.series[0].axisLine.lineStyle.color = [
-					[0.99, "#ff4b54"],
-					[0.995, "#ffd23e"], //黄字 #e7be38
+					[0.95, "#ff4b54"],
+					[0.99, "#e6be38"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
 				optionsGoodState.series[0].data[0].value = 99.6 //值
@@ -1412,7 +1590,7 @@
 						hoverAnimation: false,
 						startAngle: -180,
 						radius: ["90%", "130%"],
-						center: ["50%", "70%"],
+						center: ["50%", "65%"],
 						label: {
 							color: this.$store.state.getTextColor,
 							fontSize: 11,
@@ -1504,6 +1682,7 @@
 								show: false
 							},
 							axisLabel: {
+								fontSize: this.$store.state.yAxisLabelSize,
 								color: this.$store.state.getTextColor
 							}
 						},
@@ -1552,6 +1731,47 @@
 			},
 
 			getWorkOrders(n) {
+				// this.WorkOrderList=[{
+				// 	WorkOrderNo:"W0202605221022",
+				// 	ProductCode:"C1S01-T21KYHG01",
+				// 	ProductName:"C1S照光按鈕IP40保持長方高背24V黄色鍍金2接點+燈腳",
+				// },{
+				// 	WorkOrderNo:"W0202605221022",
+				// 	ProductCode:"A20-E10P/035",
+				// 	ProductName:"A20單接點塊1N0蓝色",
+				// },{
+				// 	WorkOrderNo:"W0202605221022",
+				// 	ProductCode:"A20-E10P/035",
+				// 	ProductName:"A20單接點塊1N0蓝色",
+				// },{
+				// 	WorkOrderNo:"W0202605221022",
+				// 	ProductCode:"A20-E10P/035",
+				// 	ProductName:"A20單接點塊1N0蓝色",
+				// },{
+				// 	WorkOrderNo:"W0202605221022",
+				// 	ProductCode:"A20-E10P/035",
+				// 	ProductName:"A20單接點塊1N0蓝色",
+				// },{
+				// 	WorkOrderNo:"W0202605221022",
+				// 	ProductCode:"A20-E10P/035",
+				// 	ProductName:"A20單接點塊1N0蓝色",
+				// },{
+				// 	WorkOrderNo:"W0202605221022",
+				// 	ProductCode:"A20-E10P/035",
+				// 	ProductName:"A20單接點塊1N0蓝色",
+				// },{
+				// 	WorkOrderNo:"W0202605221022",
+				// 	ProductCode:"A20-E10P/035",
+				// 	ProductName:"A20單接點塊1N0蓝色",
+				// },{
+				// 	WorkOrderNo:"W0202605221022",
+				// 	ProductCode:"A20-E10P/035",
+				// 	ProductName:"A20單接點塊1N0蓝色",
+				// },{
+				// 	WorkOrderNo:"W0202605221022",
+				// 	ProductCode:"A20-E10P/035",
+				// 	ProductName:"A20單接點塊1N0蓝色",
+				// }]
 				var sortFilter = {};
 				var filters = [];
 				filters.push({
@@ -1746,9 +1966,9 @@
 	}
 
 	.status-name {
-		padding: 0px 4px;
+		padding: 0px 6px;
 		border-radius: 4px;
-		font-size: 13px;
+		font-size: 15px;
 		height: 26px;
 		width: 45px;
 		line-height: 28px;

@@ -423,7 +423,7 @@
 				if (value < 60 || value == 100) {
 					color = "#ff4b54"
 				} else if (value >= 60 && value <= 85) {
-					color = "#ffd23e"
+					color = "#e6be38"
 				} else if (value > 85) {
 					color = "#07a16e"
 				}
@@ -472,7 +472,7 @@
 				if (value < 60) {
 					color = "#ff4b54"
 				} else if (value >= 60 && value <= 85) {
-					color = "#ffd23e"
+					color = "#e6be38"
 				} else if (value > 85) {
 					color = "#07a16e"
 				}
@@ -484,7 +484,7 @@
 				if (value < 95) {
 					color = "#ff4b54"
 				} else if (value >= 95 && value <= 99) {
-					color = "#ffd23e"
+					color = "#e6be38"
 				} else if (value > 99) {
 					color = "#07a16e"
 				}
@@ -496,7 +496,7 @@
 				if (value < 85) {
 					color = "#ff4b54"
 				} else if (value >= 85 && value <= 92) {
-					color = "#ffd23e"
+					color = "#e6be38"
 				} else if (value > 92) {
 					color = "#07a16e"
 				}
@@ -644,15 +644,17 @@
 					let AttainmentRateAvg = arrAttainmentRate.length == 0 ? 0 : arrAttainmentRate.reduce((sum,
 							current) =>
 						sum + current, 0) / arrAttainmentRate.length
+					this.KpiObj.AttainmentRateAvg = AttainmentRateAvg <= 100 ? parseFloat(AttainmentRateAvg
+						.toFixed((2))) : 100
 					//雷达图
 					//综合效率
-					let AvgOpe = OpeAvg
+					let AvgOpe = this.KpiObj.OpeAvg
 					//设备综合效率
-					let AvgOee = OeeAvg
+					let AvgOee = this.KpiObj.OeeAvg
 					//工单完工入库率
-					let GoodRateee = QualityRateAvg
+					let GoodRateee = this.KpiObj.QualityRateAvg
 					//计划达成率
-					let AvgAttainmentRate = AttainmentRateAvg
+					let AvgAttainmentRate = this.KpiObj.AttainmentRateAvg
 
 					this.charts.totalRate.setOption({
 						radar: [{
@@ -727,7 +729,7 @@
 										align: 'center'
 									},
 									dataYellow: {
-										color: '#ffd23e',
+										color: '#e6be38',
 										fontSize: 16,
 										// fontWeight: 'bold',
 										align: 'center'
@@ -882,6 +884,7 @@
 							let dataY_Oee = []
 							let dataY_good = []
 							let dataY_RealQty = []
+							let dataY_PlanQty = []
 							let dataY_Availability = []
 							let dataY_Performance = []
 							dataX.forEach(item0 => {
@@ -903,6 +906,7 @@
 									dataY_good.push(parseFloat((obj.QualityRate)
 										.toFixed(2)))
 									dataY_RealQty.push(parseFloat((obj.RealQty)))
+									dataY_PlanQty.push(parseFloat((obj.PlanQty)))
 									dataY_Availability.push(parseFloat((obj
 										.AvailabilityRate)))
 									dataY_Performance.push(parseFloat((obj
@@ -911,6 +915,7 @@
 									dataY_Oee.push(0)
 									dataY_good.push(0)
 									dataY_RealQty.push(0)
+									dataY_PlanQty.push(0)
 									dataY_Availability.push(0)
 									dataY_Performance.push(0)
 								}
@@ -934,7 +939,7 @@
 								}]
 							});
 							//产量趋势
-							this.getOutputData(dataX1, dataY_RealQty)
+							this.getOutputData(dataX1, dataY_RealQty, dataY_PlanQty)
 							//稼动率趋势
 							this.getTimeOeeData(dataX1, dataY_Availability)
 							//性能效率
@@ -1505,7 +1510,7 @@
 									align: 'center'
 								},
 								dataYellow: {
-									color: '#ffd23e',
+									color: '#e6be38',
 									fontSize: 16,
 									align: 'center'
 								},
@@ -1593,7 +1598,8 @@
 							type: 'category',
 							data: dataX,
 							axisLabel: {
-								color: this.$store.state.getTextColor
+								color: this.$store.state.getTextColor,
+								fontSize: this.$store.state.xAxisLabelSize,
 							}
 						},
 
@@ -1601,6 +1607,7 @@
 							type: 'value',
 							axisLabel: {
 								color: this.$store.state.getTextColor,
+								fontSize: this.$store.state.yAxisLabelSize,
 								formatter: '{value}%'
 							},
 							splitLine: this.getSplitLine(),
@@ -1634,11 +1641,21 @@
 				});
 			},
 			//产量趋势
-			getOutputData(arrX, arrY) {
+			getOutputData(arrX, arrY, planY) {
+				let colors = {}
 				let maxY = Math.max(...arrY) * 1
 				let maxArr = []
-				arrY.forEach(a => {
+				arrY.forEach((item, index) => {
 					maxArr.push(maxY)
+					let percent = planY[index] == 0 && arrY[index] > 0 ? 1 : planY[index] == 0 ? 0 : arrY[index] /
+						planY[index] //与日计划比较
+					if (percent >= 1) {
+						this.$set(colors, arrX[index], 'green')
+					} else if (percent < 1 && percent >= 0.8) {
+						this.$set(colors, arrX[index], 'yellow')
+					} else {
+						this.$set(colors, arrX[index], 'red')
+					}
 				})
 				let symbolY = []
 				arrY.forEach(a => {
@@ -1670,10 +1687,59 @@
 							data: maxArr
 						},
 						{
-							data: arrY
+							data: arrY,
+							itemStyle: {
+								color: function(params) {
+									let color;
+									if (colors[params.name] == 'green') {
+										return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+												offset: 0,
+												color: '#00d400'
+											},
+											{
+												offset: 1,
+												color: '#00ad00'
+											} // 底部颜色（
+										])
+									} else if (colors[params.name] == 'yellow') {
+										return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+												offset: 0,
+												color: '#f9ea11'
+											},
+											{
+												offset: 1,
+												color: '#ddd60e'
+											} // 底部颜色（
+										])
+									} else {
+										return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+												offset: 0,
+												color: '#ff4c05'
+											},
+											{
+												offset: 1,
+												color: '#da3a0a'
+											} // 底部颜色（
+										])
+									}
+								},
+								borderRadius: 0
+							},
 						},
 						{ //顶部的白色横杠
 							data: symbolY,
+							itemStyle: {
+								color: function(params) {
+									// 根据数值大小返回不同颜色
+									if (colors[params.name] == 'green') {
+										return "#00d400"
+									} else if (colors[params.name] == 'yellow') {
+										return '#f9ea11'
+									} else {
+										return '#ff4c05'
+									}
+								}
+							},
 						},
 					]
 				});
@@ -1767,6 +1833,7 @@
 				});
 			},
 			initOutputChart(dataX, dataY) {
+				let doc=this
 				// let dataY1 = [350, 360, 300, 380, 340, 350, 400]
 				let dataY1 = [0, 0, 0, 0, 0, 0, 0]
 				// let start = moment().add(-6, 'days').format("YYYY-MM-DD")
@@ -1784,13 +1851,15 @@
 						type: 'category',
 						data: dataX,
 						axisLabel: {
-							color: this.$store.state.getTextColor
+							color: this.$store.state.getTextColor,
+							fontSize: this.$store.state.xAxisLabelSize,
 						}
 					},
 					yAxis: {
 						type: 'value',
 						axisLabel: {
-							color: this.$store.state.getTextColor
+							color: this.$store.state.getTextColor,
+							fontSize: this.$store.state.yAxisLabelSize,
 						},
 						splitLine: false
 					},
@@ -1826,7 +1895,20 @@
 								borderRadius: 0
 							},
 							label: {
-								show: false
+								show: true, // 开启数值显示
+								position: 'top',
+								distance: 8,
+								// formatter: function(params) {
+								// 	// params.value 是当前柱子的原始数值
+								// 	// Number() 确保它是数字类型，toFixed(2) 强制保留两位小数
+								// 	if (params.value > 0) {
+								// 		return parseFloat(Number(params.value).toFixed(2)) + '%'
+								// 		// return doc.$safeFormatNumber(params.value,0)
+								// 	} else {
+								// 		return ''
+								// 	}
+								// }
+
 							},
 							z: 2
 						},
@@ -1846,8 +1928,17 @@
 				//产量趋势
 				const chartNodeOutput = this.getChartRef('outputChart');
 				if (!chartNodeOutput || !chartNodeOutput.init) return;
+				let option0 = JSON.parse(JSON.stringify(option))
+				option0.series[1].label.formatter= (params=>{
+					if (params.value > 0) {
+						// return parseFloat(Number(params.value).toFixed(2))+'%'
+						return doc.$safeFormatNumber(params.value, 0)
+					} else {
+						return ''
+					}
+				})
 				chartNodeOutput.init(echarts, chart => {
-					chart.setOption(option);
+					chart.setOption(option0);
 					this.charts.output = chart;
 					// this.getOutputData()
 				});
@@ -1857,6 +1948,62 @@
 				let option1 = JSON.parse(JSON.stringify(option))
 				option1.yAxis.max = 100
 				option1.yAxis.axisLabel.formatter = '{value}%'
+			
+				option1.series[1].label.formatter= (params=>{
+					if (params.value > 0) {
+						return parseFloat(Number(params.value).toFixed(2))+'%'
+						// return doc.$safeFormatNumber(params.value, 0)
+					} else {
+						return ''
+					}
+				})
+				option1.series[1].itemStyle.color = (params => {
+					let val = params.value;
+					// 根据数值大小返回不同颜色
+					if (val >= 93) {
+						return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+								offset: 0,
+								color: '#00d400'
+							},
+							{
+								offset: 1,
+								color: '#00ad00'
+							} // 底部颜色（
+						])
+					} else if (val >= 85) {
+						return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+								offset: 0,
+								color: '#f9ea11'
+							},
+							{
+								offset: 1,
+								color: '#ddd60e'
+							} // 底部颜色（
+						])
+					} else {
+						return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+								offset: 0,
+								color: '#ff4c05'
+							},
+							{
+								offset: 1,
+								color: '#da3a0a'
+							} // 底部颜色（
+						])
+					}
+				})
+
+				option1.series[2].itemStyle.color = (params => {
+					let val = params.value;
+					// 根据数值大小返回不同颜色
+					if (val >= 93) {
+						return "#00d400"
+					} else if (val >= 85) {
+						return '#f9ea11'
+					} else {
+						return '#ff4c05'
+					}
+				})
 				chartNodeTimeOee.init(echarts, chart => {
 					chart.setOption(option1);
 					this.charts.timeOee = chart;
@@ -1869,6 +2016,73 @@
 				let option2 = JSON.parse(JSON.stringify(option))
 				option2.yAxis.max = 100
 				option2.yAxis.axisLabel.formatter = '{value}%'
+				option2.series[1].label.formatter= (params=>{
+					if (params.value > 0) {
+						return parseFloat(Number(params.value).toFixed(2))+'%'
+						// return doc.$safeFormatNumber(params.value, 0)
+					} else {
+						return ''
+					}
+				})
+				// option2.series[1].label = {
+				// 	formatter: function(params) {
+				// 		// params.value 是当前柱子的原始数值
+				// 		// Number() 确保它是数字类型，toFixed(2) 强制保留两位小数
+				// 		if (params.value > 0) {
+				// 			return parseFloat(Number(params.value).toFixed(2))+'%'
+				// 			// return doc.$safeFormatNumber(params.value, 0)
+				// 		} else {
+				// 			return ''
+				// 		}
+				// 	}
+				// }
+				option2.series[1].itemStyle.color = (params => {
+					let val = params.value;
+					// 根据数值大小返回不同颜色
+					if (val >= 95) {
+						return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+								offset: 0,
+								color: '#00d400'
+							},
+							{
+								offset: 1,
+								color: '#00ad00'
+							} // 底部颜色（
+						])
+					} else if (val >= 85) {
+						return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+								offset: 0,
+								color: '#f9ea11'
+							},
+							{
+								offset: 1,
+								color: '#ddd60e'
+							} // 底部颜色（
+						])
+					} else {
+						return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+								offset: 0,
+								color: '#ff4c05'
+							},
+							{
+								offset: 1,
+								color: '#da3a0a'
+							} // 底部颜色（
+						])
+					}
+				})
+
+				option2.series[2].itemStyle.color = (params => {
+					let val = params.value;
+					// 根据数值大小返回不同颜色
+					if (val >= 95) {
+						return "#00d400"
+					} else if (val >= 85) {
+						return '#f9ea11'
+					} else {
+						return '#ff4c05'
+					}
+				})
 				chartNodePerformance.init(echarts, chart => {
 					chart.setOption(option2);
 					this.charts.performanceOee = chart;
@@ -1894,7 +2108,8 @@
 							type: 'category',
 							data: arrX,
 							axisLabel: {
-								color: this.$store.state.getTextColor
+								color: this.$store.state.getTextColor,
+								fontSize: this.$store.state.xAxisLabelSize,
 							}
 						},
 						yAxis: {
@@ -1907,6 +2122,7 @@
 							},
 							axisLabel: {
 								color: this.$store.state.getTextColor,
+								fontSize: this.$store.state.xAxisLabelSize,
 								formatter: '{value}%'
 							},
 						},
@@ -1995,7 +2211,8 @@
 								show: false
 							},
 							axisLabel: {
-								color: this.$store.state.getTextColor
+								color: this.$store.state.getTextColor,
+								fontSize: this.$store.state.yAxisLabelSize,
 							}
 						},
 						series: [{
@@ -2475,40 +2692,8 @@
 		overflow: hidden;
 	}
 
-	.kpi-card {
-		flex: 1;
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		padding: 10px 15px;
-		border-bottom: 1px solid #1e293b;
-		background: transparent;
-	}
 
-	.kpi-card:last-child {
-		border-bottom: none;
-	}
 
-	.kpi-title {
-		font-size: 16px;
-		color: #BED3FF;
-		margin-bottom: 8px;
-	}
-
-	.kpi-value {
-		font-size: 30px;
-		font-weight: bold;
-		margin-bottom: 8px;
-	}
-
-	.trend {
-		font-size: 13px;
-		margin-left: 8px;
-		font-weight: normal;
-		float: right;
-		padding-top: 10px;
-
-	}
 
 	.trend.up {
 		color: #10b981;
@@ -2529,11 +2714,6 @@
 
 	.kpi-value.error {
 		color: #ef4444;
-	}
-
-	.kpi-target {
-		font-size: 14px;
-		color: #B9B9B9;
 	}
 
 	.right-panel {
@@ -2670,7 +2850,7 @@
 
 	.state-block-num {
 		width: 100%;
-		font-size: 18px;
+		font-size: 20px;
 		overflow: hidden;
 		font-weight: bold;
 	}

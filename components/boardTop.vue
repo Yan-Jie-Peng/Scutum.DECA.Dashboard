@@ -2,8 +2,6 @@
 	<view class="top-container">
 		<view class="top-container1">
 			<view class="header-logo" :style="{'background-image': 'url('+img+')'}"></view>
-			 <!-- <view class="company">数腾</view> -->
-				<!-- <view class="company">允大骅</view> -->
 		</view>
 		<view class="top-container2">{{title}}</view>
 		<view class="top-container3">
@@ -38,6 +36,7 @@
 		},
 		methods: {
 			setData() {
+			
 				this.date = moment().format("HH:mm:ss")
 				this.Today= moment().format("YYYY/MM/DD")
 				if(uni.getStorageSync('language')=='en'){

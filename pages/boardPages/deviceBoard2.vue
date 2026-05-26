@@ -31,11 +31,11 @@
 						<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 15px 15px; ">
 							<view class="kpi-title">平均故障间隔时间(MTBF)</view>
 							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
-								{{KpiObj.Mtbf?KpiObj.Mtbf.toLocaleString():0}}
+								{{KpiObj.Mtbf?  $safeFormatNumber(KpiObj.Mtbf,0):0}}
 								<text :class="['trend',KpiObj.MtbfTrendColor]">
 									{{KpiObj.MtbfTrendValue}}%
-									<i class="scutumfont scutum-xiangxia4" v-if="KpiObj.MtbfTrendColor=='green'"></i>
-									<i class="scutumfont scutum-xiangshang4" v-else></i>
+									<i class="scutumfont scutum-xiangshang4" v-if="KpiObj.MtbfTrendColor=='green'"></i>
+									<i class="scutumfont scutum-xiangxia4" v-else></i>
 								</text>
 							</view>
 							<view class="kpi-target"><text>本周平均: </text> {{KpiObj.MtbfAvg}}</view>
@@ -43,7 +43,7 @@
 						<view class="kpi-card" style="justify-content: flex-start;margin: 0 0 15px 0;">
 							<view class="kpi-title">平均修复时间(MTTR)</view>
 							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
-								{{KpiObj.Mttr?KpiObj.Mttr.toLocaleString():0}}
+								{{KpiObj.Mttr? $safeFormatNumber(KpiObj.Mttr,0):0}}
 								<text :class="['trend',KpiObj.MttrTrendColor]">
 									{{KpiObj.MttrTrendValue}}%
 									<i class="scutumfont scutum-xiangxia4" v-if="KpiObj.MttrTrendColor=='green'"></i>
@@ -93,8 +93,8 @@
 								style=" display: flex;flex-wrap: wrap;margin-top: 54px;position: relative;margin-bottom: 6px;overflow: hidden;">
 								<view class="device-card" v-for="(device, index) in displayList" :key="index"
 									:state="device.WorkCenterStatus">
-									<view style="text-align: center;">{{ device.WorkCenterName }}</view>
-									<view style="display: flex;margin-top: 10px;">
+									<view style="text-align: center;font-size: 18px;">{{ device.WorkCenterName }}</view>
+									<view style="display: flex;margin-top: 10px;padding-left: 10px;justify-content: space-around;">
 										<view class="device-img-placeholder1">
 											<image mode="aspectFit" style="width: 100%;height: 100%;"
 												v-if="device.WorkCenterImage" :src="getImg(device.WorkCenterImage)"
@@ -102,7 +102,7 @@
 											</image>
 										</view>
 										<view class="device-bottom"
-											style="display: block;padding-left: 10px;width: 110px;padding-top: 10px;">
+											style="padding-left: 10px; padding-top: 10px;width: calc(100% - 125px);justify-content: right;">
 											<view class="detail-item" style="display: flex;">
 												<view class='detail-item-text1'>稼动率：</view>
 												<view class='detail-item-text2' :style="{color:getOeeColor(device)}">
@@ -112,7 +112,7 @@
 
 											<view class="detail-item" style="display: flex;">
 												<view class='detail-item-text1'>产量：</view>
-												<view class='detail-item-text2'>{{ device.CalcQty.toLocaleString() }}</view>
+												<view class='detail-item-text2' style="max-width: 135px;white-space: pre-wrap;word-break:break-all;max-height: 32px;">{{$safeFormatNumber(device.CalcQty,0) }}</view>
 											</view>
 										</view>
 									</view>
@@ -429,7 +429,7 @@
 				if(item.CalcQty==0||item.Oee<0.6){
 					color="#ff4b54"
 				}else if(item.Oee>=0.6&&item.Oee<=0.85){
-					color="#ffd23e"
+					color="#e6be38"
 				}else if(item.Oee>0.85){
 					color="#07a16e"
 				}
@@ -636,7 +636,7 @@
 						min: 0,
 						max: 100,
 						radius: "130%",
-						center: ["50%", "70%"],
+						center: ["50%", "65%"],
 						axisTick: {
 							show: false, //刻度线
 							distance: 0,
@@ -652,9 +652,9 @@
 						axisLabel: {
 							show: true,
 							color: this.$store.state.getTextColor,
-							distance: -2,
+							distance: -6,
 							textStyle: {
-								fontSize: 11
+								fontSize: 13
 							},
 							formatter: function(v) {
 								switch (v + "") {
@@ -681,7 +681,7 @@
 								shadowBlur: 0,
 								color: [
 									[0.33, "#ff4b54"],
-									[0.66, "#ffd23e"],
+									[0.66, "#e6be38"],
 									[1, "#07a16e"],
 								],
 							},
@@ -706,7 +706,7 @@
 							offsetCenter: [0, "30%"],
 							textStyle: {
 								color: '',
-								fontSize: 18,
+								fontSize: 20,
 								fontWeight: 'bold',
 							},
 						},
@@ -722,7 +722,7 @@
 				let optionsTimeState = JSON.parse(JSON.stringify(options))
 				optionsTimeState.series[0].axisLine.lineStyle.color = [
 					[0.99, "#ff4b54"],
-					[0.995, "#ffd23e"], //黄字 #e7be38
+					[0.995, "#e6be38"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
 				optionsTimeState.series[0].data[0].value = 0 //值
@@ -759,7 +759,7 @@
 				let optionsPerformance = JSON.parse(JSON.stringify(options))
 				optionsPerformance.series[0].axisLine.lineStyle.color = [
 					[0.85, "#ff4b54"],
-					[0.92, "#ffd23e"], //黄字 #e7be38
+					[0.95, "#e6be38"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
 				optionsPerformance.series[0].data[0].value = 0 //值
@@ -795,8 +795,8 @@
 				if (!chartNode || !chartNode.init) return;
 				let optionsOee = JSON.parse(JSON.stringify(options))
 				optionsOee.series[0].axisLine.lineStyle.color = [
-					[0.85, "#ff4b54"],
-					[0.93, "#ffd23e"], //黄字 #e7be38
+					[0.60, "#ff4b54"],
+					[0.85, "#e6be38"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
 				optionsOee.series[0].data[0].value = 0 //值
@@ -870,7 +870,7 @@
 						hoverAnimation: false,
 						startAngle: -180,
 						radius: ["90%", "120%"],
-						center: ["50%", "70%"],
+						center: ["50%", "65%"],
 						label: {
 							color: this.$store.state.getTextColor,
 							fontSize: 11,
@@ -959,17 +959,17 @@
 					let Mtbf1 = this.KpiObj.MtbfAvg
 					let MtbfTrendValue = 0
 					let MtbfChangePercent = this.getChangePercent(Mtbf0, Mtbf1)
-					if (MtbfChangePercent<= 0) {
+					if (MtbfChangePercent>= 0) {
+						this.KpiObj.MtbfTrend = 'up'
+						MtbfTrendValue = MtbfChangePercent
+						this.KpiObj.MtbfTrendColor = 'green'
+					} else if (MtbfChangePercent < 0 && MtbfChangePercent >-3) {
 						this.KpiObj.MtbfTrend = 'down'
 						MtbfTrendValue = -MtbfChangePercent
-						this.KpiObj.MtbfTrendColor = 'green'
-					} else if (MtbfChangePercent > 0 && MtbfChangePercent <3) {
-						this.KpiObj.MtbfTrend = 'up'
-						MtbfTrendValue = MtbfChangePercent
 						this.KpiObj.MtbfTrendColor = 'yellow'
 					} else {
-						this.KpiObj.MtbfTrend = 'up'
-						MtbfTrendValue = MtbfChangePercent
+						this.KpiObj.MtbfTrend = 'down'
+						MtbfTrendValue = -MtbfChangePercent
 						this.KpiObj.MtbfTrendColor = 'red'
 					}
 					this.KpiObj.MtbfTrendValue = MtbfTrendValue
@@ -1268,7 +1268,7 @@
 		width: calc(100% / 6 - 12px);
 		margin-right: 6px;
 		margin-left: 6px;
-		margin-bottom: 20px;
+		margin-bottom: 12px;
 		padding: 12px 10px;
 		border-radius: 10px;
 	}
@@ -1316,9 +1316,9 @@
 
 	.device-img-placeholder1 {
 		position: relative;
-		width: 145px;
+		width: 125px;
 		height: 80px;
-		margin: auto;
+		/* margin: auto; */
 		margin-top: 2px;
 	}
 
@@ -1332,7 +1332,7 @@
 
 	.detail-item-text1,
 	.detail-item-text2 {
-		font-size: 14px;
+		font-size: 16px;
 		text-align: center;
 	}
 

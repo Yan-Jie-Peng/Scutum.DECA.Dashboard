@@ -9,12 +9,12 @@
 				</view>
 				<view tabindex='0'
 					style="position: absolute;z-index: 1;top:20px;left:20px;color: #81abea;font-size: 34px;text-decoration: underline;"
-					@click="downUpload"> <i style="font-size: 30px;" class="scutumfont scutum-xitongguanli"></i> 程式更新
+					@click="downUpload"> <i style="font-size: 32px;" class="scutumfont scutum-xitongguanli"></i> 程式更新
 				</view>
 				<view class="setting-in-border">
 					<view class='setting-title'>{{$t('Message.Access_Service')}}</view>
 					<view class='setting-input-container'>
-						<view style="width: 128px;"
+						<view style="width: 140px;"
 							:class="$i18n.locale=='en'?'setting-input-name1':'setting-input-name'">
 							{{$t('Message.Access_IPAddress')}}
 						</view>
@@ -23,7 +23,7 @@
 					</view>
 					<view class="error-msg" v-if="showError">IP错误或网络异常</view>
 					<view class='setting-input-container'>
-						<view style="width: 128px;"
+						<view style="width: 140px;"
 							:class="$i18n.locale=='en'?'setting-input-name1':'setting-input-name'">
 							展示看板
 						</view>
@@ -127,7 +127,7 @@
 						<view class='setting-btn active-btn' style='background-color: #EBBB8D;color: #000;' tabindex="0"
 							@click='sureSetting'>{{$t('Message.Operator_Confirm')}}</view>
 					</view>
-					<view class="radio-name1" style="padding-left: 308px;margin-top: 100px;font-size: 38px;" v-if="currentVersion">版本号：v{{currentVersion}}
+					<view class="radio-name1" style="padding-left: 308px;margin-top: 100px;font-size: 38px;" >版本号：v{{currentVersion}}
 					</view>
 				</view>
 			</view>
@@ -253,11 +253,11 @@
 			this.showPop0 = true
 			plus.runtime.getProperty(plus.runtime.appid, (wgtinfo) => {
 					let currentVersion=wgtinfo.version
-					console.log(currentVersion)
 					this.currentVersion=currentVersion
 			})
 			// #endif
 			//#ifndef APP-PLUS
+			this.currentVersion="1.2.0526"
 			this.showPop0 = false
 			if (uni.getStorageSync("ConfigHttpIP")) {
 				this.login().then(() => {})
@@ -895,7 +895,7 @@ export default {
 
 	.setting-title {
 		color: #fff;
-		font-size: 60px;
+		font-size: 62px;
 		width: 100%;
 		text-align: left;
 		margin-bottom: 68px;
@@ -927,7 +927,7 @@ export default {
 		position: relative;
 		box-sizing: border-box;
 		color: #fff;
-		font-size: 32px;
+		font-size: 34px;
 		display: flex;
 		justify-content: left;
 		margin-bottom: 40px;
@@ -1055,7 +1055,7 @@ export default {
 
 	.radio {
 		display: block;
-		font-size: 32px;
+		font-size: 34px;
 		margin-top: 20px;
 	}
 

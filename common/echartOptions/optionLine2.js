@@ -17,7 +17,8 @@ export function optionLine2() {
 			type: 'category',
 			// data: [],
 			axisLabel: {
-				color: store.state.getTextColor
+				color: store.state.getTextColor,
+			fontSize: store.state.xAxisLabelSize,
 			}
 		},
 
@@ -25,6 +26,7 @@ export function optionLine2() {
 			type: 'value',
 			axisLabel: {
 				color: store.state.getTextColor,
+				fontSize:store.state.yAxisLabelSize,
 				// formatter: '{value}%'
 			},
 			splitLine: {
