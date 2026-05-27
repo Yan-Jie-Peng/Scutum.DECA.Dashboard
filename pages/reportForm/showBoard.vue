@@ -28,93 +28,93 @@
 							展示看板
 						</view>
 						<view class="radio-http ">
-							<radio-group @change="radioChange2">
-								<label class="radio" tabindex="0">
+							<radio-group>
+								<label class="radio" tabindex="0" @click="radioChange2('plan')">
 									<radio class="radio-btn" value="plan" :checked="formData.PageType == 'plan'"
 										tabindex="0" /><span style="margin-left:34px">计划看板</span>
 								</label>
-								<label class="radio" tabindex="0">
+								<label class="radio" tabindex="0" @click="radioChange2('quality')">
 									<radio class="radio-btn" value="quality" :checked="formData.PageType == 'quality'"
 										tabindex="0" /><span style="margin-left:34px">质量看板</span>
 								</label>
 								<view class='radio-name1'>总览看板：</view>
-								<label class="radio" tabindex="0">
+								<label class="radio" tabindex="0" @click="radioChange2('ChongYaWuJinTotal')">
 									<radio class="radio-btn" value="ChongYaWuJinTotal"
 										:checked="formData.PageType == 'ChongYaWuJinTotal'" tabindex="0" /><span
 										style="margin-left:34px">冲压五金加工总览</span>
 								</label>
-								<label class="radio" tabindex="0">
+								<label class="radio" tabindex="0" @click="radioChange2('ZhuSuTotal')">
 									<radio class="radio-btn" value="ZhuSuTotal"
 										:checked="formData.PageType == 'ZhuSuTotal'" tabindex="0" /><span
 										style="margin-left:34px">注塑总览</span>
 								</label>
-								<label class="radio" tabindex="0">
+								<label class="radio" tabindex="0" @click="radioChange2('ZiDongTotal')">
 									<radio class="radio-btn" value="ZiDongTotal"
 										:checked="formData.PageType == 'ZiDongTotal'" tabindex="0" /><span
 										style="margin-left:34px">自动机总览</span>
 								</label>
-								<label class="radio" tabindex="0">
+								<label class="radio" tabindex="0" @click="radioChange2('ShouGongZiDongTotal')">
 									<radio class="radio-btn" value="ShouGongZiDongTotal"
 										:checked="formData.PageType == 'ShouGongZiDongTotal'" tabindex="0" /><span
 										style="margin-left:34px">手工自动总览</span>
 								</label>
-								<label class="radio" tabindex="0">
+								<label class="radio" tabindex="0" @click="radioChange2('ShouGongTotal')">
 									<radio class="radio-btn" value="ShouGongTotal"
 										:checked="formData.PageType == 'ShouGongTotal'" tabindex="0" /><span
 										style="margin-left:34px">手工线总览</span>
 								</label>
-								<label class="radio" tabindex="0">
+								<label class="radio" tabindex="0" @click="radioChange2('KaiGuanTotal')">
 									<radio class="radio-btn" value="KaiGuanTotal"
 										:checked="formData.PageType == 'KaiGuanTotal'" tabindex="0" /><span
 										style="margin-left:34px">开关总览</span>
 								</label>
-								<label class="radio" tabindex="0">
+								<label class="radio" tabindex="0" @click="radioChange2('GuiDaoTotal')">
 									<radio class="radio-btn" value="GuiDaoTotal"
 										:checked="formData.PageType == 'GuiDaoTotal'" tabindex="0" /><span
 										style="margin-left:34px">轨道总览</span>
 								</label>
 								<view class='radio-name1'>详情看板：</view>
-								<label class="radio" tabindex="0">
+								<label class="radio" tabindex="0" @click="radioChange2('ChongYaDevice')">
 									<radio class="radio-btn" value="ChongYaDevice"
 										:checked="formData.PageType == 'ChongYaDevice'" tabindex="0" /><span
 										style="margin-left:34px">冲压详情</span>
 								</label>
-								<label class="radio" tabindex="0">
+								<label class="radio" tabindex="0" @click="radioChange2('GongYaDevice')">
 									<radio class="radio-btn" value="GongYaDevice"
 										:checked="formData.PageType == 'GongYaDevice'" tabindex="0" /><span
 										style="margin-left:34px">五金加工详情</span>
 								</label>
-								<label class="radio" tabindex="0">
+								<label class="radio" tabindex="0" @click="radioChange2('GongYaChongYaDevice')">
 									<radio class="radio-btn" value="GongYaChongYaDevice"
 										:checked="formData.PageType == 'GongYaChongYaDevice'" tabindex="0" /><span
 										style="margin-left:34px">冲压五金加工详情</span>
 								</label>
-								<label class="radio" tabindex="0">
+								<label class="radio" tabindex="0" @click="radioChange2('ZhuSuDevice')">
 									<radio class="radio-btn" value="ZhuSuDevice"
 										:checked="formData.PageType == 'ZhuSuDevice'" tabindex="0" /><span
 										style="margin-left:34px">注塑详情</span>
 								</label>
-								<label class="radio" tabindex="0">
+								<label class="radio" tabindex="0" @click="radioChange2('ZiDongProduct')">
 									<radio class="radio-btn" value="ZiDongProduct"
 										:checked="formData.PageType == 'ZiDongProduct'" tabindex="0" /><span
 										style="margin-left:34px">自动机详情</span>
 								</label>
-								<label class="radio" tabindex="0">
+								<label class="radio" tabindex="0" @click="radioChange2('ShouGongZiDongProduct')">
 									<radio class="radio-btn" value="ShouGongZiDongProduct"
 										:checked="formData.PageType == 'ShouGongZiDongProduct'" tabindex="0" /><span
 										style="margin-left:34px">手工自动详情</span>
 								</label>
-								<label class="radio" tabindex="0">
+								<label class="radio" tabindex="0" @click="radioChange2('ShouGongProduct')">
 									<radio class="radio-btn" value="ShouGongProduct"
 										:checked="formData.PageType == 'ShouGongProduct'" tabindex="0" /><span
 										style="margin-left:34px">手工线详情</span>
 								</label>
-								<label class="radio" tabindex="0">
+								<label class="radio" tabindex="0" @click="radioChange2('KaiGuanProduct')">
 									<radio class="radio-btn" value="KaiGuanProduct"
 										:checked="formData.PageType == 'KaiGuanProduct'" tabindex="0" /><span
 										style="margin-left:34px">开关详情</span>
 								</label>
-								<label class="radio" tabindex="0">
+								<label class="radio" tabindex="0" @click="radioChange2('GuiDaoProduct')">
 									<radio class="radio-btn" value="GuiDaoProduct"
 										:checked="formData.PageType == 'GuiDaoProduct'" tabindex="0" /><span
 										style="margin-left:34px">轨道详情</span>
@@ -123,10 +123,10 @@
 							</radio-group>
 						</view>
 					</view>
-					<view class='setting-btn-container' style="padding-left: 196px;">
+					<!-- <view class='setting-btn-container' style="padding-left: 196px;">
 						<view class='setting-btn active-btn' style='background-color: #EBBB8D;color: #000;' tabindex="0"
 							@click='sureSetting'>{{$t('Message.Operator_Confirm')}}</view>
-					</view>
+					</view> -->
 					<view class="radio-name1" style="padding-left: 308px;margin-top: 100px;font-size: 38px;" >版本号：v{{currentVersion}}
 					</view>
 				</view>
@@ -311,9 +311,9 @@
 					this.toShowSetting()
 				}
 			},
-			radioChange2(evt) {
-				let value = evt.detail.value
+			radioChange2(value) {
 				this.$set(this.formData, "PageType", value)
+				this.sureSetting()
 			},
 			changeIp() {
 				let doc = this

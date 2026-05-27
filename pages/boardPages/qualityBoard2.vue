@@ -310,7 +310,11 @@
 								.state.barBackLight,
 							borderRadius: 0
 						},
-					}, ]
+					}, {
+						label:{
+							color:this.$store.state.getTextColor
+						},
+					}]
 				})
 				this.charts.timeOee.setOption({
 					yAxis: {
@@ -329,7 +333,12 @@
 								.state.barBackLight,
 							borderRadius: 0
 						},
-					}, ]
+					}, 
+					{
+						label:{
+							color:this.$store.state.getTextColor
+						},
+					}]
 				})
 				this.charts.performanceOee.setOption({
 					yAxis: {
@@ -348,7 +357,11 @@
 								.state.barBackLight,
 							borderRadius: 0
 						},
-					}, ]
+					},{
+						label:{
+							color:this.$store.state.getTextColor
+						},
+					} ]
 				})
 				this.charts.ZzOee.setOption({
 					yAxis: {
@@ -367,7 +380,11 @@
 								.state.barBackLight,
 							borderRadius: 0
 						},
-					}, ]
+					},{
+						label:{
+							color:this.$store.state.getTextColor
+						},
+					} ]
 				})
 				this.charts.SGOee.setOption({
 					yAxis: {
@@ -386,7 +403,11 @@
 								.state.barBackLight,
 							borderRadius: 0
 						},
-					}, ]
+					}, {
+						label:{
+							color:this.$store.state.getTextColor
+						},
+					}]
 				})
 				this.charts.KGOee.setOption({
 					yAxis: {
@@ -405,7 +426,11 @@
 								.state.barBackLight,
 							borderRadius: 0
 						},
-					}, ]
+					}, {
+						label:{
+							color:this.$store.state.getTextColor
+						},
+					}]
 				})
 			},
 			// 【核心解决：大屏图表变小/错位问题】
@@ -1005,6 +1030,7 @@
 								borderRadius: 0
 							},
 							label: {
+								color:this.$store.state.getTextColor,
 								show: true, // 开启数值显示
 								position: 'top',
 								distance: 8,

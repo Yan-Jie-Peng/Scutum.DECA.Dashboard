@@ -568,7 +568,7 @@
 							},
 							z: 1
 						},
-						{
+						{ 
 							data: dataY1,
 							type: 'bar',
 							barWidth: '25%',
@@ -588,6 +588,7 @@
 							label: {
 								show: true, // 开启数值显示
 								position: 'top',
+								color: this.$store.state.getTextColor,
 								distance: 8,
 								  formatter: function (params) {
 								          // params.value 是当前柱子的原始数值
@@ -670,7 +671,10 @@
 					series: [{
 							data: maxArr
 						},
-						{
+						{ 
+							label:{
+								color:this.$store.state.getTextColor
+							},
 							data: arrY,
 							itemStyle: {
 								color: function(params) {

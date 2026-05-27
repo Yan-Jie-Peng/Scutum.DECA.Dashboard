@@ -1092,7 +1092,11 @@
 								.state.barBackLight,
 							borderRadius: 0
 						},
-					}, ]
+					},{
+						label:{
+							color:this.$store.state.getTextColor
+						},
+					} ]
 				})
 				this.charts.timeOee.setOption({
 					yAxis: {
@@ -1112,7 +1116,11 @@
 								.state.barBackLight,
 							borderRadius: 0
 						},
-					}, ]
+					},{
+						label:{
+							color:this.$store.state.getTextColor
+						},
+					} ]
 				})
 				this.charts.performanceOee.setOption({
 					yAxis: {
@@ -1132,7 +1140,11 @@
 								.state.barBackLight,
 							borderRadius: 0
 						},
-					}, ]
+					}, {
+						label:{
+							color:this.$store.state.getTextColor
+						},
+					}]
 				})
 				this.charts.goodRate.setOption({
 					yAxis: {
@@ -1895,6 +1907,7 @@
 								borderRadius: 0
 							},
 							label: {
+								color:this.$store.state.getTextColor,
 								show: true, // 开启数值显示
 								position: 'top',
 								distance: 8,
