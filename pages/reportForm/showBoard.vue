@@ -257,7 +257,7 @@
 			})
 			// #endif
 			//#ifndef APP-PLUS
-			this.currentVersion="1.2.0526"
+			this.currentVersion="1.2.0617"
 			this.showPop0 = false
 			if (uni.getStorageSync("ConfigHttpIP")) {
 				this.login().then(() => {})
@@ -340,13 +340,13 @@
 					this.$http
 						.post('/Api/FactoryModel/getAreaList', JSON.stringify(sortFilter))
 						.then(res => {
-							if (res.data.status == 200) {
-								let result = JSON.parse(res.data.data).Collection
+							if (this.$isApiSuccess(res)) {
+								let result = this.$getApiData(res).Collection
 								this.AreaList = result
 								resolve()
 							} else {
 								this.type = "error";
-								this.message = this.$errorMsg(res.data)
+								this.message = this.$errorMsg(this.$getApiBody(res))
 								this.$refs.popup.open()
 								reject()
 							}

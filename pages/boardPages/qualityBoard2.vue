@@ -520,8 +520,8 @@
 
 			getArea() {
 				this.$http.post("/api/FactoryModel/GetAreaList", "{}").then(res => {
-					if (res.data.status == 200) {
-						let result = JSON.parse(res.data.data).Collection
+					if (this.$isApiSuccess(res)) {
+						let result = this.$getApiData(res).Collection
 						this.AreaList = result
 						let list = this.AreaList
 						if (list.length == 0) {
@@ -617,9 +617,8 @@
 								this.getAreaPeriodKpi(AreaId, name)
 							}, this.$store.state.PeriodTime)
 						}
-						if (res.data.status == 200) {
-							let result = res.data.data == 'null' ? [] : JSON.parse(res.data
-								.data)
+						if (this.$isApiSuccess(res)) {
+							let result = this.$getApiData(res) || []
 							if (name == "组装") {
 								let todayData = result.find(a => {
 									return a.StatsDate == this.$moment().format("YYYY-MM-DD")
@@ -1038,7 +1037,7 @@
 									// params.value 是当前柱子的原始数值
 									// Number() 确保它是数字类型，toFixed(2) 强制保留两位小数
 									if (params.value > 0) {
-										return parseFloat(Number(params.value).toFixed(2)) + '%'
+										return parseFloat(Number(params.value).toFixed(2)) 
 										// return doc.$safeFormatNumber(params.value,0)
 									} else {
 										return ''
@@ -1134,8 +1133,8 @@
 			// 	this.$http
 			// 		.post(url)
 			// 		.then(res => {
-			// 			if (res.data.status == 200) {
-			// 				let result0 = JSON.parse(res.data.data)
+			// 			if (this.$isApiSuccess(res)) {
+			// 				let result0 = this.$getApiData(res)
 			// 				let dataList = result0
 			// 				let arrX = []
 			// 				let arrY = []
@@ -1374,8 +1373,8 @@
 				// this.$http
 				// 	.post(url)
 				// 	.then(res => {
-				// 		if (res.data.status == 200) {
-				// 			let result0 = JSON.parse(res.data.data)
+				// 		if (this.$isApiSuccess(res)) {
+				// 			let result0 = this.$getApiData(res)
 				// 			let dataList = result0.DailyOee
 				let arrX = []
 				let arrY = [60, 78, 62, 78, 80, 78, 74] //假数据
@@ -1418,8 +1417,8 @@
 				// this.$http
 				// 	.post(url)
 				// 	.then(res => {
-				// 		if (res.data.status == 200) {
-				// 			let result0 = JSON.parse(res.data.data)
+				// 		if (this.$isApiSuccess(res)) {
+				// 			let result0 = this.$getApiData(res)
 				// 			let dataList = result0.DailyOee
 				let arrX = []
 				let arrY = [70, 88, 62, 88, 90, 88, 74] //假数据

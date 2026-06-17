@@ -507,8 +507,8 @@
 					return
 				}
 				this.$http.post("/api/FactoryModel/GetAreaList", "{}").then(res => {
-					if (res.data.status == 200) {
-						let result = JSON.parse(res.data.data).Collection
+					if (this.$isApiSuccess(res)) {
+						let result = this.$getApiData(res).Collection
 						this.AreaList = result
 						let areaList = this.AreaCode.split(",")
 						let list = this.AreaList.filter(a => {
@@ -784,8 +784,8 @@
 				return new Promise(resolve => {
 					this.$http.post("/api/PerfAnalysis/GetAreaDailyKpi?statsDateTime=" + start, JSON.stringify(this
 						.AreaId)).then(res => {
-						if (res.data.status == 200) {
-							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
+						if (this.$isApiSuccess(res)) {
+							let result = this.$getApiData(res) || {}
 							result.AvailabilityRate = result.AvailabilityRate ? result.AvailabilityRate *
 								100 : 0
 							result.PerformanceRate = result.PerformanceRate ? result.PerformanceRate *
@@ -805,8 +805,8 @@
 				return new Promise(resolve => {
 					this.$http.post("/api/PerfAnalysis/GetAreaDailyKpi?statsDateTime=" + start, JSON.stringify(this
 						.AreaId)).then(res => {
-						if (res.data.status == 200) {
-							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
+						if (this.$isApiSuccess(res)) {
+							let result = this.$getApiData(res) || {}
 							result.AvailabilityRate = result.AvailabilityRate ? result.AvailabilityRate *
 								100 : 0
 							result.PerformanceRate = result.PerformanceRate ? result.PerformanceRate *
@@ -829,8 +829,7 @@
 				return new Promise(resolve => {
 					this.$http.post("/api/PerfAnalysis/GetAreaPeriodKpi?beginDateTime=" + start + "&endDateTime=" +
 						end, JSON.stringify(this.AreaId)).then(res => {
-						let result = res.data.data == 'null' ? [] : JSON.parse(res.data
-							.data)
+						let result = this.$getApiData(res) || []
 						result.forEach(item => {
 							item.AvailabilityRate = item.AvailabilityRate ? item.AvailabilityRate *
 								100 : 0
@@ -861,9 +860,8 @@
 						timerPeriod = setTimeout(() => {
 							this.getAreaPeriodKpi()
 						}, this.$store.state.PeriodTime)
-						if (res.data.status == 200) {
-							let result = res.data.data == 'null' ? [] : JSON.parse(res.data
-								.data)
+						if (this.$isApiSuccess(res)) {
+							let result = this.$getApiData(res) || []
 							result.forEach(item => {
 								item.AvailabilityRate = item.AvailabilityRate ? item
 									.AvailabilityRate * 100 : 0
@@ -961,8 +959,8 @@
 					let url = "/Api/FactoryModel/GetWCSummaryByAreaId?areaId=" + item
 					this.$http.post(url).then(res1 => {
 
-						if (res1.data.status == 200) {
-							let result1 = JSON.parse(res1.data.data)
+						if (this.$isApiSuccess(res1)) {
+							let result1 = this.$getApiData(res1)
 							// 3010 待机;3020 生产; 3030 故障; 3040 未开机
 							let state_3010 = result1.filter(a => {
 								return a.WorkCenterStatus == 3010
@@ -1030,8 +1028,8 @@
 						timerWorkOrder = setTimeout(() => {
 							this.getWorkOrders()
 						}, this.$store.state.WorkOrderTime)
-						if (res.data.status == 200) {
-							let result = JSON.parse(res.data.data).Collection
+						if (this.$isApiSuccess(res)) {
+							let result = this.$getApiData(res).Collection
 
 							let wait = result.filter(a => {
 								return a.WorkOrderStatus == 200
@@ -1310,8 +1308,8 @@
 			// 	this.$http
 			// 		.post('/api/OrderMgmt/GetWorkOrderList', JSON.stringify(sortFilter))
 			// 		.then(res => {
-			// 			if (res.data.status == 200) {
-			// 				let result = JSON.parse(res.data.data).Collection
+			// 			if (this.$isApiSuccess(res)) {
+			// 				let result = this.$getApiData(res).Collection
 			// 				this.WorkOrderList = result
 			// 			}
 			// 		})
@@ -2287,8 +2285,8 @@
 				// this.$http
 				// 	.post(url)
 				// 	.then(res => {
-				// 		if (res.data.status == 200) {
-				// let result = JSON.parse(res.data.data) != null ? JSON.parse(res.data.data) : []
+				// 		if (this.$isApiSuccess(res)) {
+				// let result = this.$getApiData(res) || []
 				// result = result.filter(a => {
 				// 	return a.TagValue == 1 || a.TagValue == "1"
 				// })
@@ -2370,8 +2368,8 @@
 				// this.$http
 				// 	.post(url)
 				// 	.then(res => {
-				// 		if (res.data.status == 200) {
-				// let result = JSON.parse(res.data.data) != null ? JSON.parse(res.data.data) : []
+				// 		if (this.$isApiSuccess(res)) {
+				// let result = this.$getApiData(res) || []
 				// result = result.filter(a => {
 				// 	return a.TagValue == 1 || a.TagValue == "1"
 				// })

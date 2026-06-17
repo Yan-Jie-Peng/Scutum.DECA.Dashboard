@@ -9,12 +9,32 @@ export function hasBtn(data) {
 		return false
 	}
 }
+// 统一取业务响应体（$http 返回 res，uni.request 返回 e0）
+export function getApiBody(res) {
+	return res && res.data != null ? res.data : res
+}
+
+export function isApiSuccess(res) {
+	const body = getApiBody(res)
+	return body && body.Status == 200
+}
+
+export function getApiData(res) {
+	const body = getApiBody(res)
+	if (!body) return null
+	const data = body.Data
+	if (data == null || data === 'null') return null
+	return data
+}
+
 //接口返回message
-export function errorMsg(data) { //传入的data是接口返回的data
-	let message = data.message ? data.message : data
-	let str1 = message.msgContent ? this.$t('Service')[message.msgContent.split('.')[1]] : message;
-	let str2 = message.msgInnerContent ? this.$t('Service')[message.msgInnerContent.split('.')[1]] : message;
-	return str1 || str2 || message.msgContent || message.msgInnerContent
+export function errorMsg(data) {
+	const body = getApiBody(data)
+	const exMsg = body.ExMsg
+	const exInnerMsg = body.ExInnerMsg
+	const str1 = exMsg && exMsg.indexOf('.') > -1 ? this.$t('Service')[exMsg.split('.')[1]] : null
+	const str2 = exInnerMsg && exInnerMsg.indexOf('.') > -1 ? this.$t('Service')[exInnerMsg.split('.')[1]] : null
+	return str1 || str2 || exMsg || exInnerMsg || body.Message || data
 }
 
 //获取文件路径(传入接口返回的文件Attachment)

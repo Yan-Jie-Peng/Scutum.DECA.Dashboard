@@ -491,8 +491,8 @@
 				this.$http
 					.post(url)
 					.then(res => {
-						if (res.data.status == 200) {
-							let result = JSON.parse(res.data.data) != null ? JSON.parse(res.data.data) : []
+						if (this.$isApiSuccess(res)) {
+							let result = this.$getApiData(res) || []
 							result = result.filter(a => {
 								return a.TagValue == 1 || a.TagValue == "1"
 							})
@@ -839,15 +839,15 @@
 					this.getDevices()
 				}, durationTime0)
 				this.$http.post("/api/FactoryModel/GetAreaList", "{}").then(res => {
-					if (res.data.status == 200) {
-						let result = JSON.parse(res.data.data).Collection
+					if (this.$isApiSuccess(res)) {
+						let result = this.$getApiData(res).Collection
 						if (result.length > 0) {
 							let areaId = result[0].AreaId
 							let url = "/Api/FactoryModel/GetWCSummaryByAreaId?areaId=" + areaId
 							this.$http.post(url).then(res1 => {
 								this.loadingDevice = false
-								if (res1.data.status == 200) {
-									let result1 = JSON.parse(res1.data.data)
+								if (this.$isApiSuccess(res1)) {
+									let result1 = this.$getApiData(res1)
 									console.log(result1)
 									// 3010 待机;3020 生产; 3030 故障; 3040 离线
 									let state_3010 = result1.filter(a => {

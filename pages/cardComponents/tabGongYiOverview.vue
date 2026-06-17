@@ -157,13 +157,13 @@
 				this.showChart = false
 				this.$http.post("/api/EqReport/GetRealProcessData?EqID=" + this.EqID).then(res => {
 					uni.hideLoading()
-					if (res.data.status == 200) {
-						let result = JSON.parse(res.data.data)
+					if (this.$isApiSuccess(res)) {
+						let result = this.$getApiData(res)
 						this.DataList1 = result ? result : []
 					} else {
 						this.type = "error";
 						var _selft = this;
-						this.message = this.$errorMsg(res.data)
+						this.message = this.$errorMsg(this.$getApiBody(res))
 						_selft.$refs.popup.open()
 					}
 				})

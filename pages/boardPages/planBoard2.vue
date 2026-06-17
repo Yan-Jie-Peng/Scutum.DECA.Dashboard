@@ -785,8 +785,8 @@
 
 			getArea() {
 				this.$http.post("/api/FactoryModel/GetAreaList", "{}").then(res => {
-					if (res.data.status == 200) {
-						let result = JSON.parse(res.data.data).Collection
+					if (this.$isApiSuccess(res)) {
+						let result = this.$getApiData(res).Collection
 						this.AreaList = result
 						let list = this.AreaList
 						if (list.length == 0) {
@@ -822,8 +822,8 @@
 				return new Promise(resolve => {
 					this.$http.post("/api/PerfAnalysis/GetAreaDailyKpi?statsDateTime=" + start, JSON.stringify(this
 						.AreaId)).then(res => {
-						if (res.data.status == 200) {
-							let result = res.data.data == 'null' ? {} : JSON.parse(res.data.data)
+						if (this.$isApiSuccess(res)) {
+							let result = this.$getApiData(res) || {}
 							result.AvailabilityRate = result.AvailabilityRate ? result.AvailabilityRate *
 								100 : 0
 							result.PerformanceRate = result.PerformanceRate ? result.PerformanceRate *
@@ -875,8 +875,7 @@
 				return new Promise(resolve => {
 					this.$http.post("/api/PerfAnalysis/GetAreaPeriodKpi?beginDateTime=" + start + "&endDateTime=" +
 						end, JSON.stringify(this.AreaId)).then(res => {
-						let result = res.data.data == 'null' ? [] : JSON.parse(res.data
-							.data)
+						let result = this.$getApiData(res) || []
 						result.forEach(item => {
 							item.AvailabilityRate = item.AvailabilityRate ? item.AvailabilityRate *
 								100 : 0
@@ -905,9 +904,8 @@
 						timerPeriod = setTimeout(() => {
 							this.getAreaPeriodKpi()
 						}, this.$store.state.PeriodTime)
-						if (res.data.status == 200) {
-							let result = res.data.data == 'null' ? [] : JSON.parse(res.data
-								.data)
+						if (this.$isApiSuccess(res)) {
+							let result = this.$getApiData(res) || []
 							result.forEach(item => {
 								item.AvailabilityRate = item.AvailabilityRate ? item
 									.AvailabilityRate * 100 : 0
@@ -965,8 +963,8 @@
 						timerWorkOrder = setTimeout(() => {
 							this.getWorkOrders()
 						}, this.$store.state.WorkOrderTime)
-						if (res.data.status == 200) {
-							let result = JSON.parse(res.data.data).Collection
+						if (this.$isApiSuccess(res)) {
+							let result = this.$getApiData(res).Collection
 							this.WorkOrderList = result
 							result.forEach(item => {
 								let p = item.Qty == 0 ? 0 : parseFloat(((item.CpltQty / item.Qty) * 100)
@@ -1003,8 +1001,8 @@
 						timerAllWorkOrder = setTimeout(() => {
 							this.getAllWorkOrders()
 						}, this.$store.state.WorkOrderTime)
-						if (res.data.status == 200) {
-							let result = JSON.parse(res.data.data).Collection
+						if (this.$isApiSuccess(res)) {
+							let result = this.$getApiData(res).Collection
 							//今日在制
 							const todayStr = new Date().toISOString().split('T')[0];
 							let arr1 = result.filter(a => {
@@ -1086,8 +1084,8 @@
 				// this.$http
 				// 	.post(url)
 				// 	.then(res => {
-				// 		if (res.data.status == 200) {
-				// 			let result0 = JSON.parse(res.data.data)
+				// 		if (this.$isApiSuccess(res)) {
+				// 			let result0 = this.$getApiData(res)
 				// 			let dataList = result0.DailyOee
 				let arrX = []
 				let arrY = [60, 78, 62, 78, 80, 78, 74] //假数据

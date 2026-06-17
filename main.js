@@ -8,8 +8,9 @@ import headerBoard from '@/pages/boardPages/headerBoard.vue'
 import swiperNotice from '@/components/swiperNotice.vue'
 import moment from './common/js/moment.js'
 import {
-		errorMsg,getPathByFile,getPathByServerPath,getRandomInRange,
-	getDaysBetween,groupArr,getRandomColor,safeFormatNumber} from "@/common/js/tools.js";
+		errorMsg, getApiBody, isApiSuccess, getApiData,
+	getPathByFile, getPathByServerPath, getRandomInRange,
+	getDaysBetween, groupArr, getRandomColor, safeFormatNumber} from "@/common/js/tools.js";
 Vue.component('uniPopup', uniPopup)
 Vue.component('uniPopupMessage', uniPopupMessage)
 Vue.component('headerBoard', headerBoard)
@@ -22,6 +23,9 @@ Vue.prototype.$httpS = new Request()
 Vue.prototype.$httpCloud = new Request();
 Vue.prototype._i18n = i18n
 Vue.prototype.$errorMsg = errorMsg
+Vue.prototype.$getApiBody = getApiBody
+Vue.prototype.$isApiSuccess = isApiSuccess
+Vue.prototype.$getApiData = getApiData
 Vue.prototype.$getPathByFile = getPathByFile
 Vue.prototype.$getRandomInRange = getRandomInRange
 Vue.prototype.$getDaysBetween = getDaysBetween

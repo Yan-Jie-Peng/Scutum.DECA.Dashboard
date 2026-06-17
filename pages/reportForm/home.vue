@@ -478,19 +478,19 @@
 			},
 			getOwner() {
 				this.$http.get("/api/Enterprise/GetEnterprise").then(res => {
-					if (res.data.status == 200) {
+					if (this.$isApiSuccess(res)) {
 						// uni.showToast({
 						// 	icon: "none",
 						// 	title: "/api/owner/GetOwner成功"
 						// })
-						let result = JSON.parse(res.data.data)
+						let result = this.$getApiData(res)
 						result.OwnerLogo = result.EnterpriseLogo ? this.$getPathByServerPath(result
 								.EnterpriseLogo) : result.OwnerLogo ? this.$getPathByServerPath(result.OwnerLogo) :
 							""
 						this.OwnerInfo = result
 					} else {
 						this.type = "error";
-						this.message = this.$errorMsg(res.data)
+						this.message = this.$errorMsg(this.$getApiBody(res))
 						this.$refs.popup.open()
 					}
 				})
@@ -645,8 +645,8 @@
 				this.$http
 					.post('/Api/Dashboard/getList', JSON.stringify(sortFilter))
 					.then(res => {
-						if (res.data.status == 200) {
-							let result = JSON.parse(res.data.data).Collection
+						if (this.$isApiSuccess(res)) {
+							let result = this.$getApiData(res).Collection
 							let url;
 							if (result.length > 0) {
 								url = "/pages/reportForm/showBoard?id=" + id
@@ -658,7 +658,7 @@
 							})
 						} else {
 							this.type = "error";
-							this.message = this.$errorMsg(res.data)
+							this.message = this.$errorMsg(this.$getApiBody(res))
 							this.$refs.popup.open()
 						}
 					})
@@ -791,12 +791,12 @@
 				return new Promise((resolve, reject) => {
 					this.$http.get('/Api/User/Login?userCode=scutum' + "&&password=" + hex_md5("4006998382")).then(
 						res => {
-							if (res.data.status == 200) {
+							if (this.$isApiSuccess(res)) {
 								// uni.showToast({
 								// 	icon: "none",
 								// 	title: "/Api/User/Login成功"
 								// })
-								let result0 = JSON.parse(res.data.data)
+								let result0 = this.$getApiData(res)
 								uni.setStorageSync("UserID", result0.UserID);
 								uni.setStorageSync("UserCode", result0.UserCode);
 								uni.setStorageSync("UserName", result0.UserName);
@@ -840,7 +840,7 @@
 								})
 							} else {
 								this.type = "error";
-								this.message = res.data.message
+								this.message = this.$errorMsg(this.$getApiBody(res))
 								this.$refs.popup.open()
 								reject()
 							}
@@ -896,12 +896,12 @@
 				}];
 				sortFilter.filterConditions = filters;
 				this.$http.post("/api/SystemSubtitle/GetList", JSON.stringify(sortFilter)).then(res => {
-					if (res.data.status == 200) {
+					if (this.$isApiSuccess(res)) {
 						// uni.showToast({
 						// 	icon: "none",
 						// 	title: "/api/SystemSubtitle/GetList成功"
 						// })
-						let result = JSON.parse(res.data.data).Collection
+						let result = this.$getApiData(res).Collection
 						this.SystemSubtitleList = result
 						if (this.SystemSubtitleList.length > 1) {
 							let arr = this.SystemSubtitleList.map(a => {
@@ -954,8 +954,8 @@
 					this.$http
 						.post(url)
 						.then(res => {
-							if (res.data.status == 200) {
-								let result = JSON.parse(res.data.data)
+							if (this.$isApiSuccess(res)) {
+								let result = this.$getApiData(res)
 								if (result) {
 									if (moment().format("YYYY-MM-DD") > moment(result.EndDate).format("YYYY-MM-DD")) {
 										reject("授权已过期")
@@ -967,7 +967,7 @@
 									reject("暂无授权")
 								}
 							} else {
-								reject(this.$errorMsg(res.data))
+								reject(this.$errorMsg(this.$getApiBody(res)))
 							}
 						})
 						.catch(err => {

@@ -234,8 +234,8 @@ const store = new Vuex.Store({
 						// Identifier: accountCode,
 					},
 					success: (e0) => {
-						if (e0 && e0.data.status == 200) {
-							let result0 = JSON.parse(e0.data.data)
+						if (e0 && Vue.prototype.$isApiSuccess(e0)) {
+							let result0 = Vue.prototype.$getApiData(e0)
 							uni.setStorageSync("UserID", result0.UserID);
 							uni.setStorageSync("UserCode", result0.UserCode);
 							uni.setStorageSync("UserName", result0.UserName);
@@ -267,7 +267,7 @@ const store = new Vuex.Store({
 							// resolve()
 						} else {
 							Vue.prototype.$store.commit("clearLogin")
-							reject(e0.data)
+							reject(Vue.prototype.$getApiBody(e0))
 						}
 					},
 					fail: (res) => {
@@ -285,15 +285,15 @@ const store = new Vuex.Store({
 				Vue.prototype.$http
 					.post('/api/system/getLicenseInfo')
 					.then(res => {
-						if (res.data.status == 200) {
-							var result = JSON.parse(res.data.data);
-							if (res.data.data && JSON.parse(res.data.data).LicenseID) {
+						if (Vue.prototype.$isApiSuccess(res)) {
+							var result = Vue.prototype.$getApiData(res);
+							if (result && result.LicenseID) {
 								resolve()
 							} else {
 								reject(Vue.prototype.$t("Message.NOLicense"))
 							}
 						} else {
-							reject(Vue.prototype.$errorMsg(res.data))
+							reject(Vue.prototype.$errorMsg(Vue.prototype.$getApiBody(res)))
 						}
 					})
 					.catch(err => {
@@ -308,15 +308,14 @@ const store = new Vuex.Store({
 				Vue.prototype.$http
 					.get('/Api/FactoryModel/GetEnterprise', {})
 					.then(res => {
-						if (res.data.status == 200) {
-							var result = JSON.parse(res.data.data) != null ? JSON.parse(res.data
-								.data) : {
+						if (Vue.prototype.$isApiSuccess(res)) {
+							var result = Vue.prototype.$getApiData(res) || {
 								EnterpriseCode: ""
 							};
 							Vue.prototype.$store.commit("setOwnerCode", result.EnterpriseCode)
 							resolve(result.EnterpriseCode)
 						} else {
-							reject(Vue.prototype.$errorMsg(res.data))
+							reject(Vue.prototype.$errorMsg(Vue.prototype.$getApiBody(res)))
 						}
 					})
 					.catch(err => {

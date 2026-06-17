@@ -120,8 +120,8 @@ export default {
     getData(start, end) {
 
       this.$http.post("/api/AndonReport/GetTypeStatistics", '{}').then(res => {
-        if (res.data.status == 200) {
-          let result = JSON.parse(res.data.data)
+        if (this.$isApiSuccess(res)) {
+          let result = this.$getApiData(res)
           let list = result
           let arr = []
           // list = [{ ///假数据
@@ -169,7 +169,7 @@ export default {
         } else {
           this.type = "error";
           var _selft = this;
-          this.message = this.$errorMsg(res.data)
+          this.message = this.$errorMsg(this.$getApiBody(res))
           _selft.$refs.popup.open()
         }
       })

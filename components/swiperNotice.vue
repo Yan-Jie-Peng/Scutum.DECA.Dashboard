@@ -75,8 +75,8 @@
 					}];
 					sortFilter.filterConditions = filters;
 					this.$http.post("/api/dashboard/GetSubtitleList", JSON.stringify(sortFilter)).then(res => {
-						if (res.data.status == 200) {
-							let result = JSON.parse(res.data.data).Collection
+						if (this.$isApiSuccess(res)) {
+							let result = this.$getApiData(res).Collection
 							this.SystemSubtitleList = result
 							if (this.SystemSubtitleList.length > 0) {
 								this.$nextTick(function(){

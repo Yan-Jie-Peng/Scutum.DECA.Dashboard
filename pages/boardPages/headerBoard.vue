@@ -128,8 +128,8 @@
 		},
 		mounted() {
 			this.$http.post("/api/Server/GetNow").then(res => {
-				if (res.data.status == 200) {
-					let result = JSON.parse(res.data.data)
+				if (this.$isApiSuccess(res)) {
+					let result = this.$getApiData(res)
 					let resultTime = this.$moment(result).format("YYYY-MM-DD HH:mm:ss")
 					this.currentServerTime = resultTime
 					this.startClock();
