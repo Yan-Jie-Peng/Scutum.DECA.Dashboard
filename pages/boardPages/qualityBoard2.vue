@@ -528,31 +528,31 @@
 							return
 						} else {
 							let AreaChongYa = list.find(a => { //冲压
-								return a.AreaCode == '35110100-1'
+								return a.AreaCode == '35110100'
 							})
 							if (AreaChongYa) {
 								this.getAreaPeriodKpi(AreaChongYa.AreaId, '冲压')
 							}
 							let AreaWuJin = list.find(a => { //五金
-								return a.AreaCode == '35110300-1'
+								return a.AreaCode == '35110300'
 							})
 							if (AreaWuJin) {
 								this.getAreaPeriodKpi(AreaWuJin.AreaId, '五金')
 							}
 							let AreaZhuSu = list.find(a => { //注塑
-								return a.AreaCode == '35110200-1'
+								return a.AreaCode == '35110200'
 							})
 							if (AreaZhuSu) {
 								this.getAreaPeriodKpi(AreaZhuSu.AreaId, '注塑')
 							}
 							let AreaZuZhuang = list.find(a => { //自动化组装
-								return a.AreaCode == '35110000-3'
+								return a.AreaCode == '35110001'
 							})
 							if (AreaZuZhuang) {
 								this.getAreaPeriodKpi(AreaZuZhuang.AreaId, '组装')
 							}
 							let AreaShouGong = list.find(a => { //手工线
-								return a.AreaCode == '35110000-1'
+								return a.AreaCode == '35110000'
 							})
 							if (AreaShouGong) {
 								this.getAreaPeriodKpi(AreaShouGong.AreaId, '手工线')

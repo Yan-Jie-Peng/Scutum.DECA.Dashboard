@@ -31,7 +31,9 @@
 							<radio-group>
 								<label class="radio" tabindex="0" @click="radioChange2('plan')">
 									<radio class="radio-btn" value="plan" :checked="formData.PageType == 'plan'"
-										tabindex="0" /><span style="margin-left:34px">计划看板</span>
+										tabindex="0" />
+										<!-- 1-1F-P001 -->
+										<span style="margin-left:34px">计划看板 </span>
 								</label>
 								<label class="radio" tabindex="0" @click="radioChange2('quality')">
 									<radio class="radio-btn" value="quality" :checked="formData.PageType == 'quality'"
@@ -257,7 +259,7 @@
 			})
 			// #endif
 			//#ifndef APP-PLUS
-			this.currentVersion="1.2.0617"
+			this.currentVersion="1.2.0706"
 			this.showPop0 = false
 			if (uni.getStorageSync("ConfigHttpIP")) {
 				this.login().then(() => {})
@@ -390,21 +392,21 @@
 							url = "/pages/boardPages/qualityBoard2";
 							break;
 							//冲压五金加工总览
-						case "ChongYaWuJinTotal":
+						case "ChongYaWuJinTotal"://冲压五金加工
 							url =
-								"/pages/boardPages/OverviewBoard?name=ChongYaWuJinTotal&&AreaCode=35110100-1,35110300-1";
+								"/pages/boardPages/OverviewBoard?name=ChongYaWuJinTotal&&AreaCode=35110000,35110300";
 							break;
 						case "ZhuSuTotal":
-							url = "/pages/boardPages/OverviewBoard?name=ZhuSuTotal&&AreaCode=35110200-1";
+							url = "/pages/boardPages/OverviewBoard?name=ZhuSuTotal&&AreaCode=35110200";
 							break;
 						case "ZiDongTotal":
-							url = "/pages/boardPages/OverviewBoard?name=ZiDongTotal&&AreaCode=35110000-3";
+							url = "/pages/boardPages/OverviewBoard?name=ZiDongTotal&&AreaCode=35110001";
 							break;
 						case "ShouGongZiDongTotal": //手工自动总览
-							url = "/pages/boardPages/OverviewBoard?name=ShouGongZiDongTotal&&AreaCode=35110000-2";
+							url = "/pages/boardPages/OverviewBoard?name=ShouGongZiDongTotal&&AreaCode=35110001";
 							break;
 						case "ShouGongTotal": //手工总览
-							url = "/pages/boardPages/OverviewBoard?name=ShouGongTotal&&AreaCode=35110000-1";
+							url = "/pages/boardPages/OverviewBoard?name=ShouGongTotal&&AreaCode=35110000";
 							break;
 						case "KaiGuanTotal":
 							url = "/pages/boardPages/OverviewBoard?name=KaiGuanTotal&&AreaCode=35110002-1";
@@ -414,29 +416,29 @@
 							break;
 							//详情-设备   
 						case "ChongYaDevice":
-							url = "/pages/boardPages/deviceBoard2?name=ChongYaDevice&AreaCode=35110100-1";
+							url = "/pages/boardPages/deviceBoard2?name=ChongYaDevice&AreaCode=35110000";
 							break;
 						case "GongYaDevice":
-							url = "/pages/boardPages/deviceBoard2?name=GongYaDevice&AreaCode=35110300-1";
+							url = "/pages/boardPages/deviceBoard2?name=GongYaDevice&AreaCode=35110300";
 							break;
 						case "GongYaChongYaDevice":
 							url =
-								"/pages/boardPages/deviceBoard2?name=GongYaChongYaDevice&AreaCode=35110100-1,35110300-1";
+								"/pages/boardPages/deviceBoard2?name=GongYaChongYaDevice&AreaCode=35110000,35110300";
 							break;
 						case "ZhuSuDevice":
-							url = "/pages/boardPages/deviceBoard2?name=ZhuSuDevice&&AreaCode=35110200-1";
+							url = "/pages/boardPages/deviceBoard2?name=ZhuSuDevice&&AreaCode=35110200";
 							break;
 							//详情-生产    
 						case "ZiDongProduct":
-							url = "/pages/boardPages/productBoard2?name=ZiDongProduct&&AreaCode=35110000-3";
+							url = "/pages/boardPages/productBoard2?name=ZiDongProduct&&AreaCode=35110001";
 							break;
 						case "ShouGongZiDongProduct":
 							url =
-								"/pages/boardPages/productBoard2?name=ShouGongZiDongProduct&&AreaCode=35110000-2";
+								"/pages/boardPages/productBoard2?name=ShouGongZiDongProduct&&AreaCode=35110001";
 							break;
 						case "ShouGongProduct":
 							url =
-								"/pages/boardPages/productBoard2?name=ShouGongProduct&&AreaCode=35110000-1";
+								"/pages/boardPages/productBoard2?name=ShouGongProduct&&AreaCode=35110000";
 							break;
 						case "KaiGuanProduct":
 							url = "/pages/boardPages/productBoard2?name=KaiGuanProduct&&AreaCode=35110002-1";

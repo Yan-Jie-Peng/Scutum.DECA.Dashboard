@@ -52,7 +52,7 @@
 			headName() {
 				switch (this.boardName) {
 					case "plan": {
-						return "计划看板";
+						return "计划看板 1-1F-P001";
 						break;
 					}
 					case "quality": {
