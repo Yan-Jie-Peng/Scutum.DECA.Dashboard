@@ -394,7 +394,7 @@
 							//冲压五金加工总览
 						case "ChongYaWuJinTotal"://冲压五金加工
 							url =
-								"/pages/boardPages/OverviewBoard?name=ChongYaWuJinTotal&&AreaCode=35110000,35110300";
+								"/pages/boardPages/OverviewBoard?name=ChongYaWuJinTotal&&AreaCode=35110100,35110300";
 							break;
 						case "ZhuSuTotal":
 							url = "/pages/boardPages/OverviewBoard?name=ZhuSuTotal&&AreaCode=35110200";
@@ -416,7 +416,7 @@
 							break;
 							//详情-设备   
 						case "ChongYaDevice":
-							url = "/pages/boardPages/deviceBoard2?name=ChongYaDevice&AreaCode=35110000";
+							url = "/pages/boardPages/deviceBoard2?name=ChongYaDevice&AreaCode=35110100";
 							break;
 						case "GongYaDevice":
 							url = "/pages/boardPages/deviceBoard2?name=GongYaDevice&AreaCode=35110300";
