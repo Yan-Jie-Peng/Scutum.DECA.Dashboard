@@ -259,7 +259,7 @@
 			})
 			// #endif
 			//#ifndef APP-PLUS
-			this.currentVersion="1.2.0706"
+			this.currentVersion="1.2.0721"
 			this.showPop0 = false
 			if (uni.getStorageSync("ConfigHttpIP")) {
 				this.login().then(() => {})
@@ -421,9 +421,9 @@
 						case "GongYaDevice":
 							url = "/pages/boardPages/deviceBoard2?name=GongYaDevice&AreaCode=35110300";
 							break;
-						case "GongYaChongYaDevice":
+						case "GongYaChongYaDevice":////冲压五金加工详情
 							url =
-								"/pages/boardPages/deviceBoard2?name=GongYaChongYaDevice&AreaCode=35110000,35110300";
+								"/pages/boardPages/deviceBoard2?name=GongYaChongYaDevice&AreaCode=35110100,35110300";
 							break;
 						case "ZhuSuDevice":
 							url = "/pages/boardPages/deviceBoard2?name=ZhuSuDevice&&AreaCode=35110200";
