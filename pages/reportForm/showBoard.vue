@@ -394,39 +394,39 @@
 							//冲压五金加工总览
 						case "ChongYaWuJinTotal"://冲压五金加工
 							url =
-								"/pages/boardPages/OverviewBoard?name=ChongYaWuJinTotal&&AreaCode=35110100,35110300";
+								"/pages/boardPages/OverviewBoard3?name=ChongYaWuJinTotal&&AreaCode=35110100,35110300";
 							break;
 						case "ZhuSuTotal":
-							url = "/pages/boardPages/OverviewBoard?name=ZhuSuTotal&&AreaCode=35110200";
+							url = "/pages/boardPages/OverviewBoard3?name=ZhuSuTotal&&AreaCode=35110200";
 							break;
 						case "ZiDongTotal":
-							url = "/pages/boardPages/OverviewBoard?name=ZiDongTotal&&AreaCode=35110001";
+							url = "/pages/boardPages/OverviewBoard3?name=ZiDongTotal&&AreaCode=35110001";
 							break;
 						case "ShouGongZiDongTotal": //手工自动总览
-							url = "/pages/boardPages/OverviewBoard?name=ShouGongZiDongTotal&&AreaCode=35110001";
+							url = "/pages/boardPages/OverviewBoard3?name=ShouGongZiDongTotal&&AreaCode=35110001";
 							break;
 						case "ShouGongTotal": //手工总览
-							url = "/pages/boardPages/OverviewBoard?name=ShouGongTotal&&AreaCode=35110000";
+							url = "/pages/boardPages/OverviewBoard3?name=ShouGongTotal&&AreaCode=35110000";
 							break;
 						case "KaiGuanTotal":
-							url = "/pages/boardPages/OverviewBoard?name=KaiGuanTotal&&AreaCode=35110002-1";
+							url = "/pages/boardPages/OverviewBoard3?name=KaiGuanTotal&&AreaCode=35110002-1";
 							break;
 						case "GuiDaoTotal":
-							url = "/pages/boardPages/OverviewBoard?name=GuiDaoTotal&AreaCode=35110002-2";
+							url = "/pages/boardPages/OverviewBoard3?name=GuiDaoTotal&AreaCode=35110002-2";
 							break;
 							//详情-设备   
 						case "ChongYaDevice":
-							url = "/pages/boardPages/deviceBoard2?name=ChongYaDevice&AreaCode=35110100";
+							url = "/pages/boardPages/deviceBoard3?name=ChongYaDevice&AreaCode=35110100";
 							break;
 						case "GongYaDevice":
-							url = "/pages/boardPages/deviceBoard2?name=GongYaDevice&AreaCode=35110300";
+							url = "/pages/boardPages/deviceBoard3?name=GongYaDevice&AreaCode=35110300";
 							break;
 						case "GongYaChongYaDevice":////冲压五金加工详情
 							url =
-								"/pages/boardPages/deviceBoard2?name=GongYaChongYaDevice&AreaCode=35110100,35110300";
+								"/pages/boardPages/deviceBoard3?name=GongYaChongYaDevice&AreaCode=35110100,35110300";
 							break;
 						case "ZhuSuDevice":
-							url = "/pages/boardPages/deviceBoard2?name=ZhuSuDevice&&AreaCode=35110200";
+							url = "/pages/boardPages/deviceBoard3?name=ZhuSuDevice&&AreaCode=35110200";
 							break;
 							//详情-生产    
 						case "ZiDongProduct":
