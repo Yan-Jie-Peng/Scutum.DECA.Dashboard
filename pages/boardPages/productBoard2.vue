@@ -78,17 +78,17 @@
 							<view class="kpi-value" style="margin-top: 50px;height: calc(100% - 50px);">
 								<view class="table-out" style="height: 100%;padding: 4px 0 0 0;">
 									<view class='table-head'>
-										<view class='table-col' style="flex:1">工单号</view>
+										<view class='table-col' style="flex:1">ERP工单号</view>
 										<view class='table-col' style="flex:2">产品编码</view>
 										<view class='table-col' style="flex:3;">产品名称</view>
-										<view class='table-col' style="flex:1">数量</view>
+										<view class='table-col' style="flex:0.6">数量</view>
 										<view class='table-col' style="flex:1">状态</view>
 										<view class='table-col' style="flex:1">生产中心</view>
 										<!-- <view class='table-col' style="flex:1">模具</view> -->
 									</view>
 									<view class="table-body" v-show="displayList.length>0">
 										<view class="table-row" v-for="item,index in displayList" :key="index">
-											<view class="table-col" style="flex:1">{{item.WorkOrderNo}}</view>
+											<view class="table-col" style="flex:1">{{item.MfgOrderNo}}</view>
 											<view class="table-col" style="flex:2;;display: block;">
 												<view
 													style="text-align: left;padding: 0 30px;box-sizing: border-box;overflow: hidden;text-overflow: ellipsis;white-space: nowrap;">
@@ -101,11 +101,9 @@
 													{{item.ProductName}}
 												</view>
 											</view>
-											<view class="table-col" style="flex:1">{{$safeFormatNumber(item.Qty,0)}}</view>
+											<view class="table-col table-col-right" style="flex:0.6">{{$safeFormatNumber(item.Qty,0)}}</view>
 											<view class="table-col" style="flex:1">
-												<view :class="'status-name status-'+item.statusColor">
-													{{item.WorkOrderStatus==200?'待生产':item.WorkOrderStatus==210?'生产中':item.WorkOrderStatus==220?'暂停中':''}}
-												</view>
+												<text class="status-text" :style="{color: item.statusColor}">{{item.statusName}}</text>
 											</view>
 											<view class="table-col" style="flex:1">{{item.WorkCenterName}}</view>
 											<!-- <view class="table-col" style="flex:1">M000{{index+1}}</view> -->
@@ -1740,89 +1738,78 @@
 				});
 			},
 
+			getWorkOrderStatusMeta(status) {
+				const dark = this.currentSkin == 1
+				const map = {
+					100: {
+						name: '等待中',
+						color: dark ? '#ff9a3c' : '#d97706'
+					},
+					200: {
+						name: '待生产',
+						color: dark ? '#c4a0ff' : '#7c3aed'
+					},
+					210: {
+						name: '进行中',
+						color: dark ? '#4ade80' : '#059669'
+					},
+					220: {
+						name: '已挂起',
+						color: dark ? '#facc15' : '#ca8a04'
+					},
+					300: {
+						name: '已关闭',
+						color: dark ? '#a3a3a3' : '#6b7280'
+					}
+				}
+				return map[status] || {
+					name: '-',
+					color: dark ? '#a3a3a3' : '#6b7280'
+				}
+			},
 			getWorkOrders(n) {
-				// this.WorkOrderList=[{
-				// 	WorkOrderNo:"W0202605221022",
-				// 	ProductCode:"C1S01-T21KYHG01",
-				// 	ProductName:"C1S照光按鈕IP40保持長方高背24V黄色鍍金2接點+燈腳",
-				// },{
-				// 	WorkOrderNo:"W0202605221022",
-				// 	ProductCode:"A20-E10P/035",
-				// 	ProductName:"A20單接點塊1N0蓝色",
-				// },{
-				// 	WorkOrderNo:"W0202605221022",
-				// 	ProductCode:"A20-E10P/035",
-				// 	ProductName:"A20單接點塊1N0蓝色",
-				// },{
-				// 	WorkOrderNo:"W0202605221022",
-				// 	ProductCode:"A20-E10P/035",
-				// 	ProductName:"A20單接點塊1N0蓝色",
-				// },{
-				// 	WorkOrderNo:"W0202605221022",
-				// 	ProductCode:"A20-E10P/035",
-				// 	ProductName:"A20單接點塊1N0蓝色",
-				// },{
-				// 	WorkOrderNo:"W0202605221022",
-				// 	ProductCode:"A20-E10P/035",
-				// 	ProductName:"A20單接點塊1N0蓝色",
-				// },{
-				// 	WorkOrderNo:"W0202605221022",
-				// 	ProductCode:"A20-E10P/035",
-				// 	ProductName:"A20單接點塊1N0蓝色",
-				// },{
-				// 	WorkOrderNo:"W0202605221022",
-				// 	ProductCode:"A20-E10P/035",
-				// 	ProductName:"A20單接點塊1N0蓝色",
-				// },{
-				// 	WorkOrderNo:"W0202605221022",
-				// 	ProductCode:"A20-E10P/035",
-				// 	ProductName:"A20單接點塊1N0蓝色",
-				// },{
-				// 	WorkOrderNo:"W0202605221022",
-				// 	ProductCode:"A20-E10P/035",
-				// 	ProductName:"A20單接點塊1N0蓝色",
-				// }]
-				var sortFilter = {};
-				var filters = [];
-				filters.push({
-					FieldName: 'AreaId',
-					FieldValues: this.AreaId,
-					Operator: 'or'
-				});
-				filters.push({
-					FieldName: 'WorkOrderStatus',
-					FieldValues: [200, 210, 220],
-					Operator: 'Or'
-				});
-				sortFilter.FilterConditions = filters;
+				if (!this.AreaId || (Array.isArray(this.AreaId) && this.AreaId.length == 0)) {
+					return
+				}
+				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : [this.AreaId]
+				const sortFilter = {
+					FilterConditions: [{
+						FieldName: 'WorkOrderStatus',
+						FieldValues: [200, 210, 220],
+						Operator: 'Or'
+					}]
+				}
+				const scheduleNext = () => {
+					if (timerWorkOrder) {
+						clearTimeout(timerWorkOrder)
+					}
+					timerWorkOrder = setTimeout(() => {
+						this.getWorkOrders()
+					}, this.$store.state.WorkOrderTime)
+				}
 				this.$http
-					.post('/api/OrderMgmt/GetWorkOrderList', JSON.stringify(sortFilter))
+					.post('/api/DataViz/GetAreaWorkOrderOverview?areaIds=' + areaIds.join(','), JSON.stringify(
+						sortFilter))
 					.then(res => {
-						if (timerWorkOrder) {
-							clearTimeout(timerWorkOrder)
+						scheduleNext()
+						if (!this.$isApiSuccess(res)) {
+							return
 						}
-						timerWorkOrder = setTimeout(() => {
-							this.getWorkOrders()
-						}, this.$store.state.WorkOrderTime)
-						if (this.$isApiSuccess(res)) {
-							let result = this.$getApiData(res).Collection
-							this.WorkOrderList = result
-							result.forEach(item => {
-								let p = item.Qty == 0 ? 0 : parseFloat(((item.CpltQty / item.Qty) * 100)
-									.toFixed(0))
-								this.$set(item, 'Percent', p)
-								if (item.WorkOrderStatus == 200) {
-									this.$set(item, 'statusColor', 'blue')
-								} else if (item.WorkOrderStatus == 210) {
-									this.$set(item, 'statusColor', 'green')
-								} else if (item.WorkOrderStatus == 220) {
-									this.$set(item, 'statusColor', 'orange')
-								}
-							})
-							if (n == 1) {
-								this.startRolling();
-							}
+						let result = this.$getApiData(res).Collection || []
+						result.forEach(item => {
+							const cplt = item.OutputQty != null ? item.OutputQty : (item.CpltQty || 0)
+							const p = item.Qty == 0 ? 0 : parseFloat(((cplt / item.Qty) * 100).toFixed(0))
+							this.$set(item, 'Percent', p)
+							const statusMeta = this.getWorkOrderStatusMeta(item.WorkOrderStatus)
+							this.$set(item, 'statusName', statusMeta.name)
+							this.$set(item, 'statusColor', statusMeta.color)
+						})
+						this.WorkOrderList = result
+						if (n == 1) {
+							this.startRolling();
 						}
+					}).catch(() => {
+						scheduleNext()
 					})
 			},
 
@@ -1975,26 +1962,23 @@
 		text-overflow: ellipsis;
 	}
 
-	.status-name {
-		padding: 0px 6px;
-		border-radius: 4px;
-		font-size: 15px;
-		height: 26px;
-		width: 45px;
-		line-height: 28px;
-		color: #fff;
+	.table-head .table-col {
+		justify-content: center;
+		text-align: center;
+		padding-left: 0;
+		padding-right: 0;
 	}
 
-	.status-blue {
-		background-color: #7a5fee;
+	.status-text {
+		font-size: 16px;
+		font-weight: 600;
 	}
 
-	.status-green {
-		background-color: #30c177;
-	}
-
-	.status-orange {
-		background-color: #fe9d3e;
+	.table-col-right {
+		justify-content: flex-end;
+		text-align: right;
+		padding-right: 10px;
+		box-sizing: border-box;
 	}
 
 	>>>.uni-progress {

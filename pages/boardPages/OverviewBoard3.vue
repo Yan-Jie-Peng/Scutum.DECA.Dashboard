@@ -115,26 +115,26 @@
 							<view class='table-head'>
 								<view class='table-col' style="flex:1.2">ERP工单号</view>
 								<view class='table-col' style="flex:1.2">产品</view>
-								<view class='table-col' style="flex:0.8">状态</view>
-								<view class='table-col' style="flex:0.7">设备</view>
-								<view class='table-col' style="flex:1.1">计划开始</view>
-								<view class='table-col' style="flex:1.1">计划完成</view>
-								<view class='table-col' style="flex:1.1">预计完成</view>
+								<view class='table-col' style="flex:0.6">状态</view>
+								<view class='table-col' style="flex:1.4">设备</view>
+								<view class='table-col' style="flex:0.8">计划开始</view>
+								<view class='table-col' style="flex:0.8">计划完成</view>
+								<view class='table-col' style="flex:0.8">预计完成</view>
 								<view class='table-col' style="flex:1">性能</view>
 								<view class='table-col' style="flex:1">质量</view>
-								<view class='table-col' style="flex:1.5">产量</view>
+								<view class='table-col' style="flex:1.3">产量</view>
 							</view>
 							<view class="table-body" v-show="displayList.length>0">
 								<view class="table-row" v-for="(item,index) in displayList" :key="index">
-									<view class="table-col" style="flex:1.2">{{item.MfgOrderNo}}</view>
-									<view class="table-col" style="flex:1.2;display:block;">{{item.ProductCode}}</view>
-									<view class="table-col" style="flex:0.8">
+									<view class="table-col table-col-left" style="flex:1.2">{{item.MfgOrderNo}}</view>
+									<view class="table-col table-col-left" style="flex:1.2;display:block;">{{item.ProductCode}}</view>
+									<view class="table-col" style="flex:0.6">
 										<text class="status-text" :style="{color: item.statusColor}">{{item.statusName}}</text>
 									</view>
-									<view class="table-col" style="flex:0.7">{{item.WorkCenterCode || item.WorkCenterName}}</view>
-									<view class="table-col" style="flex:1.1">{{fmtShort(item.PlanStartAt)}}</view>
-									<view class="table-col" style="flex:1.1">{{fmtShort(item.PlanEndAt)}}</view>
-									<view class="table-col" style="flex:1.1">
+									<view class="table-col" style="flex:1.4">{{item.WorkCenterName}}</view>
+									<view class="table-col" style="flex:0.8">{{fmtShort(item.PlanStartAt)}}</view>
+									<view class="table-col" style="flex:0.8">{{fmtShort(item.PlanEndAt)}}</view>
+									<view class="table-col" style="flex:0.8">
 										<view :class="['cell-tag', item.isEstOverdue ? 'cell-tag-overdue' : '']">
 											{{fmtShort(item.EstCompleteAt)}}
 										</view>
@@ -145,7 +145,7 @@
 									<view class="table-col" style="flex:1">
 										<view :class="['cell-tag', 'cell-tag-metric', item.qualityLevel]">{{item.qualityText}}</view>
 									</view>
-									<view class="table-col yield-col" style="flex:1.5;">
+									<view class="table-col yield-col" style="flex:1.3;">
 										<view class="yield-bar-wrap">
 											<view class="yield-bar-bg">
 												<view class="yield-bar-fill" :style="{width: (item.Percent || 0) + '%'}"></view>
@@ -493,7 +493,6 @@
 								return a.AreaId
 							})
 							this.getAreaDailyKpi()
-							this.getAreaPeriodKpi()
 							this.getDevices()
 							this.getWorkOrders(1)
 						}
@@ -600,44 +599,11 @@
 				})
 			},
 			getAreaDailyKpi() {
-				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : (this.AreaId ? [this.AreaId] : [])
-				if (!areaIds.length) {
-					return
-				}
-				const today = this.$moment().format('YYYY-MM-DD')
-				const weekStart = this.$moment().startOf('week').format('YYYY-MM-DD')
-				const map = this.kpiCodeMap || {}
-				const fields = [{
-						field: 'Ope',
-						code: map.Ope
-					},
-					{
-						field: 'AvailabilityRate',
-						code: map.AvailabilityRate
-					},
-					{
-						field: 'QualityRate',
-						code: map.QualityRate
-					},
-					{
-						field: 'AttainmentRate',
-						code: map.AttainmentRate
-					}
-				]
-				const scheduleNext = () => {
-					if (timerDaily) {
-						clearTimeout(timerDaily)
-					}
-					timerDaily = setTimeout(() => {
-						this.getAreaDailyKpi()
-					}, this.$store.state.dailyTime)
-				}
-				Promise.all(fields.map(item => this.loadKpiByCode(item.field, item.code, areaIds, today, weekStart)))
-					.then(() => {
-						scheduleNext()
-					}).catch(() => {
-						scheduleNext()
-					})
+				// TODO: 左侧 KPI 暂用假数据（95~98），有 IndicatorCode 后恢复接口拉取
+				this.applyKpiTrend('Ope', 96.5, 95.8)
+				this.applyKpiTrend('AvailabilityRate', 97.2, 96.4)
+				this.applyKpiTrend('QualityRate', 98.0, 97.1)
+				this.applyKpiTrend('AttainmentRate', 95.6, 96.2)
 			},
 			//近7日-曲线图
 			getAreaPeriodKpi() {
@@ -712,7 +678,8 @@
 									dataY_Performance.push(0)
 								}
 							})
-							//良品率趋势
+							// 良品率趋势暂用假数据（95~99）
+							dataY_good = [96.2, 97.5, 95.8, 98.1, 97.0, 98.6, 96.9]
 							if (this.charts.goodRate) {
 								this.charts.goodRate.setOption({
 									xAxis: {
@@ -723,7 +690,9 @@
 									}]
 								});
 							}
-							//产量趋势
+							// 产量趋势暂用假数据（6000~9000）
+							dataY_RealQty = [7200, 8500, 6800, 8900, 7600, 8300, 7950]
+							dataY_PlanQty = [7500, 8200, 7500, 8500, 8000, 8000, 7800]
 							this.getOutputData(dataX1, dataY_RealQty, dataY_PlanQty)
 
 						}
@@ -747,32 +716,24 @@
 						this.getDevices()
 					}, this.$store.state.EqTime)
 				}
-				Promise.all(areaIds.map(areaId =>
-					this.$http.get('/api/DataViz/GetAreaWorkCenterOverview?areaId=' + areaId)
-				)).then(resList => {
-					scheduleNext()
-					let result = []
-					resList.forEach(res => {
-						if (this.$isApiSuccess(res)) {
-							result = result.concat(this.$getApiData(res) || [])
+				const areaIdsParam = areaIds.join(',')
+				this.$http.post('/api/DataViz/GetAreaWorkCenterOverview?areaIds=' + areaIdsParam, '{}')
+					.then(res => {
+						scheduleNext()
+						if (!this.$isApiSuccess(res)) {
+							return
 						}
+						const result = this.$getApiData(res) || []
+						// 3010 待机;3020 生产;3030 故障;3040 未开机;3050 调试;3060 计划内
+						this.state_3010_len = result.filter(a => a.EqStatus == 3010).length
+						this.state_3020_len = result.filter(a => a.EqStatus == 3020).length
+						this.state_3030_len = result.filter(a => a.EqStatus == 3030).length
+						this.state_3040_len = result.filter(a => a.EqStatus == 3040).length
+						this.state_3050_len = result.filter(a => a.EqStatus == 3050).length
+						this.state_3060_len = result.filter(a => a.EqStatus == 3060).length
+					}).catch(() => {
+						scheduleNext()
 					})
-					const uniqMap = {}
-					result.forEach(item => {
-						uniqMap[item.WorkCenterId] = item
-					})
-					result = Object.keys(uniqMap).map(key => uniqMap[key])
-
-					// 3010 待机;3020 生产;3030 故障;3040 未开机;3050 调试;3060 计划内
-					this.state_3010_len = result.filter(a => a.EqStatus == 3010).length
-					this.state_3020_len = result.filter(a => a.EqStatus == 3020).length
-					this.state_3030_len = result.filter(a => a.EqStatus == 3030).length
-					this.state_3040_len = result.filter(a => a.EqStatus == 3040).length
-					this.state_3050_len = result.filter(a => a.EqStatus == 3050).length
-					this.state_3060_len = result.filter(a => a.EqStatus == 3060).length
-				}).catch(() => {
-					scheduleNext()
-				})
 			},
 			fmtShort(dt) {
 				if (!dt) {
@@ -781,31 +742,32 @@
 				return this.$moment(dt).format('MM-DD HH:mm')
 			},
 			getWorkOrderStatusMeta(status) {
+				const dark = this.currentSkin == 1
 				const map = {
 					100: {
 						name: '等待中',
-						color: '#ef8a22'
+						color: dark ? '#ff9a3c' : '#d97706'
 					},
 					200: {
 						name: '待生产',
-						color: '#aa76e3'
+						color: dark ? '#c4a0ff' : '#7c3aed'
 					},
 					210: {
 						name: '进行中',
-						color: '#32ce7b'
+						color: dark ? '#4ade80' : '#059669'
 					},
 					220: {
 						name: '已挂起',
-						color: '#efd325'
+						color: dark ? '#facc15' : '#ca8a04'
 					},
 					300: {
 						name: '已关闭',
-						color: '#8c8c8c'
+						color: dark ? '#a3a3a3' : '#6b7280'
 					}
 				}
 				return map[status] || {
 					name: '-',
-					color: '#8c8c8c'
+					color: dark ? '#a3a3a3' : '#6b7280'
 				}
 			},
 			getRatioLevel(actual, base) {
@@ -839,8 +801,8 @@
 				const theoryUph = item.StdUph != null && item.StdUph !== '' ? item.StdUph : item.TheoryUph
 				const hasPerf = actualUph !== undefined && actualUph !== null && actualUph !== '' &&
 					theoryUph !== undefined && theoryUph !== null && theoryUph !== ''
-				this.$set(item, 'perfText', hasPerf ? (this.$safeFormatNumber(actualUph, 0) + '/' + this
-					.$safeFormatNumber(theoryUph, 0)) : '-/-')
+				this.$set(item, 'perfText', hasPerf ? (this.$safeFormatNumber(actualUph, 0) + ' / ' + this
+					.$safeFormatNumber(theoryUph, 0)) : '- / -')
 				this.$set(item, 'perfLevel', hasPerf ? this.getRatioLevel(Number(actualUph), Number(theoryUph)) :
 					'cell-tag-gray')
 
@@ -850,10 +812,10 @@
 					.CpltBadQty || 0)))
 				const planQty = Number(item.Qty || 0)
 				this.$set(item, 'ReportQty', reportQty)
-				this.$set(item, 'qualityText', this.$safeFormatNumber(goodQty, 0) + '/' + this.$safeFormatNumber(
+				this.$set(item, 'qualityText', this.$safeFormatNumber(goodQty, 0) + ' / ' + this.$safeFormatNumber(
 					reportQty, 0))
 				this.$set(item, 'qualityLevel', this.getRatioLevel(goodQty, reportQty))
-				this.$set(item, 'yieldText', this.$safeFormatNumber(reportQty, 0) + '/' + this.$safeFormatNumber(
+				this.$set(item, 'yieldText', this.$safeFormatNumber(reportQty, 0) + ' / ' + this.$safeFormatNumber(
 					planQty, 0))
 
 				const percent = planQty == 0 ? 0 : Math.min(100, parseFloat(((reportQty / planQty) * 100).toFixed(0)))
@@ -879,38 +841,33 @@
 						this.getWorkOrders()
 					}, this.$store.state.WorkOrderTime)
 				}
-				Promise.all(areaIds.map(areaId =>
-					this.$http.post('/api/DataViz/GetAreaWorkOrderOverview?areaId=' + areaId, JSON.stringify(
+				const areaIdsParam = areaIds.join(',')
+				this.$http
+					.post('/api/DataViz/GetAreaWorkOrderOverview?areaIds=' + areaIdsParam, JSON.stringify(
 						sortFilter))
-				)).then(resList => {
-					scheduleNext()
-					let result = []
-					resList.forEach(res => {
-						if (this.$isApiSuccess(res)) {
-							const collection = this.$getApiData(res).Collection || []
-							result = result.concat(collection)
+					.then(res => {
+						uni.hideLoading()
+						scheduleNext()
+						if (!this.$isApiSuccess(res)) {
+							return
 						}
-					})
-					const uniqMap = {}
-					result.forEach(item => {
-						uniqMap[item.WorkOrderId] = item
-					})
-					result = Object.keys(uniqMap).map(key => uniqMap[key])
-					result.forEach(item => {
-						this.enrichWorkOrder(item)
-					})
-					this.WorkOrderList = result
+						let result = this.$getApiData(res).Collection || []
+						result.forEach(item => {
+							this.enrichWorkOrder(item)
+						})
+						this.WorkOrderList = result
 
-					this.WaitingNum = result.filter(a => a.WorkOrderStatus == 200).length
-					this.RunningNum = result.filter(a => a.WorkOrderStatus == 210).length
-					this.SuspendNum = result.filter(a => a.WorkOrderStatus == 220).length
-					this.FinishNum = 0
-					if (n == 1) {
-						this.startRolling();
-					}
-				}).catch(() => {
-					scheduleNext()
-				})
+						this.WaitingNum = result.filter(a => a.WorkOrderStatus == 200).length
+						this.RunningNum = result.filter(a => a.WorkOrderStatus == 210).length
+						this.SuspendNum = result.filter(a => a.WorkOrderStatus == 220).length
+						this.FinishNum = 0
+						if (n == 1) {
+							this.startRolling();
+						}
+					}).catch(() => {
+						uni.hideLoading()
+						scheduleNext()
+					})
 			},
 			setVisibleSubtitle(val) {
 				this.showSubtitle = val
@@ -988,6 +945,10 @@
 							}
 						}]
 					})
+				}
+				// 切换皮肤后刷新状态色（内联 style 需重新赋值）
+				if (this.WorkOrderList && this.WorkOrderList.length) {
+					this.WorkOrderList.forEach(item => this.enrichWorkOrder(item))
 				}
 				this.$forceUpdate()
 			},
@@ -1597,8 +1558,8 @@
 			},
 			initOutputChart(dataX, dataY) {
 				let doc=this
-				// let dataY1 = [350, 360, 300, 380, 340, 350, 400]
-				let dataY1 = [0, 0, 0, 0, 0, 0, 0]
+				// 产量趋势暂用假数据（6000~9000）
+				let dataY1 = [7200, 8500, 6800, 8900, 7600, 8300, 7950]
 				// let start = moment().add(-6, 'days').format("YYYY-MM-DD")
 				// let end = moment().format("YYYY-MM-DD")
 				// let dateArr = this.$getDaysBetween(start, end)
@@ -1627,8 +1588,8 @@
 						splitLine: false
 					},
 					series: [{
-							// data: [800, 800, 800, 800, 800, 800, 800],
-							data: [0, 0, 0, 0, 0, 0, 0],
+							// 产量趋势背景柱（假数据最大值）
+							data: [8900, 8900, 8900, 8900, 8900, 8900, 8900],
 							type: 'bar',
 							barWidth: '25%',
 							barGap: '-100%', // 调整柱形间的距离
@@ -1891,8 +1852,8 @@
 							},
 						},
 						series: [{
-							// data: [80, 85, 72, 80, 88, 96, 90],
-							data: [0, 0, 0, 0, 0, 0, 0],
+							// 良品率趋势暂用假数据（95~99）
+							data: [96.2, 97.5, 95.8, 98.1, 97.0, 98.6, 96.9],
 							type: 'line',
 							smooth: true,
 							symbol: 'none',
@@ -2801,6 +2762,20 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
+
+	.table-head .table-col {
+		justify-content: center;
+		text-align: center;
+		padding-left: 0;
+		padding-right: 0;
+	}
+
+	.table-col-left {
+		justify-content: flex-start;
+		text-align: left;
+		padding-left: 6px;
+		box-sizing: border-box;
+	}
 </style>
 <style scoped lang="less">
 	// 深色模式
@@ -2839,17 +2814,57 @@
 			color: #bfbfbf;
 		}
 
-		.cell-tag-gray {
-			background: #3a3a52;
-			color: #bfbfbf;
-		}
+		.monitor-card {
+			.table-out {
+				background-color: #262639;
+			}
 
-		.yield-bar-bg {
-			background: #3a3a52;
-		}
+			.table-head {
+				color: #e8eef8;
+				background-color: #3a4a6e;
+			}
 
-		.yield-bar-text {
-			color: #e5e5e5;
+			.table-row {
+				color: #e8eef8;
+				border-bottom-color: rgba(100, 120, 160, 0.35);
+			}
+
+			.table-col {
+				color: inherit;
+			}
+
+			.cell-tag-green {
+				background: #2f6b1f;
+				color: #d8ffb8;
+			}
+
+			.cell-tag-yellow {
+				background: #8a6a10;
+				color: #ffe9a0;
+			}
+
+			.cell-tag-red {
+				background: #8b2a2a;
+				color: #ffc9c9;
+			}
+
+			.cell-tag-gray {
+				background: #3a3a52;
+				color: #c8c8d0;
+			}
+
+			.cell-tag-overdue {
+				background: #c62828;
+				color: #fff;
+			}
+
+			.yield-bar-bg {
+				background: #3a3a52;
+			}
+
+			.yield-bar-text {
+				color: #f0f0f0;
+			}
 		}
 	}
 
@@ -2978,6 +2993,59 @@
 
 		.trend.up {
 			color: #07a16e;
+		}
+
+		.monitor-card {
+			.table-out {
+				background-color: #fff;
+			}
+
+			.table-head {
+				color: #1a2b4a;
+				background-color: #e8eef8;
+			}
+
+			.table-row {
+				color: #1a2b4a;
+				border-bottom-color: rgba(117, 189, 66, 0.35);
+			}
+
+			.table-col {
+				color: inherit;
+			}
+
+			.cell-tag-green {
+				background: #75bd42;
+				color: #111;
+			}
+
+			.cell-tag-yellow {
+				background: #f59e0b;
+				color: #111;
+			}
+
+			.cell-tag-red {
+				background: #ef4444;
+				color: #fff;
+			}
+
+			.cell-tag-gray {
+				background: #e5e7eb;
+				color: #374151;
+			}
+
+			.cell-tag-overdue {
+				background: #ef4444;
+				color: #fff;
+			}
+
+			.yield-bar-bg {
+				background: #e8edf5;
+			}
+
+			.yield-bar-text {
+				color: #111;
+			}
 		}
 	}
 </style>

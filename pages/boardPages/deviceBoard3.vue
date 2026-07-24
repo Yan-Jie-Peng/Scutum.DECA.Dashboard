@@ -66,7 +66,7 @@
 									<view class="state-num-name">故障：{{state_3030_len}}</view>
 								</view>
 								<view class="state-num-item state-num-item-3040">
-									<view class="state-num-name">未开机：{{state_3040_len}}</view>
+									<view class="state-num-name">计划外：{{state_3040_len}}</view>
 								</view>
 								<view class="state-num-item state-num-item-3050">
 									<view class="state-num-name">调试：{{state_3050_len}}</view>
@@ -95,7 +95,7 @@
 										</view>
 										<view class="detail-item">
 											<view class="detail-item-text1">产品：</view>
-											<view class="detail-item-text2 detail-item-ellipsis">{{ device.ProductName || '-' }}</view>
+											<view class="detail-item-text2 detail-item-ellipsis">{{ device.ProductCode || '-' }}</view>
 										</view>
 										<view class="detail-item">
 											<view class="detail-item-text1">产量：</view>
@@ -440,7 +440,7 @@
 				if (!code || code === '-') {
 					return '-'
 				}
-				return String(code).charAt(0) === '#' ? code : ('#' + code)
+				return code
 			},
 			formatQtyPair(item) {
 				return this.$safeFormatNumber(item.CpltQty, 0) + '/' + this.$safeFormatNumber(item.Qty, 0)
@@ -448,10 +448,8 @@
 			formatCyclePair(item) {
 				// 接口目前仅有 CycleTime；有标准节拍字段后再补第二位
 				const cycle = Number(item.CycleTime || 0)
-				if (!cycle) {
-					return '-/-'
-				}
-				return parseFloat(cycle.toFixed(1)) + '/-'
+				const cycle2 = Number(item.StandardTime || 0)
+				return parseFloat(cycle.toFixed(1)) + ' / ' + parseFloat(cycle2.toFixed(1))
 			},
 			initAlarmChart() {
 				const chartNode = this.getChartRef('deviceAlarmChart');
@@ -861,7 +859,7 @@
 					name: "故障",
 					value: num3
 				}, {
-					name: "未开机",
+					name: "计划外",
 					value: num4
 				}, {
 					name: "",
@@ -877,7 +875,7 @@
 
 				let colors = ['#388dff', '#10b981', '#ef4444', '#9aa7ba',
 					'rgba(0,0,0,0)'
-				] //3010 待机;3020 生产; 3030 故障; 3040 未开机
+				] //3010 待机;3020 生产; 3030 故障; 3040 计划外
 				statelist[statelist.length - 1].value = sum
 				let options = {
 					animation: false,
@@ -1136,39 +1134,32 @@
 						this.getDevices()
 					}, this.$store.state.EqTime)
 				}
-				Promise.all(areaIds.map(areaId =>
-					this.$http.get('/api/DataViz/GetAreaWorkCenterOverview?areaId=' + areaId)
-				)).then(resList => {
-					this.loadingDevice = false
-					scheduleNext()
-					let result = []
-					resList.forEach(res => {
-						if (this.$isApiSuccess(res)) {
-							result = result.concat(this.$getApiData(res) || [])
+				const areaIdsParam = areaIds.join(',')
+				this.$http.post('/api/DataViz/GetAreaWorkCenterOverview?areaIds=' + areaIdsParam, '{}')
+					.then(res => {
+						this.loadingDevice = false
+						scheduleNext()
+						if (!this.$isApiSuccess(res)) {
+							return
 						}
-					})
-					const uniqMap = {}
-					result.forEach(item => {
-						uniqMap[item.WorkCenterId] = item
-					})
-					result = Object.keys(uniqMap).map(key => uniqMap[key])
-					result.sort((a, b) => String(a.WorkCenterCode).localeCompare(String(b.WorkCenterCode)))
+						let result = this.$getApiData(res) || []
+						result.sort((a, b) => String(a.WorkCenterCode).localeCompare(String(b.WorkCenterCode)))
 
-					// 3010 待机;3020 生产;3030 故障;3040 未开机;3050 调试;3060 计划内
-					this.state_3010_len = result.filter(a => a.EqStatus == 3010).length
-					this.state_3020_len = result.filter(a => a.EqStatus == 3020).length
-					this.state_3030_len = result.filter(a => a.EqStatus == 3030).length
-					this.state_3040_len = result.filter(a => a.EqStatus == 3040).length
-					this.state_3050_len = result.filter(a => a.EqStatus == 3050).length
-					this.state_3060_len = result.filter(a => a.EqStatus == 3060).length
-					this.deviceList = result
-					if (n == 1) {
-						this.startRolling()
-					}
-				}).catch(() => {
-					this.loadingDevice = false
-					scheduleNext()
-				})
+						// 3010 待机;3020 生产;3030 故障;3040 计划外;3050 调试;3060 计划内
+						this.state_3010_len = result.filter(a => a.EqStatus == 3010).length
+						this.state_3020_len = result.filter(a => a.EqStatus == 3020).length
+						this.state_3030_len = result.filter(a => a.EqStatus == 3030).length
+						this.state_3040_len = result.filter(a => a.EqStatus == 3040).length
+						this.state_3050_len = result.filter(a => a.EqStatus == 3050).length
+						this.state_3060_len = result.filter(a => a.EqStatus == 3060).length
+						this.deviceList = result
+						if (n == 1) {
+							this.startRolling()
+						}
+					}).catch(() => {
+						this.loadingDevice = false
+						scheduleNext()
+					})
 			},
 
 			getWorkOrders() {
@@ -1384,7 +1375,6 @@
 
 	.detail-item-text2 {
 		flex: 1;
-		font-weight: 600;
 		text-align: left;
 		word-break: break-all;
 		min-width: 0;

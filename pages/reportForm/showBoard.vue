@@ -245,7 +245,7 @@
 		mounted() {
 			let doc = this
 			this.formData.ConfigHttpIP = uni.getStorageSync("ConfigHttpIP") ? uni.getStorageSync("ConfigHttpIP") :
-				"http://192.168.76.121:10086"
+				"http://192.168.76.113:10086"
 			this.formData.PageType = uni.getStorageSync("PageType") ? uni.getStorageSync("PageType") : ""
 			this.setSize()
 			setTimeout(() => {
@@ -259,7 +259,7 @@
 			})
 			// #endif
 			//#ifndef APP-PLUS
-			this.currentVersion="1.2.0721"
+			this.currentVersion="1.2.0724"
 			this.showPop0 = false
 			if (uni.getStorageSync("ConfigHttpIP")) {
 				this.login().then(() => {})

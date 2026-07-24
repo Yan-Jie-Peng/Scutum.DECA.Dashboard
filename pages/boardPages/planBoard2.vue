@@ -69,10 +69,11 @@
 					</view>
 					<view class="table-out" style="padding-top: 0;height: calc(100% - 50px);overflow: hidden;">
 						<view class='table-head'>
-							<view class='table-col' style="flex:1">工单号</view>
-							<view class='table-col' style="flex:2">产品</view>
-							<view class='table-col' style="flex:1">数量</view>
+							<view class='table-col' style="flex:1.4">ERP工单号</view>
+							<view class='table-col' style="flex:1.7">产品</view>
+							<view class='table-col' style="flex:0.7">数量</view>
 							<view class='table-col' style="flex:0.5">状态</view>
+							<view class='table-col' style="flex:1.3">区域</view>
 							<view class='table-col' style="flex:1">生产中心</view>
 							<view class='table-col' style="flex:1.2">预计开始</view>
 							<view class='table-col' style="flex:1.2">预计结束</view>
@@ -84,25 +85,24 @@
 						</view>
 						<view class="table-body" v-show="displayList.length>0">
 							<view class="table-row" v-for="item,index in displayList" :key="index">
-								<view class="table-col" style="flex:1">{{item.WorkOrderNo}}</view>
-								<view class="table-col" style="flex:2;display: block;">{{item.ProductCode}}</view>
-								<view class="table-col" style="flex:1">{{ $safeFormatNumber(item.Qty,0)}}</view>
+								<view class="table-col" style="flex:1.4">{{item.MfgOrderNo}}</view>
+								<view class="table-col table-col-left" style="flex:1.7;display: block;">{{item.ProductCode}}</view>
+								<view class="table-col table-col-right" style="flex:0.7">{{ $safeFormatNumber(item.Qty,0)}}</view>
 								<view class="table-col" style="flex:0.5">
-									<view :class="'status-name status-'+item.statusColor">
-										{{item.WorkOrderStatus==200?'待生产':item.WorkOrderStatus==210?'生产中':item.WorkOrderStatus==220?'暂停中':''}}
-									</view>
+									<text class="status-text" :style="{color: item.statusColor}">{{item.statusName}}</text>
 								</view>
-								<view class="table-col" style="flex:1;display: block;">{{item.WorkCenterName}}</view>
+								<view class="table-col table-col-left" style="flex:1.3;display: block;">{{item.AreaName}}</view>
+								<view class="table-col table-col-left" style="flex:1;display: block;">{{item.WorkCenterName }}</view>
 								<view class="table-col" style="flex:1.2">
-									{{$moment(item.StartDateTime).format("YYYY-MM-DD HH:mm")}}
+									{{item.PlanStartAt ? $moment(item.PlanStartAt).format("YYYY-MM-DD HH:mm") : '-'}}
 								</view>
 								<view class="table-col" style="flex:1.2">
-									{{$moment(item.EndDateTime).format("YYYY-MM-DD HH:mm")}}
+									{{item.PlanEndAt ? $moment(item.PlanEndAt).format("YYYY-MM-DD HH:mm") : '-'}}
 								</view>
 								<view class="table-col" style="flex:0.5">{{getDuration(item)}}</view>
-								<view class="table-col" style="flex:1">{{ $safeFormatNumber(todayNum4,0)}}</view>
-								<view class="table-col" style="flex:0.5">{{ $safeFormatNumber(item.CpltQty,0) }}</view>
-								<view class="table-col" style="flex:0.5">{{ $safeFormatNumber(item.CpltQty,0)}}</view>
+								<view class="table-col" style="flex:1">{{ $safeFormatNumber(item.Uph,0)}}</view>
+								<view class="table-col" style="flex:0.5">{{ $safeFormatNumber(item.OutputQty,0) }}</view>
+								<view class="table-col" style="flex:0.5">{{ $safeFormatNumber(item.GoodQty,0)}}</view>
 								<view class="table-col" style="flex:1;display: block;">
 									<view style="">
 										<progress :percent="item.Percent" stroke-width="7" state='green'
@@ -300,6 +300,13 @@
 			uni.$on("changeSkin", e => {
 				this.currentSkin = e
 				this.updateSkin()
+				if (this.WorkOrderList && this.WorkOrderList.length) {
+					this.WorkOrderList.forEach(item => {
+						const statusMeta = this.getWorkOrderStatusMeta(item.WorkOrderStatus)
+						this.$set(item, 'statusName', statusMeta.name)
+						this.$set(item, 'statusColor', statusMeta.color)
+					})
+				}
 			})
 		},
 		beforeUnmount() {
@@ -405,7 +412,15 @@
 				return daysList
 			},
 			getDuration(item) {
-				let diff = this.$moment(item.EndDateTime).diff(this.$moment(item.StartDateTime))
+				if (item.StdHours != null && item.StdHours !== '') {
+					return parseFloat(Number(item.StdHours).toFixed(1))
+				}
+				const start = item.PlanStartAt || item.StartDateTime
+				const end = item.PlanEndAt || item.EndDateTime
+				if (!start || !end) {
+					return '-'
+				}
+				let diff = this.$moment(end).diff(this.$moment(start))
 				let hoursDiff = this.$moment.duration(diff).asHours();
 				return parseFloat(hoursDiff.toFixed(1))
 			},
@@ -414,8 +429,6 @@
 				this.initEnergyChart();
 				this.initOutputChart([], []);
 				this.initAndonChart();
-				this.getWorkOrders(1)
-				this.getAllWorkOrders()
 				this.getArea()
 			},
 
@@ -797,6 +810,8 @@
 							})
 							this.getAreaDailyKpi()
 							this.getAreaPeriodKpi()
+							this.getWorkOrders(1)
+							this.getAllWorkOrders()
 						}
 					}
 				})
@@ -944,91 +959,146 @@
 				})
 
 			},
+			getWorkOrderStatusMeta(status) {
+				const dark = this.currentSkin == 1
+				const map = {
+					100: {
+						name: '等待中',
+						color: dark ? '#ff9a3c' : '#d97706'
+					},
+					200: {
+						name: '待生产',
+						color: dark ? '#c4a0ff' : '#7c3aed'
+					},
+					210: {
+						name: '进行中',
+						color: dark ? '#4ade80' : '#059669'
+					},
+					220: {
+						name: '已挂起',
+						color: dark ? '#facc15' : '#ca8a04'
+					},
+					300: {
+						name: '已关闭',
+						color: dark ? '#a3a3a3' : '#6b7280'
+					}
+				}
+				return map[status] || {
+					name: '-',
+					color: dark ? '#a3a3a3' : '#6b7280'
+				}
+			},
 			getWorkOrders(n) {
-				var sortFilter = {};
-				var filters = [];
-
-				filters.push({
-					FieldName: 'WorkOrderStatus',
-					FieldValues: [200, 210, 220],
-					Operator: 'Or'
-				});
-				sortFilter.FilterConditions = filters;
+				if (!this.AreaId || (Array.isArray(this.AreaId) && this.AreaId.length == 0)) {
+					return
+				}
+				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : [this.AreaId]
+				const sortFilter = {
+					FilterConditions: [{
+						FieldName: 'WorkOrderStatus',
+						FieldValues: [200, 210, 220],
+						Operator: 'Or'
+					}]
+				}
+				const scheduleNext = () => {
+					if (timerWorkOrder) {
+						clearTimeout(timerWorkOrder)
+					}
+					timerWorkOrder = setTimeout(() => {
+						this.getWorkOrders()
+					}, this.$store.state.WorkOrderTime)
+				}
 				this.$http
-					.post('/api/OrderMgmt/GetWorkOrderList', JSON.stringify(sortFilter))
+					.post('/api/DataViz/GetAreaWorkOrderOverview?areaIds=' + areaIds.join(','), JSON.stringify(
+						sortFilter))
 					.then(res => {
-						if (timerWorkOrder) {
-							clearTimeout(timerWorkOrder)
+						scheduleNext()
+						if (!this.$isApiSuccess(res)) {
+							return
 						}
-						timerWorkOrder = setTimeout(() => {
-							this.getWorkOrders()
-						}, this.$store.state.WorkOrderTime)
-						if (this.$isApiSuccess(res)) {
-							let result = this.$getApiData(res).Collection
-							this.WorkOrderList = result
-							result.forEach(item => {
-								let p = item.Qty == 0 ? 0 : parseFloat(((item.CpltQty / item.Qty) * 100)
-									.toFixed(0))
-								this.$set(item, 'Percent', p)
-								if (item.WorkOrderStatus == 200) {
-									this.$set(item, 'statusColor', 'blue')
-								} else if (item.WorkOrderStatus == 210) {
-									this.$set(item, 'statusColor', 'green')
-								} else if (item.WorkOrderStatus == 220) {
-									this.$set(item, 'statusColor', 'orange')
-								}
+						let result = this.$getApiData(res).Collection || []
+						result.sort((a, b) => {
+							const areaA = (a.AreaName || a.AreaCode || '').toString()
+							const areaB = (b.AreaName || b.AreaCode || '').toString()
+							const areaCmp = areaA.localeCompare(areaB, 'zh-CN', {
+								numeric: true
 							})
-							if (n == 1) {
-								this.startRolling();
+							if (areaCmp !== 0) {
+								return areaCmp
 							}
+							const wcA = (a.WorkCenterName || a.WorkCenterCode || '').toString()
+							const wcB = (b.WorkCenterName || b.WorkCenterCode || '').toString()
+							return wcA.localeCompare(wcB, 'zh-CN', {
+								numeric: true
+							})
+						})
+						result.forEach(item => {
+							const out = Number(item.OutputQty != null ? item.OutputQty : (item.CpltQty || 0))
+							const p = !item.Qty ? 0 : parseFloat(((out / item.Qty) * 100).toFixed(0))
+							this.$set(item, 'Percent', p)
+							const statusMeta = this.getWorkOrderStatusMeta(item.WorkOrderStatus)
+							this.$set(item, 'statusName', statusMeta.name)
+							this.$set(item, 'statusColor', statusMeta.color)
+						})
+						this.WorkOrderList = result
+						if (n == 1) {
+							this.startRolling();
 						}
-					}).catch(e => {
-						if (timerWorkOrder) {
-							clearTimeout(timerWorkOrder)
-						}
-						timerWorkOrder = setTimeout(() => {
-							this.getWorkOrders()
-						}, this.$store.state.WorkOrderTime)
+					}).catch(() => {
+						scheduleNext()
 					})
 			},
 			getAllWorkOrders() {
+				if (!this.AreaId || (Array.isArray(this.AreaId) && this.AreaId.length == 0)) {
+					return
+				}
+				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : [this.AreaId]
+				const sortFilter = {
+					FilterConditions: [{
+						FieldName: 'WorkOrderStatus',
+						FieldValues: [200, 210, 220, 300],
+						Operator: 'Or'
+					}]
+				}
+				const scheduleNext = () => {
+					if (timerAllWorkOrder) {
+						clearTimeout(timerAllWorkOrder)
+					}
+					timerAllWorkOrder = setTimeout(() => {
+						this.getAllWorkOrders()
+					}, this.$store.state.WorkOrderTime)
+				}
 				this.$http
-					.post('/api/OrderMgmt/GetWorkOrderList', "{}")
+					.post('/api/DataViz/GetAreaWorkOrderOverview?areaIds=' + areaIds.join(','), JSON.stringify(
+						sortFilter))
 					.then(res => {
-						if (timerAllWorkOrder) {
-							clearTimeout(timerAllWorkOrder)
+						scheduleNext()
+						if (!this.$isApiSuccess(res)) {
+							return
 						}
-						timerAllWorkOrder = setTimeout(() => {
-							this.getAllWorkOrders()
-						}, this.$store.state.WorkOrderTime)
-						if (this.$isApiSuccess(res)) {
-							let result = this.$getApiData(res).Collection
-							//今日在制
-							const todayStr = new Date().toISOString().split('T')[0];
-							let arr1 = result.filter(a => {
-								const startStr = a.StartDateTime.split('T')[0];
-								const endStr = a.EndDateTime.split('T')[0];
-								return todayStr >= startStr && todayStr <= endStr && (a.WorkOrderStatus ==
-									200 || a.WorkOrderStatus == 210 || a.WorkOrderStatus == 300)
-							})
-							this.todayNum1 = arr1.length
-							//已完工
-							let arr2 = result.filter(a => {
-								const startStr = a.StartDateTime.split('T')[0];
-								const endStr = a.EndDateTime.split('T')[0];
-								return todayStr >= startStr && todayStr <= endStr && a.WorkOrderStatus == 300
-							})
-							this.todayNum2 = arr2.length
-							//未完工
-							this.todayNum3 = this.todayNum1 - this.todayNum2 >= 0 ? this.todayNum1 - this.todayNum2 : 0
+						const result = this.$getApiData(res).Collection || []
+						const todayStr = this.$moment().format('YYYY-MM-DD')
+						const inToday = (item) => {
+							const start = item.PlanStartAt || item.StartDateTime
+							const end = item.PlanEndAt || item.EndDateTime
+							if (!start || !end) {
+								return false
+							}
+							const startStr = this.$moment(start).format('YYYY-MM-DD')
+							const endStr = this.$moment(end).format('YYYY-MM-DD')
+							return todayStr >= startStr && todayStr <= endStr
 						}
-					}).catch(e => {
-						if (timerAllWorkOrder) {
-							clearTimeout(timerAllWorkOrder)
-						}
-						timerAllWorkOrder = setTimeout(() => {
-							this.getAllWorkOrders()
-						}, this.$store.state.WorkOrderTime)
+						// 今日在制：计划落在今日且状态为待生产/进行中/已挂起/已关闭
+						const arr1 = result.filter(a => inToday(a) && [200, 210, 220, 300].indexOf(a
+							.WorkOrderStatus) > -1)
+						this.todayNum1 = arr1.length
+						// 已完工
+						const arr2 = result.filter(a => inToday(a) && a.WorkOrderStatus == 300)
+						this.todayNum2 = arr2.length
+						// 未完工
+						this.todayNum3 = this.todayNum1 - this.todayNum2 >= 0 ? this.todayNum1 - this.todayNum2 : 0
+					}).catch(() => {
+						scheduleNext()
 					})
 			},
 			getChartRef(refName) {
@@ -1374,6 +1444,11 @@
 <style lang="less">
 	@import '@/common/css/skin.less';
 
+	.status-text {
+		font-size: 16px;
+		font-weight: 600;
+	}
+
 	.status-name {
 		padding: 0px 6px;
 		border-radius: 4px;
@@ -1403,6 +1478,27 @@
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+
+	.table-head .table-col {
+		justify-content: center;
+		text-align: center;
+		padding-left: 0;
+		padding-right: 0;
+	}
+
+	.table-col-left {
+		justify-content: flex-start;
+		text-align: left;
+		padding-left: 6px;
+		box-sizing: border-box;
+	}
+
+	.table-col-right {
+		justify-content: flex-end;
+		text-align: right;
+		padding-right: 6px;
+		box-sizing: border-box;
 	}
 
 	.screen-wrapper-1 .kpi-card {
