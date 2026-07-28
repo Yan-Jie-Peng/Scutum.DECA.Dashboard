@@ -75,7 +75,7 @@
 								:style="{color: getKpiNumColor(KpiObj.AttainmentRateAvg, getColorAttainmentRate)}">{{KpiObj.AttainmentRateAvg}}%</text>
 						</view>
 					</view>
-					<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 0;">
+					<view class="kpi-card" style="justify-content: flex-start;flex:1.8;margin-bottom: 0;">
 						<view class="kpi-title">设备运行概览</view>
 						<view :class="['kpi-value' ]">
 							<view class='state-block-container state-block-container-6'>
@@ -2547,15 +2547,14 @@
 	.state-block-container-6 {
 		flex-wrap: wrap;
 		justify-content: space-between;
-		gap: 6px;
-		margin-top: 8px;
 	}
 
 	.state-block-container-6 .state-block-item {
 		width: calc(33.33% - 4px);
-		padding: 10px 0;
+		padding: 14px 0;
 		box-sizing: border-box;
 		border-radius: 4px;
+		margin: 3px 0;
 	}
 
 	.state-block-item {
@@ -2860,6 +2859,10 @@
 
 			.yield-bar-bg {
 				background: #3a3a52;
+			}
+
+			.yield-bar-fill {
+				background: #2f6b1f;
 			}
 
 			.yield-bar-text {

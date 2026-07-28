@@ -54,62 +54,12 @@
 						</view>
 					</view>
 					<view class="footer-devices" style="flex: 4;padding: 0;">
-						<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 0px;">
-							<view class="state-num-container">
-								<view class="state-num-item state-num-item-3010">
-									<view class="state-num-name">待机：{{state_3010_len}}</view>
-								</view>
-								<view class="state-num-item state-num-item-3020">
-									<view class="state-num-name">生产：{{state_3020_len}}</view>
-								</view>
-								<view class="state-num-item state-num-item-3030">
-									<view class="state-num-name">故障：{{state_3030_len}}</view>
-								</view>
-								<view class="state-num-item state-num-item-3040">
-									<view class="state-num-name">计划外：{{state_3040_len}}</view>
-								</view>
-								<view class="state-num-item state-num-item-3050">
-									<view class="state-num-name">调试：{{state_3050_len}}</view>
-								</view>
-								<view class="state-num-item state-num-item-3060">
-									<view class="state-num-name">计划内：{{state_3060_len}}</view>
-								</view>
-							</view>
-							<view class="kpi-title">设备监控
-							</view>
-							<view v-if="displayList.length>0"
-								style=" display: flex;flex-wrap: wrap;margin-top: 54px;position: relative;margin-bottom: 6px;overflow: hidden;">
-								<view class="device-card" v-for="(device, index) in displayList"
-									:key="device.WorkCenterId || index" :state="device.EqStatus">
-									<image class="device-card-bg" :src="img1" mode="aspectFill"></image>
-									<view class="device-card-head">
-										<view class="device-card-code">{{ formatEqCode(device) }}</view>
-										<view class="device-card-oee">
-											{{ formatOee(device) }}%
-										</view>
-									</view>
-									<view class="device-card-body">
-										<view class="detail-item">
-											<view class="detail-item-text1">工单：</view>
-											<view class="detail-item-text2">{{ device.WorkOrderNo || '-' }}</view>
-										</view>
-										<view class="detail-item">
-											<view class="detail-item-text1">产品：</view>
-											<view class="detail-item-text2 detail-item-ellipsis">{{ device.ProductCode || '-' }}</view>
-										</view>
-										<view class="detail-item">
-											<view class="detail-item-text1">产量：</view>
-											<view class="detail-item-text2">{{ formatQtyPair(device) }}</view>
-										</view>
-										<view class="detail-item">
-											<view class="detail-item-text1">节拍：</view>
-											<view class="detail-item-text2">{{ formatCyclePair(device) }}</view>
-										</view>
-									</view>
-								</view>
-							</view>
-							<view v-else class='no-data-chart' style="margin-top: 64px;">暂无数据</view>
-						</view>
+						<DeviceMonitorHost
+							:area-code="AreaCode"
+							:board-name="boardName"
+							:device-list="deviceList"
+							:state-counts="stateCounts"
+						/>
 					</view>
 
 				</view>
@@ -167,7 +117,6 @@
 		'#91c7ae', '#749f83', '#ca8622', '#bda29a', '#c4ccd3', '#224c90', '#ff5500', '#ffff00', '#55ffff', '#6e7074',
 		'#546570',
 	];
-	let img1 = require("@/common/images/eq1.png")
 	import {
 		optionLine1
 	} from "@/common/echartOptions/optionLine1.js"
@@ -180,8 +129,12 @@
 	import {
 		optionBar2
 	} from "@/common/echartOptions/optionBar2.js"
+	import DeviceMonitorHost from "@/components/deviceMonitor/DeviceMonitorHost.vue"
 	export default {
 		name: 'Dashboard',
+		components: {
+			DeviceMonitorHost
+		},
 		data() {
 			return {
 				state_3010_len: 0,
@@ -190,15 +143,8 @@
 				state_3040_len: 0,
 				state_3050_len: 0,
 				state_3060_len: 0,
-				img1: img1,
 				list1: [{}, {}],
 				loadingDevice: true,
-				startIndex: 0,
-				visibleNum: 24, //每页显示多少条设备数据
-				// 定时器引用
-				timer: null,
-				// 轮播间隔（毫秒）
-				intervalDevice: 10 * 1000,
 				AlarmList: [],
 				chartIcon: chartIcon,
 				green0Icon: green0Icon,
@@ -207,7 +153,6 @@
 				showPage: false,
 				scaleStyle: 'transform: translate(-50%, -50%) scale(1, 1);', // 初始强制为1，防止图表变小
 
-				timer: null,
 				charts: {},
 				tabs: {
 					oee: 'day',
@@ -228,25 +173,19 @@
 				WaitingNum: 0,
 				RunningNum: 0,
 				SuspendNum: 0,
-				FinishNum: 0,
-				isStart: false
+				FinishNum: 0
 			};
 		},
 		computed: {
-			displayList() {
-				const len = this.deviceList.length;
-				// 1. 如果长度小于等于20，直接返回全部
-				if (len <= this.visibleNum) {
-					return this.deviceList;
+			stateCounts() {
+				return {
+					3010: this.state_3010_len,
+					3020: this.state_3020_len,
+					3030: this.state_3030_len,
+					3040: this.state_3040_len,
+					3050: this.state_3050_len,
+					3060: this.state_3060_len
 				}
-
-				// 2. 如果超过20个，利用取模运算实现循环读取
-				const result = [];
-				for (let i = 0; i < this.visibleNum; i++) {
-					const targetIndex = (this.startIndex + i) % len;
-					result.push(this.deviceList[targetIndex]);
-				}
-				return result;
 			}
 		},
 		onLoad(option) {
@@ -370,27 +309,7 @@
 				return EqImage
 			},
 
-			startRolling() {
-				this.isStart = true
-				// 如果数据不够，没必要开定时器
-				// if (this.deviceList.length <= 3) return;
-				if (this.timer) {
-					clearTimeout(this.timer)
-				}
-				this.timer = setInterval(() => {
-					if (this.startIndex + this.visibleNum >= this.deviceList.length) {
-						this.startIndex = 0;
-					} else {
-						this.startIndex += this.visibleNum;
-					}
-				}, this.intervalDevice);
-			},
 			stopRolling() {
-				if (this.timer) {
-					clearInterval(this.timer);
-					this.timer = null;
-				}
-
 				if (timerDevice) {
 					clearTimeout(timerDevice)
 				}
@@ -413,43 +332,6 @@
 			getChartRef(refName) {
 				const ref = this.$refs[refName];
 				return Array.isArray(ref) ? ref[0] : ref;
-			},
-			getOeeColor(item) {
-				const oee = Number(item.Oee || 0)
-				const qty = Number(item.CpltQty || 0)
-				let color = '#000'
-				if (qty == 0 || oee < 0.6) {
-					color = '#ff4b54'
-				} else if (oee >= 0.6 && oee <= 0.85) {
-					color = '#e6be38'
-				} else if (oee > 0.85) {
-					color = '#07a16e'
-				}
-				return color
-			},
-			formatOee(item) {
-				const qty = Number(item.CpltQty || 0)
-				const oee = Number(item.Oee || 0)
-				if (qty == 0) {
-					return 0
-				}
-				return parseFloat((oee * 100).toFixed(2))
-			},
-			formatEqCode(item) {
-				const code = item.EqCode || item.WorkCenterCode || '-'
-				if (!code || code === '-') {
-					return '-'
-				}
-				return code
-			},
-			formatQtyPair(item) {
-				return this.$safeFormatNumber(item.CpltQty, 0) + '/' + this.$safeFormatNumber(item.Qty, 0)
-			},
-			formatCyclePair(item) {
-				// 接口目前仅有 CycleTime；有标准节拍字段后再补第二位
-				const cycle = Number(item.CycleTime || 0)
-				const cycle2 = Number(item.StandardTime || 0)
-				return parseFloat(cycle.toFixed(1)) + ' / ' + parseFloat(cycle2.toFixed(1))
 			},
 			initAlarmChart() {
 				const chartNode = this.getChartRef('deviceAlarmChart');
@@ -1153,9 +1035,6 @@
 						this.state_3050_len = result.filter(a => a.EqStatus == 3050).length
 						this.state_3060_len = result.filter(a => a.EqStatus == 3060).length
 						this.deviceList = result
-						if (n == 1) {
-							this.startRolling()
-						}
 					}).catch(() => {
 						this.loadingDevice = false
 						scheduleNext()
@@ -1244,160 +1123,14 @@
 		margin-top: 30px;
 	}
 
-	.table-body {
-		height: 816px;
-		overflow: auto;
-		font-weight: normal;
-	}
-
-	.device-card {
-		position: relative;
-		overflow: hidden;
-		border: 1px solid #d3d3d3;
-		box-sizing: border-box;
-		width: calc(100% / 6 - 12px);
-		margin-right: 6px;
-		margin-left: 6px;
-		margin-bottom: 8px;
-		padding: 12px 12px 10px 18px;
-		border-radius: 10px;
-		min-height: 148px;
-	}
-
-	.device-card-bg {
-		position: absolute;
-		left: 40px;
-		top: 25px;
-		right: 40px;
-		bottom: 25px;
-		width: auto;
-		height: auto;
-		filter: grayscale(100%);
-		opacity: 0.2;
-		pointer-events: none;
-		z-index: 0;
-	}
-
-	.device-card-head,
-	.device-card-body {
-		position: relative;
-		z-index: 1;
-	}
-
-	.device-card-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		margin-bottom: 0;
-	}
-
-	.device-card-code {
-		font-size: 18px;
-		font-weight: 600;
-	}
-
-	.device-card-oee {
-		font-size: 18px;
-		font-weight: normal;
-		color: #000;
-	}
-
-	.device-card-body .detail-item {
-		display: flex;
-		align-items: flex-start;
-		line-height: 1.45;
-		margin-bottom: 0;
-		min-width: 0;
-	}
-
-	.screen-wrapper-1 .device-card {
-		border: 1px solid #333;
-	}
-
-	.screen-wrapper-1 .device-card-oee {
-		color: #f5f5f5;
-	}
-
-	.screen-wrapper-2 .device-card {
-		border-top: 1px solid #d3d3d3;
-	}
-
-	.screen-wrapper-2 .device-card:after,
-	.screen-wrapper-1 .device-card:after {
-		display: none;
-	}
-
-	.screen-wrapper-2 .device-card:before,
-	.screen-wrapper-1 .device-card:before {
-		position: absolute;
-		content: '';
-		width: 8px;
-		left: 0;
-		top: 0;
-		bottom: 0;
-		height: 100%;
-		background: #262639;
-		border-radius: 10px 0 0 10px;
-		z-index: 2;
-	}
-
-	.device-card[state='3010']:before {
-		background: #388dff;
-	}
-
-	.device-card[state='3020']:before {
-		background: #10b981;
-	}
-
-	.device-card[state='3030']:before {
-		background: #ef4444;
-	}
-
-	.device-card[state='3040']:before {
-		background: #9aa7ba;
-	}
-
-	.device-card[state='3050']:before {
-		background: #f59e0b;
-	}
-
-	.device-card[state='3060']:before {
-		background: #8b5cf6;
-	}
-
-	.detail-item-text1 {
-		flex: none;
-		width: 42px;
-		margin-bottom: 0;
-		text-align: left;
-		opacity: 0.75;
-	}
-
-	.detail-item-text2 {
-		flex: 1;
-		text-align: left;
-		word-break: break-all;
-		min-width: 0;
-	}
-
-	.detail-item-ellipsis {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		word-break: normal;
-	}
-
-	.detail-item-text1,
-	.detail-item-text2 {
-		font-size: 15px;
-	}
-
 	.table-out {
 		height: calc(100% - 56px);
 	}
 
 	.table-body {
 		height: 100%;
+		overflow: auto;
+		font-weight: normal;
 	}
 
 	.table-row {
@@ -1406,7 +1139,6 @@
 		align-items: center;
 	}
 
-
 	.chart-content {
 		margin-top: 40px;
 		padding: 0;
@@ -1414,121 +1146,5 @@
 
 	.screen-wrapper-1 .left-panel {
 		background: inherit;
-	}
-
-	.state-num-container {
-		position: absolute;
-		left: 124px;
-		top: 18px;
-		display: flex;
-	}
-
-	.state-num-item {
-		position: relative;
-		margin-right: 22px;
-		font-size: 16px;
-	}
-
-	.state-num-item:before {
-		position: absolute;
-		content: '';
-		width: 10px;
-		top: 8px;
-		bottom: 6px;
-		left: -15px;
-		border-radius: 16px;
-	}
-
-	.state-num-item-3010:before {
-		background-color: #388dff;
-	}
-
-	.state-num-item-3020:before {
-		background-color: #10b981;
-	}
-
-	.state-num-item-3030:before {
-		background-color: #ef4444;
-	}
-
-	.state-num-item-3040:before {
-		background-color: #9aa7ba;
-	}
-
-	.state-num-item-3050:before {
-		background-color: #f59e0b;
-	}
-
-	.state-num-item-3060:before {
-		background-color: #8b5cf6;
-	}
-
-	.state-block-container {
-		position: absolute;
-		right: 17px;
-		top: 6px;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		margin-top: 4px;
-		width: 220px;
-	}
-
-	.state-block-item {
-		padding: 4px 0;
-		width: 53px;
-		color: #fff;
-		font-size: 14px;
-		font-weight: normal;
-		text-align: center;
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-	}
-
-	.state-block-num {
-		width: 100%;
-		font-size: 18px;
-		overflow: hidden;
-		font-weight: bold;
-		line-height: 18px;
-	}
-
-	.state-block-item-blue {
-		background-color: #4496ff;
-	}
-
-	.state-block-item-green {
-		background-color: #75bd42;
-	}
-
-	.state-block-item-red {
-		background-color: #ff5757;
-	}
-
-	.state-block-item-gray {
-		background-color: #909090;
-	}
-
-	.state-block-item-purple {
-		background-color: #7a5fee;
-
-	}
-
-	.state-block-item-green1,
-	.action-green {
-		background-color: #30c177;
-
-	}
-
-	.state-block-item-orange,
-	.action-orange {
-		background-color: #fe9d3e;
-	}
-
-	.state-block-item-gray1,
-	.action-gray {
-		background-color: #595f72;
-		color: #fff;
 	}
 </style>

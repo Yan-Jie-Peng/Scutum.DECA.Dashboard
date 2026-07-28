@@ -1,0 +1,54 @@
+/* 设备监控面板公共样式（组件内需自带，页面样式无法穿透） */
+.device-monitor-panel.kpi-card {
+	position: relative;
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-start;
+	border: none;
+	padding: 11px 15px;
+	background-color: #262639;
+	border-radius: 10px;
+	margin-bottom: 0;
+	box-sizing: border-box;
+	height: 100%;
+}
+
+.device-monitor-panel .kpi-title {
+	position: absolute !important;
+	top: 18px;
+	left: 15px;
+	font-size: 18px;
+	color: #BED3FF;
+	margin-bottom: 0;
+	z-index: 1;
+}
+
+.screen-wrapper-2 .device-monitor-panel.kpi-card {
+	background-color: #fff;
+}
+
+.screen-wrapper-2 .device-monitor-panel .kpi-title {
+	color: #42567e;
+}
+
+.screen-wrapper-2 .device-monitor-panel .kpi-title:before {
+	content: '';
+	position: absolute;
+	left: -15px;
+	top: -2px;
+	bottom: -2px;
+	width: 2px;
+	background-color: #c40b16;
+	border-radius: 2px;
+}
+
+.device-monitor-empty {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 0;
+	font-size: 17px;
+	color: #8b8b8b;
+}
