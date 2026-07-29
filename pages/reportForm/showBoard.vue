@@ -259,7 +259,7 @@
 			})
 			// #endif
 			//#ifndef APP-PLUS
-			this.currentVersion="1.2.0728"
+			this.currentVersion="1.2.0729"
 			this.showPop0 = false
 			if (uni.getStorageSync("ConfigHttpIP")) {
 				this.login().then(() => {})
@@ -409,10 +409,10 @@
 							url = "/pages/boardPages/OverviewBoard3?name=ShouGongTotal&&AreaCode=35110000";
 							break;
 						case "KaiGuanTotal":
-							url = "/pages/boardPages/OverviewBoard3?name=KaiGuanTotal&&AreaCode=35110002-1";
+							url = "/pages/boardPages/OverviewBoard3?name=KaiGuanTotal&&AreaCode=35110002";
 							break;
 						case "GuiDaoTotal":
-							url = "/pages/boardPages/OverviewBoard3?name=GuiDaoTotal&AreaCode=35110002-2";
+							url = "/pages/boardPages/OverviewBoard3?name=GuiDaoTotal&AreaCode=35110004";
 							break;
 							//详情-设备   
 						case "ChongYaDevice":
@@ -441,10 +441,10 @@
 								"/pages/boardPages/productBoard2?name=ShouGongProduct&&AreaCode=35110000";
 							break;
 						case "KaiGuanProduct":
-							url = "/pages/boardPages/productBoard2?name=KaiGuanProduct&&AreaCode=35110002-1";
+							url = "/pages/boardPages/productBoard2?name=KaiGuanProduct&&AreaCode=35110002";
 							break;
 						case "GuiDaoProduct":
-							url = "/pages/boardPages/productBoard2?name=GuiDaoProduct&AreaCode=35110002-2";
+							url = "/pages/boardPages/productBoard2?name=GuiDaoProduct&AreaCode=35110004";
 							break;
 
 					}
