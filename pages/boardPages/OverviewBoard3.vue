@@ -110,19 +110,28 @@
 
 				<view class="right-panel">
 					<view class="kpi-card monitor-card" style="justify-content: flex-start;flex:1.6;margin-bottom:12px;">
-						<view class="kpi-title">生产监控</view>
+						<view class="kpi-title monitor-title">
+							<text>生产监控</text>
+							<view class="roll-progress-wrap" v-show="showRollProgress">
+								<view class="roll-progress">
+									<view class="roll-progress-fill" :style="{width: rollProgress + '%'}">
+										<view class="roll-progress-dot"></view>
+									</view>
+								</view>
+								<text class="roll-countdown">{{ rollRemainSec }}s</text>
+							</view>
+						</view>
 						<view class="table-out" style="padding-top: 0;height: calc(100% - 42px);overflow: hidden;">
 							<view class='table-head'>
 								<view class='table-col' style="flex:1.2">ERP工单号</view>
 								<view class='table-col' style="flex:1.2">产品</view>
 								<view class='table-col' style="flex:0.6">状态</view>
-								<view class='table-col' style="flex:1.4">设备</view>
+								<view class='table-col' style="flex:0.8">设备</view>
 								<view class='table-col' style="flex:0.8">计划开始</view>
 								<view class='table-col' style="flex:0.8">计划完成</view>
 								<view class='table-col' style="flex:0.8">预计完成</view>
-								<view class='table-col' style="flex:1">性能</view>
-								<view class='table-col' style="flex:1">质量</view>
-								<view class='table-col' style="flex:1.3">产量</view>
+								<view class='table-col' style="flex:1.5">实际产能 / 理论产能</view>
+								<view class='table-col' style="flex:1.8">良品数 / 报工数 / 总产量</view>
 							</view>
 							<view class="table-body" v-show="displayList.length>0">
 								<view class="table-row" v-for="(item,index) in displayList" :key="index">
@@ -131,7 +140,7 @@
 									<view class="table-col" style="flex:0.6">
 										<text class="status-text" :style="{color: item.statusColor}">{{item.statusName}}</text>
 									</view>
-									<view class="table-col" style="flex:1.4">{{item.WorkCenterName}}</view>
+									<view class="table-col  table-col-left" style="flex:0.8">{{item.WorkCenterName}}</view>
 									<view class="table-col" style="flex:0.8">{{fmtShort(item.PlanStartAt)}}</view>
 									<view class="table-col" style="flex:0.8">{{fmtShort(item.PlanEndAt)}}</view>
 									<view class="table-col" style="flex:0.8">
@@ -139,16 +148,14 @@
 											{{fmtShort(item.EstCompleteAt)}}
 										</view>
 									</view>
-									<view class="table-col" style="flex:1">
+									<view class="table-col" style="flex:1.5">
 										<view :class="['cell-tag', 'cell-tag-metric', item.perfLevel]">{{item.perfText}}</view>
 									</view>
-									<view class="table-col" style="flex:1">
-										<view :class="['cell-tag', 'cell-tag-metric', item.qualityLevel]">{{item.qualityText}}</view>
-									</view>
-									<view class="table-col yield-col" style="flex:1.3;">
+									<view class="table-col yield-col" style="flex:1.8;">
 										<view class="yield-bar-wrap">
 											<view class="yield-bar-bg">
-												<view class="yield-bar-fill" :style="{width: (item.Percent || 0) + '%'}"></view>
+												<view class="yield-bar-fill" :class="item.qualityLevel"
+													:style="{width: (item.Percent || 0) + '%'}"></view>
 											</view>
 											<text class="yield-bar-text">{{item.yieldText}}</text>
 										</view>
@@ -240,8 +247,12 @@
 				startIndex: 0,
 				// 定时器引用
 				timer: null,
+				progressTimer: null,
+				rollStartAt: 0,
+				rollProgress: 0,
+				showRollProgress: false,
 				// 轮播间隔（毫秒）
-				intervalDevice: 10 * 1000,
+				intervalDevice: 30 * 1000,
 				AlarmList: [],
 				chartIcon: chartIcon,
 				green0Icon: green0Icon,
@@ -346,6 +357,10 @@
 					result.push(this.WorkOrderList[targetIndex]);
 				}
 				return result;
+			},
+			rollRemainSec() {
+				const remain = Math.ceil((100 - this.rollProgress) / 100 * (this.intervalDevice / 1000))
+				return remain <= 0 ? 0 : remain
 			}
 		},
 		onLoad(option) {
@@ -812,11 +827,10 @@
 					.CpltBadQty || 0)))
 				const planQty = Number(item.Qty || 0)
 				this.$set(item, 'ReportQty', reportQty)
-				this.$set(item, 'qualityText', this.$safeFormatNumber(goodQty, 0) + ' / ' + this.$safeFormatNumber(
-					reportQty, 0))
+				// 进度条文案：良品 / 报工 / 总产量；颜色：良品/报工；宽度：报工/总产量
+				this.$set(item, 'yieldText', this.$safeFormatNumber(goodQty, 0) + ' / ' + this.$safeFormatNumber(
+					reportQty, 0) + ' / ' + this.$safeFormatNumber(planQty, 0))
 				this.$set(item, 'qualityLevel', this.getRatioLevel(goodQty, reportQty))
-				this.$set(item, 'yieldText', this.$safeFormatNumber(reportQty, 0) + ' / ' + this.$safeFormatNumber(
-					planQty, 0))
 
 				const percent = planQty == 0 ? 0 : Math.min(100, parseFloat(((reportQty / planQty) * 100).toFixed(0)))
 				this.$set(item, 'Percent', percent)
@@ -1025,26 +1039,52 @@
 
 			// },
 			startRolling() {
+				const pageSize = 8;
+				this.stopRollProgress();
+				if (this.WorkOrderList.length <= pageSize) {
+					this.showRollProgress = false;
+					this.rollProgress = 0;
+					return;
+				}
+				this.showRollProgress = true;
+				this.resetRollProgress();
 				if (this.timer) {
-					clearTimeout(this.timer)
+					clearInterval(this.timer)
+					this.timer = null
 				}
 				this.timer = setInterval(() => {
-					if (this.WorkOrderList.length <= 8) {
-						this.startIndex = 0;
-						return
-					}
-					if (this.startIndex + 8 >= this.WorkOrderList.length) {
+					if (this.startIndex + pageSize >= this.WorkOrderList.length) {
 						this.startIndex = 0;
 					} else {
 						this.startIndex += 1;
 					}
+					this.resetRollProgress();
 				}, this.intervalDevice);
+			},
+			resetRollProgress() {
+				this.stopRollProgress();
+				this.rollStartAt = Date.now();
+				this.rollProgress = 0;
+				this.progressTimer = setInterval(() => {
+					const elapsed = Date.now() - this.rollStartAt;
+					const percent = (elapsed / this.intervalDevice) * 100;
+					this.rollProgress = percent >= 100 ? 100 : percent;
+				}, 50);
+			},
+			stopRollProgress() {
+				if (this.progressTimer) {
+					clearInterval(this.progressTimer);
+					this.progressTimer = null;
+				}
 			},
 			stopRolling() {
 				if (this.timer) {
 					clearInterval(this.timer);
 					this.timer = null;
 				}
+				this.stopRollProgress();
+				this.rollProgress = 0;
+				this.showRollProgress = false;
 				if (timer0) {
 					clearInterval(timer0)
 				}
@@ -2561,7 +2601,7 @@
 		padding: 15px 0;
 		width: 63px;
 		color: #fff;
-		font-size: 14px;
+		font-size: 16px;
 		font-weight: normal;
 		text-align: center;
 		display: flex;
@@ -2571,7 +2611,7 @@
 
 	.state-block-num {
 		width: 100%;
-		font-size: 20px;
+		font-size: 22px;
 		overflow: hidden;
 		font-weight: bold;
 	}
@@ -2660,6 +2700,69 @@
 		}
 	}
 
+	.monitor-title {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.roll-progress-wrap {
+		display: flex;
+		align-items: center;
+		margin-left: 20px;
+		flex-shrink: 0;
+	}
+
+	.roll-countdown {
+		margin-left: 8px;
+		font-size: 14px;
+		min-width: 28px;
+		line-height: 14px;
+		opacity: 0.85;
+	}
+
+	.roll-progress {
+		position: relative;
+		width: 100px;
+		height: 14px;
+		display: flex;
+		align-items: center;
+		flex-shrink: 0;
+		box-sizing: border-box;
+		background: linear-gradient(
+			180deg,
+			transparent calc(50% - 1.5px),
+			rgba(180, 200, 230, 0.28) calc(50% - 1.5px),
+			rgba(180, 200, 230, 0.28) calc(50% + 1.5px),
+			transparent calc(50% + 1.5px)
+		);
+	}
+
+	.roll-progress-fill {
+		position: relative;
+		height: 3px;
+		width: 0;
+		min-width: 0;
+		border-radius: 2px;
+		background: linear-gradient(90deg, #0b3d9e 0%, #1a6dff 35%, #1fd6ff 78%, #e8fbff 100%);
+		box-shadow: 0 0 6px rgba(31, 214, 255, 0.55);
+	}
+
+	.roll-progress-dot {
+		position: absolute;
+		right: -5px;
+		top: 50%;
+		transform: translateY(-50%);
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: #fff;
+		box-shadow:
+			0 0 0 3px rgba(120, 220, 255, 0.35),
+			0 0 8px 2px rgba(80, 210, 255, 0.75),
+			0 0 14px 4px rgba(40, 180, 255, 0.35);
+	}
+
 	.status-text {
 		font-size: 16px;
 		font-weight: 600;
@@ -2728,7 +2831,7 @@
 		right: 0;
 		top: 50%;
 		transform: translateY(-50%);
-		height: 16px;
+		height: 28px;
 		background: #e8edf5;
 		border-radius: 4px;
 		overflow: hidden;
@@ -2736,10 +2839,26 @@
 
 	.yield-bar-fill {
 		height: 100%;
-		background: #75bd42;
+		background: #9ca3af;
 		border-radius: 4px;
 		min-width: 0;
 		transition: width 0.3s ease;
+
+		&.cell-tag-green {
+			background: #75bd42;
+		}
+
+		&.cell-tag-yellow {
+			background: #f59e0b;
+		}
+
+		&.cell-tag-red {
+			background: #ef4444;
+		}
+
+		&.cell-tag-gray {
+			background: #9ca3af;
+		}
 	}
 
 	.yield-bar-text {
@@ -2747,7 +2866,7 @@
 		z-index: 1;
 		width: 100%;
 		text-align: center;
-		font-size: 13px;
+		font-size: 15px;
 		line-height: 22px;
 		color: #111;
 		pointer-events: none;
@@ -2862,11 +2981,27 @@
 			}
 
 			.yield-bar-fill {
-				background: #2f6b1f;
+				background: #4b4b63;
+
+				&.cell-tag-green {
+					background: #2f6b1f;
+				}
+
+				&.cell-tag-yellow {
+					background: #8a6a10;
+				}
+
+				&.cell-tag-red {
+					background: #8b2a2a;
+				}
+
+				&.cell-tag-gray {
+					background: #4b4b63;
+				}
 			}
 
 			.yield-bar-text {
-				color: #f0f0f0;
+				color: #e8e8f0;
 			}
 		}
 	}
@@ -3046,8 +3181,40 @@
 				background: #e8edf5;
 			}
 
+			.yield-bar-fill {
+				&.cell-tag-green {
+					background: #75bd42;
+				}
+
+				&.cell-tag-yellow {
+					background: #f59e0b;
+				}
+
+				&.cell-tag-red {
+					background: #ef4444;
+				}
+
+				&.cell-tag-gray {
+					background: #9ca3af;
+				}
+			}
+
 			.yield-bar-text {
 				color: #111;
+			}
+
+			.roll-progress {
+				background: linear-gradient(
+					180deg,
+					transparent calc(50% - 1.5px),
+					rgba(80, 120, 170, 0.25) calc(50% - 1.5px),
+					rgba(80, 120, 170, 0.25) calc(50% + 1.5px),
+					transparent calc(50% + 1.5px)
+				);
+			}
+
+			.roll-progress-fill {
+				background: linear-gradient(90deg, #1a5fcc 0%, #1a8fff 35%, #1fd6ff 78%, #e8fbff 100%);
 			}
 		}
 	}

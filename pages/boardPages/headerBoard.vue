@@ -22,6 +22,11 @@
 			</view>
 			<view style="text-align: right;padding-right: 30px;">
 				{{currentTime2}}
+				<template v-if="currentShiftName">
+					<text style="margin: 0 8px;color: #aaa;">|</text>
+					<text>{{currentShiftName}}</text>
+				</template>
+				<text style="font-size: 14px;color: #999;margin-left: 10px;">{{currentVersion}}</text>
 			</view>
 
 		</view>
@@ -43,6 +48,9 @@
 				currentTime2: "",
 				currentServerTime: "",
 				currentSkin: "", //1 深色 ；2 浅色;默认浅色
+				currentVersion: "",
+				currentShiftName: "",
+				workShiftList: []
 			}
 		},
 		props: {
@@ -135,27 +143,63 @@
 					this.startClock();
 				}
 			})
+			this.loadWorkShiftList()
 			this.currentSkin = uni.getStorageSync('currentSkin') ? uni.getStorageSync('currentSkin') : 2
+				//#ifdef APP-PLUS
+			plus.runtime.getProperty(plus.runtime.appid, (wgtinfo) => {
+					let currentVersion=wgtinfo.version
+					this.currentVersion=currentVersion
+			})
+			// #endif
+			//#ifndef APP-PLUS
+			this.currentVersion=this.$store.state.currentVersion
+			// #endif
 		},
 		methods: {
+			loadWorkShiftList() {
+				const sortFilter = {
+					FilterConditions: [],
+					SortConditions: []
+				}
+				this.$http.post("/api/MasterData/GetWorkShiftList", JSON.stringify(sortFilter)).then(res => {
+					if (this.$isApiSuccess(res)) {
+						const data = this.$getApiData(res)
+						this.workShiftList = data.Collection || data || []
+						this.updateCurrentShift()
+					}
+				})
+			},
+			toMinutes(timeStr) {
+				if (!timeStr && timeStr !== 0) return 0
+				const m = String(timeStr).match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/)
+				if (!m) return 0
+				return Number(m[1]) * 60 + Number(m[2])
+			},
+			updateCurrentShift() {
+				if (!this.workShiftList.length || !this.currentServerTime) {
+					this.currentShiftName = ""
+					return
+				}
+				const nowMin = this.toMinutes(this.$moment(this.currentServerTime).format("HH:mm:ss"))
+				const hit = this.workShiftList.find(item => {
+					const start = this.toMinutes(item.StartTime)
+					const end = this.toMinutes(item.EndTime)
+					const isCrossDay = item.IsCrossDay == 1 || start > end
+					if (isCrossDay) {
+						return nowMin >= start || nowMin < end
+					}
+					return nowMin >= start && nowMin < end
+				})
+				this.currentShiftName = hit ? (hit.WorkShiftName || "") : ""
+			},
 			startClock() {
 				const update = () => {
-					// let now = this.$moment(this.currentServerTime).format("YYYY-MM-DD HH:mm:ss") 
-					// const now = new Date();
-					// const year = now.getFullYear();
-					// const month = String(now.getMonth() + 1).padStart(2, '0');
-					// const day = String(now.getDate()).padStart(2, '0');
-					// const hours = String(now.getHours()).padStart(2, '0');
-					// const minutes = String(now.getMinutes()).padStart(2, '0');
-					// const seconds = String(now.getSeconds()).padStart(2, '0');
 					this.currentTime0 = this.$moment(this.currentServerTime).format("YYYY-MM-DD")
 					this.currentTime1 = this.$moment(this.currentServerTime).format("HH:mm:ss")
 					const weeks = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 					let w = this.$moment(this.currentServerTime).day()
-					const week = weeks[w]
-					// const week = weeks[now.getDay()];
-					// this.currentTime0 = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
-					this.currentTime2 = `${week}`;
+					this.currentTime2 = weeks[w]
+					this.updateCurrentShift()
 					let next = this.$moment(this.currentServerTime).add(1, 'seconds').format("YYYY-MM-DD HH:mm:ss")
 					this.currentServerTime = next
 				};
@@ -163,7 +207,7 @@
 				if (timer0) {
 					clearInterval(timer0)
 				}
-				timer0 == setInterval(update, 1000);
+				timer0 = setInterval(update, 1000);
 			},
 			changeSkin() {
 				if (this.currentSkin == 1) {

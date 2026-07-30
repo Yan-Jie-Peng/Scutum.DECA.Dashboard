@@ -259,7 +259,7 @@
 			})
 			// #endif
 			//#ifndef APP-PLUS
-			this.currentVersion="1.2.0729"
+			this.currentVersion=this.$store.state.currentVersion
 			this.showPop0 = false
 			if (uni.getStorageSync("ConfigHttpIP")) {
 				this.login().then(() => {})

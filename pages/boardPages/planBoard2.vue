@@ -67,10 +67,13 @@
 				<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 0px;">
 					<view class="kpi-title monitor-title">
 						<text>生产监控</text>
-						<view class="roll-progress" v-show="showRollProgress">
-							<view class="roll-progress-fill" :style="{width: rollProgress + '%'}">
-								<view class="roll-progress-dot"></view>
+						<view class="roll-progress-wrap" v-show="showRollProgress">
+							<view class="roll-progress">
+								<view class="roll-progress-fill" :style="{width: rollProgress + '%'}">
+									<view class="roll-progress-dot"></view>
+								</view>
 							</view>
+							<text class="roll-countdown">{{ rollRemainSec }}s</text>
 						</view>
 					</view>
 					<view class="table-out" style="padding-top: 0;height: calc(100% - 50px);overflow: hidden;">
@@ -78,13 +81,13 @@
 							<view class='table-col' style="flex:1.5">ERP工单号</view>
 							<view class='table-col' style="flex:1.7">产品</view>
 							<view class='table-col' style="flex:0.5">状态</view>
-							<view class='table-col' style="flex:1.3">区域</view>
+							<view class='table-col' style="flex:1.3">部门</view>
 							<view class='table-col' style="flex:1">生产中心</view>
 							<view class='table-col' style="flex:1.2">预计开始</view>
 							<view class='table-col' style="flex:1.2">预计结束</view>
-							<view class='table-col' style="flex:0.5">耗时(H)</view>
+							<view class='table-col' style="flex:1">耗时(H)</view>
 							<view class='table-col' style="flex:1">UPH</view>
-							<view class='table-col' style="flex:2.2">数量 / 完工 / 合格</view>
+							<view class='table-col' style="flex:2.2">合格数 / 完工数 / 工单数</view>
 							<view class='table-col' style="flex:1">达成率</view>
 						</view>
 						<view class="table-body" v-show="displayList.length>0">
@@ -98,21 +101,19 @@
 								<view class="table-col" style="flex:1;display: block;">{{item.WorkCenterName }}</view>
 								<view class="table-col datetime-col" style="flex:1.2">
 									<template v-if="item.PlanStartAt">
-										<view>{{ $moment(item.PlanStartAt).format("YYYY-MM-DD") }}</view>
-										<view>{{ $moment(item.PlanStartAt).format("HH:mm") }}</view>
+										<view>{{ $moment(item.PlanStartAt).format("MM-DD") }} {{ $moment(item.PlanStartAt).format("HH:mm") }}</view>
 									</template>
 									<template v-else>-</template>
 								</view>
 								<view class="table-col datetime-col" style="flex:1.2">
 									<template v-if="item.PlanEndAt">
-										<view>{{ $moment(item.PlanEndAt).format("YYYY-MM-DD") }}</view>
-										<view>{{ $moment(item.PlanEndAt).format("HH:mm") }}</view>
+										<view>{{ $moment(item.PlanEndAt).format("MM-DD") }} {{ $moment(item.PlanEndAt).format("HH:mm") }}</view>
 									</template>
 									<template v-else>-</template>
 								</view>
-								<view class="table-col" style="flex:0.5">{{getDuration(item)}}</view>
+								<view class="table-col" style="flex:1">{{getDuration(item)}}</view>
 								<view class="table-col" style="flex:1">{{ $safeFormatNumber(item.Uph,0)}}</view>
-								<view class="table-col table-col-right" style="flex:2.2">{{ $safeFormatNumber(item.Qty,0) + ' / ' + $safeFormatNumber(item.OutputQty,0) + ' / ' + $safeFormatNumber(item.GoodQty,0) }}</view>
+								<view class="table-col table-col-right" style="flex:2.2">{{ $safeFormatNumber(item.GoodQty,0) + ' / ' + $safeFormatNumber(item.OutputQty,0) + ' / ' + $safeFormatNumber(item.Qty,0) }}</view>
 								<view class="table-col yield-col" style="flex:1;">
 									<view class="yield-bar-wrap">
 										<view class="yield-bar-bg">
@@ -300,6 +301,10 @@
 					result.push(this.WorkOrderList[targetIndex]);
 				}
 				return result;
+			},
+			rollRemainSec() {
+				const remain = Math.ceil((100 - this.rollProgress) / 100 * (this.intervalDevice / 1000))
+				return remain <= 0 ? 0 : remain
 			}
 		},
 		mounted() {
@@ -1491,11 +1496,25 @@
 		align-items: center;
 	}
 
+	.roll-progress-wrap {
+		display: flex;
+		align-items: center;
+		margin-left: 20px;
+		flex-shrink: 0;
+	}
+
+	.roll-countdown {
+		margin-left: 8px;
+		font-size: 14px;
+		min-width: 28px;
+		line-height: 14px;
+		opacity: 0.85;
+	}
+
 	.roll-progress {
 		position: relative;
 		width: 100px;
 		height: 14px;
-		margin-left: 20px;
 		display: flex;
 		align-items: center;
 		flex-shrink: 0;
@@ -1546,6 +1565,10 @@
 
 	.screen-wrapper-2 .roll-progress-fill {
 		background: linear-gradient(90deg, #1a5fcc 0%, #1a8fff 35%, #1fd6ff 78%, #e8fbff 100%);
+	}
+
+	.screen-wrapper-2 .roll-countdown {
+		opacity: 0.75;
 	}
 
 	.table-out {
