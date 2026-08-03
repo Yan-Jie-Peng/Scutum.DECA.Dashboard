@@ -126,7 +126,7 @@
 								<view class='table-col' style="flex:1.2">ERP工单号</view>
 								<view class='table-col' style="flex:1.2">产品</view>
 								<view class='table-col' style="flex:0.6">状态</view>
-								<view class='table-col' style="flex:0.8">设备</view>
+								<view class='table-col' style="flex:0.8">生产中心</view>
 								<view class='table-col' style="flex:0.8">计划开始</view>
 								<view class='table-col' style="flex:0.8">计划完成</view>
 								<view class='table-col' style="flex:0.8">预计完成</view>
@@ -144,7 +144,7 @@
 									<view class="table-col" style="flex:0.8">{{fmtShort(item.PlanStartAt)}}</view>
 									<view class="table-col" style="flex:0.8">{{fmtShort(item.PlanEndAt)}}</view>
 									<view class="table-col" style="flex:0.8">
-										<view :class="['cell-tag', item.isEstOverdue ? 'cell-tag-overdue' : '']">
+										<view :class="['cell-tag', 'cell-tag-date', item.isEstOverdue ? 'cell-tag-overdue' : '']">
 											{{fmtShort(item.EstCompleteAt)}}
 										</view>
 									</view>
@@ -2703,7 +2703,6 @@
 	.monitor-title {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
 	}
 
 	.roll-progress-wrap {
@@ -2776,6 +2775,10 @@
 		line-height: 24px;
 		font-size: 15px;
 		box-sizing: border-box;
+	}
+
+	.cell-tag-date {
+		font-size: inherit;
 	}
 
 	.cell-tag-metric {

@@ -113,11 +113,20 @@
 								</view>
 								<view class="table-col" style="flex:1">{{getDuration(item)}}</view>
 								<view class="table-col" style="flex:1">{{ $safeFormatNumber(item.Uph,0)}}</view>
-								<view class="table-col table-col-right" style="flex:2.2">{{ $safeFormatNumber(item.GoodQty,0) + ' / ' + $safeFormatNumber(item.OutputQty,0) + ' / ' + $safeFormatNumber(item.Qty,0) }}</view>
+								<view class="table-col yield-col" style="flex:2.2;">
+									<view class="yield-bar-wrap">
+										<view class="yield-bar-bg">
+											<view class="yield-bar-fill" :class="item.qualityLevel"
+												:style="{width: (item.qtyPercent || 0) + '%'}"></view>
+										</view>
+										<text class="yield-bar-text">{{ item.yieldText }}</text>
+									</view>
+								</view>
 								<view class="table-col yield-col" style="flex:1;">
 									<view class="yield-bar-wrap">
 										<view class="yield-bar-bg">
-											<view class="yield-bar-fill" :style="{width: (item.Percent || 0) + '%'}"></view>
+											<view class="yield-bar-fill" :class="item.attainLevel"
+												:style="{width: (item.Percent || 0) + '%'}"></view>
 										</view>
 										<text class="yield-bar-text">{{ (item.Percent || 0) + '%' }}</text>
 									</view>
@@ -1035,6 +1044,22 @@
 					color: dark ? '#a3a3a3' : '#6b7280'
 				}
 			},
+			getRatioLevel(actual, base) {
+				if (!base && base !== 0) {
+					return 'cell-tag-gray'
+				}
+				if (!base) {
+					return 'cell-tag-gray'
+				}
+				const r = actual / base
+				if (r >= 0.95) {
+					return 'cell-tag-green'
+				}
+				if (r >= 0.85) {
+					return 'cell-tag-yellow'
+				}
+				return 'cell-tag-red'
+			},
 			getWorkOrders(n) {
 				if (!this.AreaId || (Array.isArray(this.AreaId) && this.AreaId.length == 0)) {
 					return
@@ -1080,9 +1105,17 @@
 							})
 						})
 						result.forEach(item => {
+							const goodQty = Number(item.GoodQty != null ? item.GoodQty : 0)
 							const out = Number(item.OutputQty != null ? item.OutputQty : (item.CpltQty || 0))
-							const p = !item.Qty ? 0 : parseFloat(((out / item.Qty) * 100).toFixed(0))
+							const planQty = Number(item.Qty || 0)
+							const p = !planQty ? 0 : Math.min(100, parseFloat(((out / planQty) * 100).toFixed(0)))
 							this.$set(item, 'Percent', p)
+							this.$set(item, 'qtyPercent', p)
+							this.$set(item, 'yieldText', this.$safeFormatNumber(goodQty, 0) + ' / ' + this
+								.$safeFormatNumber(out, 0) + ' / ' + this.$safeFormatNumber(planQty, 0))
+							// 颜色：合格数/完工数；达成率颜色：完工数/工单数
+							this.$set(item, 'qualityLevel', this.getRatioLevel(goodQty, out))
+							this.$set(item, 'attainLevel', this.getRatioLevel(out, planQty))
 							const statusMeta = this.getWorkOrderStatusMeta(item.WorkOrderStatus)
 							this.$set(item, 'statusName', statusMeta.name)
 							this.$set(item, 'statusColor', statusMeta.color)
@@ -1657,7 +1690,7 @@
 	.yield-bar-wrap {
 		position: relative;
 		width: 100%;
-		height: 26px;
+		height: 22px;
 		display: flex;
 		align-items: center;
 	}
@@ -1668,7 +1701,7 @@
 		right: 0;
 		top: 50%;
 		transform: translateY(-50%);
-		height: 20px;
+		height: 28px;
 		background: #e8edf5;
 		border-radius: 4px;
 		overflow: hidden;
@@ -1676,10 +1709,26 @@
 
 	.yield-bar-fill {
 		height: 100%;
-		background: #75bd42;
+		background: #9ca3af;
 		border-radius: 4px;
 		min-width: 0;
 		transition: width 0.3s ease;
+
+		&.cell-tag-green {
+			background: #75bd42;
+		}
+
+		&.cell-tag-yellow {
+			background: #f59e0b;
+		}
+
+		&.cell-tag-red {
+			background: #ef4444;
+		}
+
+		&.cell-tag-gray {
+			background: #9ca3af;
+		}
 	}
 
 	.yield-bar-text {
@@ -1687,8 +1736,8 @@
 		z-index: 1;
 		width: 100%;
 		text-align: center;
-		font-size: 16px;
-		line-height: 26px;
+		font-size: 15px;
+		line-height: 22px;
 		color: #111;
 		pointer-events: none;
 	}
@@ -1704,8 +1753,28 @@
 			background: #3a3a52;
 		}
 
+		.yield-bar-fill {
+			background: #4b4b63;
+
+			&.cell-tag-green {
+				background: #2f6b1f;
+			}
+
+			&.cell-tag-yellow {
+				background: #8a6a10;
+			}
+
+			&.cell-tag-red {
+				background: #8b2a2a;
+			}
+
+			&.cell-tag-gray {
+				background: #4b4b63;
+			}
+		}
+
 		.yield-bar-text {
-			color: #f0f0f0;
+			color: #e8e8f0;
 		}
 	}
 </style>

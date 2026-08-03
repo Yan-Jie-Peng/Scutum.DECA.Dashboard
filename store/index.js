@@ -72,7 +72,7 @@ const store = new Vuex.Store({
 		EqTime:5000,//定时刷新设备数据的频率
 		AlarmTime:5000,//定时刷新报警和安灯的频率
 		WorkOrderTime:10000,//定时刷新工单频率
-		currentVersion:"1.2.0730"
+		currentVersion:"1.2.0803"
 	},
 	mutations: {
 		onLaunchSuccess() {
