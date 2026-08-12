@@ -1,5 +1,5 @@
 <template>
-	<view class="device-card" :class="{ 'device-card--wide': wide, 'device-card--chongya': chongya }" :state="device.EqStatus">
+	<view class="device-card" :class="{ 'device-card--wide': wide, 'device-card--chongya': chongya, 'device-card--zidong': zidong, 'device-card--zidong-stack': zidongStack }" :state="device.EqStatus">
 		<image class="device-card-bg" :src="img1" mode="aspectFill"></image>
 		<view class="device-card-head">
 			<view class="device-card-code">{{ formatEqCode(device) }}</view>
@@ -7,10 +7,19 @@
 		</view>
 		<view class="device-card-body">
 			<view class="detail-item">
-				<view class="detail-item-text1">工单：</view>
-				<view class="detail-item-text2 detail-item-ellipsis">{{ device.WorkOrderNo || '-' }}</view>
+				<template v-if="zidong">
+					<view v-if="device.WorkOrderNo" class="detail-item-text2 detail-item-ellipsis">{{ device.WorkOrderNo }}</view>
+					<template v-else>
+						<view class="detail-item-text1">工单：</view>
+						<view class="detail-item-text2">-</view>
+					</template>
+				</template>
+				<template v-else>
+					<view class="detail-item-text1">工单：</view>
+					<view class="detail-item-text2 detail-item-ellipsis">{{ device.WorkOrderNo || '-' }}</view>
+				</template>
 			</view>
-			<view class="detail-item">
+			<view v-if="!zidong" class="detail-item">
 				<view class="detail-item-text1">产品：</view>
 				<view class="detail-item-text2 detail-item-ellipsis">{{ device.ProductCode || '-' }}</view>
 			</view>
@@ -18,7 +27,7 @@
 				<view class="detail-item-text1">产量：</view>
 				<view class="detail-item-text2 detail-item-ellipsis">{{ formatQtyPair(device) }}</view>
 			</view>
-			<view class="detail-item">
+			<view v-if="!zidongStack" class="detail-item">
 				<view class="detail-item-text1">节拍：</view>
 				<view class="detail-item-text2">{{ formatCyclePair(device) }}</view>
 			</view>
@@ -42,6 +51,14 @@
 			chongya: {
 				type: Boolean,
 				default: false
+			},
+			zidong: {
+				type: Boolean,
+				default: false
+			},
+			zidongStack: {
+				type: Boolean,
+				default: false
 			}
 		},
 		data() {
@@ -59,7 +76,7 @@
 				return parseFloat((oee * 100).toFixed(2))
 			},
 			formatEqCode(item) {
-				const code = item.EqCode || item.WorkCenterCode || '-'
+				const code = item.WorkCenterName || item.EqCode || item.WorkCenterCode || '-'
 				if (!code || code === '-') {
 					return '-'
 				}
@@ -233,5 +250,43 @@
 	.detail-item-text1,
 	.detail-item-text2 {
 		font-size: 16px;
+	}
+
+	/* 自动机车间统一 12px（含生产中心名 WorkCenterName） */
+	.device-card--zidong .device-card-code,
+	.device-card--zidong .device-card-oee,
+	.device-card--zidong .detail-item-text1,
+	.device-card--zidong .detail-item-text2 {
+		font-size: 12px;
+	}
+
+	.device-card--zidong {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		padding-left: 9px;
+	}
+
+	.screen-wrapper-2 .device-card.device-card--zidong:before,
+	.screen-wrapper-1 .device-card.device-card--zidong:before {
+		width: 5px;
+	}
+
+	.device-card--zidong .device-card-body {
+		flex: 1;
+		min-height: 0;
+	}
+
+	.device-card--zidong .device-card-body .detail-item {
+		line-height: 16px;
+	}
+
+	/* 非叠机 */
+	.device-card--zidong:not(.device-card--zidong-stack) .device-card-head {
+		margin-bottom: 6px;
+	}
+
+	.device-card--zidong:not(.device-card--zidong-stack) .device-card-body .detail-item {
+		line-height: 24px;
 	}
 </style>

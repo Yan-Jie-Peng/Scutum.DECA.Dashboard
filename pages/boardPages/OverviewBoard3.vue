@@ -325,12 +325,14 @@
 				AreaCode: '',
 				AreaId: "",
 				KpiObj: {},
+				// true=左侧 KPI 用测试数据；false=走真实接口（需配置 kpiCodeMap）
+				useKpiMockData: false,
 				// 左侧 KPI IndicatorCode（暂未定义，有 Code 后在此填写即可）
 				kpiCodeMap: {
-					Ope: '', // 综合效率
-					AvailabilityRate: '', // 稼动率
+					Ope: 'Ope', // 综合效率
+					AvailabilityRate: 'Oee', // 稼动率
 					QualityRate: '', // 良品率
-					AttainmentRate: '' // 达成率
+					AttainmentRate: 'ProdAchvRate' // 达成率
 				},
 				state_3010_len: 0,
 				state_3020_len: 0,
@@ -396,42 +398,33 @@
 
 		},
 		methods: {
-			// 深色模式左侧 KPI 数值统一白色；浅色仍按阈值着色
+			// 左侧 KPI 数值按阈值着色（深色 / 浅色均生效）
 			getKpiNumColor(value, colorFn) {
-				if (this.currentSkin == 1) {
-					return '#f5f5f5'
-				}
-				return value || value === 0 ? colorFn(value) : '#000'
+				return value || value === 0 ? colorFn(value) : (this.currentSkin == 1 ? '#f5f5f5' : '#000')
 			},
-			//生产综合效率
+			//综合效率：>=110 绿；[90, 110) 黄；<90 红
 			getColorOpe(value) {
-				let color = '#000'
-				if (value < 60 || value == 100) {
-					color = "#ff4b54"
-				} else if (value >= 60 && value <= 85) {
-					color = "#e6be38"
-				} else if (value > 85) {
-					color = "#07a16e"
-				}
-				return color
+				if (value >= 110) return '#07a16e'
+				if (value >= 90) return '#e6be38'
+				return '#ff4b54'
 			},
 			getColorRadar(name, value) {
 				let color;
 				if (name == "生产综合效率") {
-					if (value < 60 || value == 100) {
-						color = 'dataRed'
-					} else if (value >= 60 && value <= 85) {
-						color = 'dataYellow'
-					} else if (value > 85) {
+					if (value >= 110) {
 						color = 'dataGreen'
+					} else if (value >= 90) {
+						color = 'dataYellow'
+					} else {
+						color = 'dataRed'
 					}
 				} else if (name == "设备综合效率") {
-					if (value < 60) {
-						color = 'dataRed'
-					} else if (value >= 60 && value <= 85) {
-						color = 'dataYellow'
-					} else if (value > 85) {
+					if (value >= 85) {
 						color = 'dataGreen'
+					} else if (value >= 60) {
+						color = 'dataYellow'
+					} else {
+						color = 'dataRed'
 					}
 				} else if (name == "工单完工入库率") {
 					if (value < 95) {
@@ -442,27 +435,21 @@
 						color = 'dataGreen'
 					}
 				} else if (name == "计划达成率") {
-					if (value < 85) {
-						color = 'dataRed'
-					} else if (value >= 85 && value <= 92) {
-						color = 'dataYellow'
-					} else if (value > 92) {
+					if (value >= 92) {
 						color = 'dataGreen'
+					} else if (value >= 85) {
+						color = 'dataYellow'
+					} else {
+						color = 'dataRed'
 					}
 				}
 				return color
 			},
-			//设备综合效率
+			//稼动率：>=85 绿；[60, 85) 黄；<60 红
 			getColorOee(value) {
-				let color = '#000'
-				if (value < 60) {
-					color = "#ff4b54"
-				} else if (value >= 60 && value <= 85) {
-					color = "#e6be38"
-				} else if (value > 85) {
-					color = "#07a16e"
-				}
-				return color
+				if (value >= 85) return '#07a16e'
+				if (value >= 60) return '#e6be38'
+				return '#ff4b54'
 			},
 			//工单完工入库率
 			getColorQualityRate(value) {
@@ -476,17 +463,11 @@
 				}
 				return color
 			},
-			//计划达成率
+			//达成率：>=92 绿；[85, 92) 黄；<85 红
 			getColorAttainmentRate(value) {
-				let color = '#000'
-				if (value < 85) {
-					color = "#ff4b54"
-				} else if (value >= 85 && value <= 92) {
-					color = "#e6be38"
-				} else if (value > 92) {
-					color = "#07a16e"
-				}
-				return color
+				if (value >= 92) return '#07a16e'
+				if (value >= 85) return '#e6be38'
+				return '#ff4b54'
 			},
 			getArea() {
 				if (!this.AreaCode) {
@@ -528,7 +509,7 @@
 					return []
 				}).catch(() => [])
 			},
-			cubeValueToPercent(value) {
+			cubeValueToPercent(value, capAt100 = true) {
 				if (value === undefined || value === null || value === '') {
 					return null
 				}
@@ -537,13 +518,16 @@
 					return null
 				}
 				n = parseFloat(n.toFixed(2))
-				return n > 100 ? 100 : n
+				if (capAt100 && n > 100) {
+					return 100
+				}
+				return n
 			},
-			pickCubePercent(list) {
+			pickCubePercent(list, capAt100 = true) {
 				if (!list || !list.length) {
 					return null
 				}
-				const vals = list.map(a => this.cubeValueToPercent(a.IndicatorValue)).filter(v => v !== null)
+				const vals = list.map(a => this.cubeValueToPercent(a.IndicatorValue, capAt100)).filter(v => v !== null)
 				if (!vals.length) {
 					return null
 				}
@@ -608,17 +592,60 @@
 					EndDate: weekEnd
 				}))
 				return Promise.all([Promise.all(dayReqs), Promise.all(weekReqs)]).then(([dayLists, weekLists]) => {
-					const dayVals = dayLists.map(list => this.pickCubePercent(list))
-					const weekVals = weekLists.map(list => this.pickCubePercent(list))
+					// 综合效率允许超过 100%；其它指标仍封顶 100
+					const capAt100 = field !== 'Ope'
+					const dayVals = dayLists.map(list => this.pickCubePercent(list, capAt100))
+					const weekVals = weekLists.map(list => this.pickCubePercent(list, capAt100))
 					this.applyKpiTrend(field, this.avgNums(dayVals), this.avgNums(weekVals))
 				})
 			},
 			getAreaDailyKpi() {
-				// TODO: 左侧 KPI 暂用假数据（95~98），有 IndicatorCode 后恢复接口拉取
-				this.applyKpiTrend('Ope', 96.5, 95.8)
-				this.applyKpiTrend('AvailabilityRate', 97.2, 96.4)
-				this.applyKpiTrend('QualityRate', 98.0, 97.1)
-				this.applyKpiTrend('AttainmentRate', 95.6, 96.2)
+				if (this.useKpiMockData) {
+					// 左侧 KPI 测试数据（95~98）
+					this.applyKpiTrend('Ope', 96.5, 95.8)
+					this.applyKpiTrend('AvailabilityRate', 97.2, 96.4)
+					this.applyKpiTrend('QualityRate', 98.0, 97.1)
+					this.applyKpiTrend('AttainmentRate', 95.6, 96.2)
+					return
+				}
+				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : (this.AreaId ? [this.AreaId] : [])
+				if (!areaIds.length) {
+					return
+				}
+				const today = this.$moment().format('YYYY-MM-DD')
+				const weekStart = this.$moment().startOf('week').format('YYYY-MM-DD')
+				const map = this.kpiCodeMap || {}
+				const fields = [{
+						field: 'Ope',
+						code: map.Ope
+					},
+					{
+						field: 'AvailabilityRate',
+						code: map.AvailabilityRate
+					},
+					{
+						field: 'QualityRate',
+						code: map.QualityRate
+					},
+					{
+						field: 'AttainmentRate',
+						code: map.AttainmentRate
+					}
+				]
+				const scheduleNext = () => {
+					if (timerDaily) {
+						clearTimeout(timerDaily)
+					}
+					timerDaily = setTimeout(() => {
+						this.getAreaDailyKpi()
+					}, this.$store.state.dailyTime)
+				}
+				Promise.all(fields.map(item => this.loadKpiByCode(item.field, item.code, areaIds, today, weekStart)))
+					.then(() => {
+						scheduleNext()
+					}).catch(() => {
+						scheduleNext()
+					})
 			},
 			//近7日-曲线图
 			getAreaPeriodKpi() {

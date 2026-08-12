@@ -9,7 +9,7 @@
 			<header-board :boardName="boardName"></header-board>
 			<view class="main-content" style="flex: 1;padding-bottom: 0;">
 				<view class="right-panel " style="margin-right: 0px;">
-					<view class="main-content" style="flex: 1;padding: 0;">
+					<view v-if="!isZiDongDevice" class="main-content" style="flex: 1;padding: 0;">
 						<view class="kpi-card" style="justify-content: flex-start;margin:0 0 15px 0;">
 							<view class="kpi-title">工单完工入库率</view>
 							<view class="chart-content">
@@ -30,7 +30,8 @@
 						</view>
 						<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 15px 15px; ">
 							<view class="kpi-title">平均故障间隔时间(MTBF)</view>
-							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
+							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;"
+								:style="{color: getColorMtbf(KpiObj.Mtbf)}">
 								{{KpiObj.Mtbf?  $safeFormatNumber(KpiObj.Mtbf,0):0}}
 								<text :class="['trend',KpiObj.MtbfTrendColor]">
 									{{KpiObj.MtbfTrendValue}}%
@@ -38,11 +39,14 @@
 									<i class="scutumfont scutum-xiangxia4" v-else></i>
 								</text>
 							</view>
-							<view class="kpi-target"><text>本周平均: </text> {{KpiObj.MtbfAvg}}</view>
+							<view class="kpi-target"><text>本周平均: </text>
+								<text :style="{color: getColorMtbf(KpiObj.MtbfAvg)}">{{KpiObj.MtbfAvg}}</text>
+							</view>
 						</view>
 						<view class="kpi-card" style="justify-content: flex-start;margin: 0 0 15px 0;">
 							<view class="kpi-title">平均修复时间(MTTR)</view>
-							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;">
+							<view :class="['kpi-value' ]" style="margin-top: 54px;height: auto;"
+								:style="{color: getColorMttr(KpiObj.Mttr)}">
 								{{KpiObj.Mttr? $safeFormatNumber(KpiObj.Mttr,0):0}}
 								<text :class="['trend',KpiObj.MttrTrendColor]">
 									{{KpiObj.MttrTrendValue}}%
@@ -50,10 +54,12 @@
 									<i class="scutumfont scutum-xiangshang4" v-else></i>
 								</text>
 							</view>
-							<view class="kpi-target"><text>本周平均: </text> {{KpiObj.MttrAvg}}</view>
+							<view class="kpi-target"><text>本周平均: </text>
+								<text :style="{color: getColorMttr(KpiObj.MttrAvg)}">{{KpiObj.MttrAvg}}</text>
+							</view>
 						</view>
 					</view>
-					<view class="footer-devices" style="flex: 4;padding: 0;">
+					<view class="footer-devices" :style="{ flex: isZiDongDevice ? 1 : 4, padding: 0 }">
 						<DeviceMonitorHost
 							:area-code="AreaCode"
 							:board-name="boardName"
@@ -170,6 +176,13 @@
 				AreaId: "",
 				showSubtitle: false,
 				KpiObj: {},
+				useKpiMockData: false,
+				kpiCodeMap: {
+					QualityRate: 'ProdAchvRate', // 工单完工入库率
+					Oee: 'Oee', // 设备综合效率
+					Mtbf: 'Mtbf', // 平均故障间隔时间(h)
+					Mttr: 'Mttr' // 平均修复时间(min)
+				},
 				WaitingNum: 0,
 				RunningNum: 0,
 				SuspendNum: 0,
@@ -177,6 +190,9 @@
 			};
 		},
 		computed: {
+			isZiDongDevice() {
+				return this.boardName === 'ZiDongDevice'
+			},
 			stateCounts() {
 				return {
 					3010: this.state_3010_len,
@@ -523,6 +539,9 @@
 					})
 			},
 			initOeeChart() {
+				if (this.isZiDongDevice) {
+					return
+				}
 				let options = {
 
 					animation: false,
@@ -614,13 +633,13 @@
 						}],
 					}]
 				}
-				//工单完工入库率 
+				//工单完工入库率：<85 红，85~92 黄，>=92 绿
 				const chartNodeTimeState = this.getChartRef('timeState');
 				if (!chartNodeTimeState || !chartNodeTimeState.init) return;
 				let optionsTimeState = JSON.parse(JSON.stringify(options))
 				optionsTimeState.series[0].axisLine.lineStyle.color = [
-					[0.99, "#ff4b54"],
-					[0.995, "#e6be38"], //黄字 #e7be38
+					[0.85, "#ff4b54"],
+					[0.92, "#e6be38"],
 					[1, "#07a16e"],
 				]
 				optionsTimeState.series[0].data[0].value = 0 //值
@@ -818,7 +837,9 @@
 							this.AreaId = list.map(a => {
 								return a.AreaId
 							})
-							this.getAreaDailyKpi()
+							if (!this.isZiDongDevice) {
+								this.getAreaDailyKpi()
+							}
 							this.getDevices(1)
 							// this.getWorkOrders()
 						}
@@ -832,175 +853,273 @@
 				let p = val1 == 0 ? 0 : parseFloat(((val0 - val1) / val1 * 100).toFixed(2))
 				return p
 			},
+			// 工单完工入库率：>=92 绿；[85, 92) 黄；<85 红
+			getColorQualityRate(value) {
+				if (value >= 92) return '#07a16e'
+				if (value >= 85) return '#e6be38'
+				return '#ff4b54'
+			},
+			// 设备综合效率（对齐 OverviewBoard3 Oee）
+			getColorOee(value) {
+				if (value >= 85) return '#07a16e'
+				if (value >= 60) return '#e6be38'
+				return '#ff4b54'
+			},
+			// MTBF(h)：越大越好
+			getColorMtbf(value) {
+				if (value >= 500) return '#07a16e'
+				if (value >= 200) return '#e6be38'
+				return '#ff4b54'
+			},
+			// MTTR(min)：越小越好
+			getColorMttr(value) {
+				if (value <= 30) return '#07a16e'
+				if (value <= 60) return '#e6be38'
+				return '#ff4b54'
+			},
+			queryIndicatorCube(query) {
+				return this.$http.post('/api/PerfAnalysis/QueryIndicatorCube', JSON.stringify(query)).then(res => {
+					if (this.$isApiSuccess(res)) {
+						return this.$getApiData(res) || []
+					}
+					return []
+				}).catch(() => [])
+			},
+			cubeValueToPercent(value, capAt100 = true) {
+				if (value === undefined || value === null || value === '') {
+					return null
+				}
+				let n = Number(value) * 100
+				if (isNaN(n)) {
+					return null
+				}
+				n = parseFloat(n.toFixed(2))
+				if (capAt100 && n > 100) {
+					return 100
+				}
+				return n
+			},
+			pickCubePercent(list, capAt100 = true) {
+				if (!list || !list.length) {
+					return null
+				}
+				const vals = list.map(a => this.cubeValueToPercent(a.IndicatorValue, capAt100)).filter(v => v !== null)
+				if (!vals.length) {
+					return null
+				}
+				const sum = vals.reduce((s, v) => s + v, 0)
+				return parseFloat((sum / vals.length).toFixed(2))
+			},
+			pickCubeRaw(list) {
+				if (!list || !list.length) {
+					return null
+				}
+				const vals = list.map(a => {
+					const n = Number(a.IndicatorValue)
+					return isNaN(n) ? null : parseFloat(n.toFixed(2))
+				}).filter(v => v !== null)
+				if (!vals.length) {
+					return null
+				}
+				const sum = vals.reduce((s, v) => s + v, 0)
+				return parseFloat((sum / vals.length).toFixed(2))
+			},
+			avgNums(arr) {
+				const vals = (arr || []).filter(v => v !== null && v !== undefined)
+				if (!vals.length) {
+					return 0
+				}
+				const sum = vals.reduce((s, v) => s + v, 0)
+				return parseFloat((sum / vals.length).toFixed(2))
+			},
+			// 越大越好的指标趋势（MTBF / 百分比类）
+			applyKpiTrend(field, cur, avg) {
+				this.$set(this.KpiObj, field, cur)
+				this.$set(this.KpiObj, field + 'Avg', avg)
+				const change = this.getChangePercent(cur, avg)
+				let trendValue = 0
+				let trendColor = 'green'
+				let trend = 'up'
+				if (change >= 0) {
+					trend = 'up'
+					trendValue = change
+					trendColor = 'green'
+				} else if (change < 0 && change > -3) {
+					trend = 'down'
+					trendValue = -change
+					trendColor = 'yellow'
+				} else {
+					trend = 'down'
+					trendValue = -change
+					trendColor = 'red'
+				}
+				this.$set(this.KpiObj, field + 'Trend', trend)
+				this.$set(this.KpiObj, field + 'TrendValue', trendValue)
+				this.$set(this.KpiObj, field + 'TrendColor', trendColor)
+			},
+			// 越小越好的指标趋势（MTTR）
+			applyKpiTrendLowerBetter(field, cur, avg) {
+				this.$set(this.KpiObj, field, cur)
+				this.$set(this.KpiObj, field + 'Avg', avg)
+				const change = this.getChangePercent(cur, avg)
+				let trendValue = 0
+				let trendColor = 'green'
+				let trend = 'down'
+				if (change <= 0) {
+					trend = 'down'
+					trendValue = -change
+					trendColor = 'green'
+				} else if (change > 0 && change < 3) {
+					trend = 'up'
+					trendValue = change
+					trendColor = 'yellow'
+				} else {
+					trend = 'up'
+					trendValue = change
+					trendColor = 'red'
+				}
+				this.$set(this.KpiObj, field + 'Trend', trend)
+				this.$set(this.KpiObj, field + 'TrendValue', trendValue)
+				this.$set(this.KpiObj, field + 'TrendColor', trendColor)
+			},
+			loadKpiByCode(field, code, areaIds, today, weekStart) {
+				if (!code) {
+					this.applyKpiTrend(field, 0, 0)
+					return Promise.resolve()
+				}
+				const dayBegin = today + ' 00:00:00'
+				const dayEnd = today + ' 23:59:59'
+				const weekBegin = weekStart + ' 00:00:00'
+				const weekEnd = today + ' 23:59:59'
+				const dayReqs = areaIds.map(areaId => this.queryIndicatorCube({
+					IndicatorCode: code,
+					TimeGranularity: 40, // Day
+					SpaceGranularity: 20, // Area
+					DimArea: areaId,
+					BeginDate: dayBegin,
+					EndDate: dayEnd
+				}))
+				const weekReqs = areaIds.map(areaId => this.queryIndicatorCube({
+					IndicatorCode: code,
+					TimeGranularity: 30, // Week
+					SpaceGranularity: 20, // Area
+					DimArea: areaId,
+					BeginDate: weekBegin,
+					EndDate: weekEnd
+				}))
+				return Promise.all([Promise.all(dayReqs), Promise.all(weekReqs)]).then(([dayLists, weekLists]) => {
+					const dayVals = dayLists.map(list => this.pickCubePercent(list))
+					const weekVals = weekLists.map(list => this.pickCubePercent(list))
+					this.applyKpiTrend(field, this.avgNums(dayVals), this.avgNums(weekVals))
+				})
+			},
+			loadKpiRawByCode(field, code, areaIds, today, weekStart, lowerBetter = false) {
+				if (!code) {
+					if (lowerBetter) {
+						this.applyKpiTrendLowerBetter(field, 0, 0)
+					} else {
+						this.applyKpiTrend(field, 0, 0)
+					}
+					return Promise.resolve()
+				}
+				const dayBegin = today + ' 00:00:00'
+				const dayEnd = today + ' 23:59:59'
+				const weekBegin = weekStart + ' 00:00:00'
+				const weekEnd = today + ' 23:59:59'
+				const dayReqs = areaIds.map(areaId => this.queryIndicatorCube({
+					IndicatorCode: code,
+					TimeGranularity: 40,
+					SpaceGranularity: 20,
+					DimArea: areaId,
+					BeginDate: dayBegin,
+					EndDate: dayEnd
+				}))
+				const weekReqs = areaIds.map(areaId => this.queryIndicatorCube({
+					IndicatorCode: code,
+					TimeGranularity: 30,
+					SpaceGranularity: 20,
+					DimArea: areaId,
+					BeginDate: weekBegin,
+					EndDate: weekEnd
+				}))
+				return Promise.all([Promise.all(dayReqs), Promise.all(weekReqs)]).then(([dayLists, weekLists]) => {
+					const dayVals = dayLists.map(list => this.pickCubeRaw(list))
+					const weekVals = weekLists.map(list => this.pickCubeRaw(list))
+					const cur = this.avgNums(dayVals)
+					const avg = this.avgNums(weekVals)
+					if (lowerBetter) {
+						this.applyKpiTrendLowerBetter(field, cur, avg)
+					} else {
+						this.applyKpiTrend(field, cur, avg)
+					}
+				})
+			},
+			updateGauge(chartKey, value) {
+				const v = Math.max(0, Math.min(100, Number(value) || 0))
+				if (!this.charts[chartKey]) {
+					return
+				}
+				this.charts[chartKey].setOption({
+					series: [{
+						data: [{
+							value: parseFloat(v.toFixed(2))
+						}]
+					}]
+				})
+			},
 			getAreaDailyKpi() {
-				Promise.all([this.getTodayKpi(), this.getYesTodayKpi(), this.getWeekPeriodKpi()]).then(([result1, result2,
-					result3
-				]) => {
+				const scheduleNext = () => {
 					if (timerDaily) {
 						clearTimeout(timerDaily)
 					}
 					timerDaily = setTimeout(() => {
 						this.getAreaDailyKpi()
 					}, this.$store.state.dailyTime)
-					this.KpiObj = result1
-					this.KpiObj.Mtbf = this.KpiObj.Mtbf ?parseFloat(this.KpiObj.Mtbf.toFixed(2))  : 0
-					this.KpiObj.Mttr = this.KpiObj.Mttr ? parseFloat(this.KpiObj.Mttr.toFixed(2)) : 0
-					//本周平均MTBF
-					let arrMtbf = result3.map(a => {
-						return a.Mtbf ? a.Mtbf : 0
-					})
-					let MtbfAvg = arrMtbf.length == 0 ? 0 : arrMtbf.reduce((sum, current) => sum + current, 0) /
-						arrMtbf.length
-					this.KpiObj.MtbfAvg = parseFloat(MtbfAvg.toFixed(2))
-					//比较MTBF
-					let Mtbf0 = result1.Mtbf ? parseFloat(result1.Mtbf.toFixed(2)) : 0
-					let Mtbf1 = this.KpiObj.MtbfAvg
-					let MtbfTrendValue = 0
-					let MtbfChangePercent = this.getChangePercent(Mtbf0, Mtbf1)
-					if (MtbfChangePercent>= 0) {
-						this.KpiObj.MtbfTrend = 'up'
-						MtbfTrendValue = MtbfChangePercent
-						this.KpiObj.MtbfTrendColor = 'green'
-					} else if (MtbfChangePercent < 0 && MtbfChangePercent >-3) {
-						this.KpiObj.MtbfTrend = 'down'
-						MtbfTrendValue = -MtbfChangePercent
-						this.KpiObj.MtbfTrendColor = 'yellow'
-					} else {
-						this.KpiObj.MtbfTrend = 'down'
-						MtbfTrendValue = -MtbfChangePercent
-						this.KpiObj.MtbfTrendColor = 'red'
+				}
+
+				if (this.useKpiMockData) {
+					this.updateGauge('timeState', 96)
+					this.updateGauge('chartOee', 88)
+					this.applyKpiTrend('Mtbf', 620, 480)
+					this.applyKpiTrendLowerBetter('Mttr', 25, 40)
+					this.getPerformanceKpi().then(scheduleNext).catch(scheduleNext)
+					return
+				}
+
+				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : (this.AreaId ? [this.AreaId] : [])
+				if (!areaIds.length) {
+					return
+				}
+				const today = this.$moment().format('YYYY-MM-DD')
+				const weekStart = this.$moment().startOf('week').format('YYYY-MM-DD')
+				const map = this.kpiCodeMap || {}
+
+				Promise.all([
+					this.loadKpiByCode('QualityRate', map.QualityRate, areaIds, today, weekStart),
+					this.loadKpiByCode('Oee', map.Oee, areaIds, today, weekStart),
+					this.loadKpiRawByCode('Mtbf', map.Mtbf, areaIds, today, weekStart, false),
+					this.loadKpiRawByCode('Mttr', map.Mttr, areaIds, today, weekStart, true),
+					this.getPerformanceKpi()
+				]).then(() => {
+					this.updateGauge('timeState', this.KpiObj.QualityRate)
+					this.updateGauge('chartOee', this.KpiObj.Oee)
+					scheduleNext()
+				}).catch(() => {
+					scheduleNext()
+				})
+			},
+			// 性能效率暂仍走旧接口
+			getPerformanceKpi() {
+				const start = this.$moment().format('YYYY-MM-DD')
+				return this.$http.post('/api/PerfAnalysis/GetAreaDailyKpi?statsDateTime=' + start, JSON.stringify(this
+					.AreaId)).then(res => {
+					if (!this.$isApiSuccess(res)) {
+						return
 					}
-					this.KpiObj.MtbfTrendValue = MtbfTrendValue
-					
-				//本周平均MTTR
-				let arrMttr = result3.map(a => {
-					return a.Mttr ? a.Mttr : 0
-				})
-				let MttrAvg = arrMttr.length == 0 ? 0 : arrMttr.reduce((sum, current) => sum + current,
-						0) /
-					arrMttr.length
-				this.KpiObj.MttrAvg = parseFloat(MttrAvg.toFixed((2)))
-					//比较MTTR
-					let Mttr0 = result1.Mttr ? parseFloat(result1.Mttr.toFixed(2)) : 0
-					let Mttr1 = this.KpiObj.MttrAvg
-					let MttrTrendValue = 0
-					let MttrChangePercent = this.getChangePercent(Mttr0, Mttr1)
-					if (MttrChangePercent <= 0) {
-						this.KpiObj.MttrTrend = 'down'
-						MttrTrendValue = -MttrChangePercent
-						this.KpiObj.MttrTrendColor = 'green'
-					} else if (MttrChangePercent >0 && MttrChangePercent < 3) {
-						this.KpiObj.MttrTrend = 'up'
-						MttrTrendValue = MttrChangePercent
-						this.KpiObj.MttrTrendColor = 'yellow'
-					} else {
-						this.KpiObj.MttrTrend = 'up'
-						MttrTrendValue = MttrChangePercent
-						this.KpiObj.MttrTrendColor = 'red'
-					}
-					this.KpiObj.MttrTrendValue = MttrTrendValue
-					
-				})
-			},
-			//今日
-			getTodayKpi() {
-				let start = this.$moment().format("YYYY-MM-DD")
-				return new Promise(resolve => {
-					this.$http.post("/api/PerfAnalysis/GetAreaDailyKpi?statsDateTime=" + start, JSON.stringify(this
-						.AreaId)).then(res => {
-						if (this.$isApiSuccess(res)) {
-							let result = this.$getApiData(res) || {}
-							result.AvailabilityRate = result.AvailabilityRate ? result.AvailabilityRate *
-								100 : 0
-							result.PerformanceRate = result.PerformanceRate ? result.PerformanceRate *
-								100 : 0
-							result.QualityRate = result.QualityRate ? result.QualityRate * 100 : 0
-							result.Oee = result.Oee ? result.Oee * 100 : 0
-							result.AttainmentRate = result.AttainmentRate ? result.AttainmentRate * 100 : 0
-							result.Ope = result.Ope ? result.Ope * 100 : 0
-							//工单完工入库率
-							let QualityRate = result.QualityRate ? result.QualityRate : 0
-							this.charts.timeState.setOption({
-								series: [{
-									data: [{
-										value: parseFloat(QualityRate.toFixed(
-											2))
-									}],
-								}]
-							})
-							//性能开动率
-							let PerformanceRate = result.PerformanceRate ? result.PerformanceRate : 0
-							this.charts.performanceState.setOption({
-								series: [{
-									data: [{
-										value: parseFloat(PerformanceRate.toFixed(
-											2))
-									}],
-
-
-								}]
-							})
-							//设备综合效率
-							let Oee = result.Oee ? result.Oee : 0
-							this.charts.chartOee.setOption({
-								series: [{
-									data: [{
-										value: parseFloat(Oee.toFixed(
-											2))
-									}],
-								}]
-							})
-							resolve(result)
-						}
-					})
-				})
-			},
-
-			//昨日
-			getYesTodayKpi() {
-				let start = this.$moment().add(-1, "days").format("YYYY-MM-DD")
-				return new Promise(resolve => {
-					this.$http.post("/api/PerfAnalysis/GetAreaDailyKpi?statsDateTime=" + start, JSON.stringify(this
-						.AreaId)).then(res => {
-						if (this.$isApiSuccess(res)) {
-							let result = this.$getApiData(res) || {}
-							result.AvailabilityRate = result.AvailabilityRate ? result.AvailabilityRate *
-								100 : 0
-							result.PerformanceRate = result.PerformanceRate ? result.PerformanceRate *
-								100 : 0
-							result.QualityRate = result.QualityRate ? result.QualityRate * 100 : 0
-							result.Oee = result.Oee ? result.Oee * 100 : 0
-							result.AttainmentRate = result.AttainmentRate ? result.AttainmentRate * 100 : 0
-							result.Ope = result.Ope ? result.Ope * 100 : 0
-							resolve(result)
-						}
-					})
-				})
-
-			},
-
-			//本周
-			getWeekPeriodKpi() {
-				let start = this.$moment().startOf('week').format("YYYY-MM-DD") //本周第一天--从周日开始
-				let end = this.$moment().format("YYYY-MM-DD")
-				return new Promise(resolve => {
-					this.$http.post("/api/PerfAnalysis/GetAreaPeriodKpi?beginDateTime=" + start + "&endDateTime=" +
-						end, JSON.stringify(this.AreaId)).then(res => {
-						let result = this.$getApiData(res) || []
-						result.forEach(item => {
-							item.AvailabilityRate = item.AvailabilityRate ? item.AvailabilityRate *
-								100 : 0
-							item.PerformanceRate = item.PerformanceRate ? item.PerformanceRate *
-								100 : 0
-							item.QualityRate = item.QualityRate ? item.QualityRate * 100 : 0
-							item.Oee = item.Oee ? item.Oee * 100 : 0
-							item.AttainmentRate = item.AttainmentRate ? item.AttainmentRate * 100 :
-								0
-							item.Ope = item.Ope ? item.Ope * 100 : 0
-						})
-						resolve(result)
-					})
-				})
+					const result = this.$getApiData(res) || {}
+					const PerformanceRate = result.PerformanceRate ? result.PerformanceRate * 100 : 0
+					this.updateGauge('performanceState', PerformanceRate)
+				}).catch(() => {})
 			},
 
 			getDevices(n) {

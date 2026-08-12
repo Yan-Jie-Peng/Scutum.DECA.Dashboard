@@ -53,7 +53,7 @@
 								<label class="radio" tabindex="0" @click="radioChange2('ZiDongTotal')">
 									<radio class="radio-btn" value="ZiDongTotal"
 										:checked="formData.PageType == 'ZiDongTotal'" tabindex="0" /><span
-										style="margin-left:34px">自动机总览</span>
+										style="margin-left:34px">自动组装总览</span>
 								</label>
 								<label class="radio" tabindex="0" @click="radioChange2('ShouGongZiDongTotal')">
 									<radio class="radio-btn" value="ShouGongZiDongTotal"
@@ -96,10 +96,10 @@
 										:checked="formData.PageType == 'ZhuSuDevice'" tabindex="0" /><span
 										style="margin-left:34px">注塑详情</span>
 								</label>
-								<label class="radio" tabindex="0" @click="radioChange2('ZiDongProduct')">
-									<radio class="radio-btn" value="ZiDongProduct"
-										:checked="formData.PageType == 'ZiDongProduct'" tabindex="0" /><span
-										style="margin-left:34px">自动机详情</span>
+								<label class="radio" tabindex="0" @click="radioChange2('ZiDongDevice')">
+									<radio class="radio-btn" value="ZiDongDevice"
+										:checked="formData.PageType == 'ZiDongDevice'" tabindex="0" /><span
+										style="margin-left:34px">自动组装详情</span>
 								</label>
 								<label class="radio" tabindex="0" @click="radioChange2('ShouGongZiDongProduct')">
 									<radio class="radio-btn" value="ShouGongZiDongProduct"
@@ -429,8 +429,8 @@
 							url = "/pages/boardPages/deviceBoard3?name=ZhuSuDevice&&AreaCode=35110200";
 							break;
 							//详情-生产    
-						case "ZiDongProduct":
-							url = "/pages/boardPages/productBoard2?name=ZiDongProduct&&AreaCode=35110001";
+						case "ZiDongDevice":
+							url = "/pages/boardPages/deviceBoard3?name=ZiDongDevice&AreaCode=35110001";
 							break;
 						case "ShouGongZiDongProduct":
 							url =

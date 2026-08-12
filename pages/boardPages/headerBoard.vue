@@ -92,7 +92,7 @@
 						break;
 					}
 					case "ZiDongTotal": {
-						return "自动机总览看板";
+						return "自动组装总览看板";
 						break;
 					}
 					case "ShouGongTotal": {
@@ -103,8 +103,12 @@
 						return "手工自动总览看板";
 						break;
 					}
+					case "ZiDongDevice": {
+						return "自动组装车间看板";
+						break;
+					}
 					case "ZiDongProduct": {
-						return "自动机车间看板";
+						return "自动组装车间看板";
 						break;
 					}
 					case "ShouGongZiDongProduct": {
