@@ -7,109 +7,76 @@
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
 			left: 0;bottom:0px;"></image>
 			<header-board :boardName="boardName"></header-board>
-			<view class="main-content">
+			<view class="main-content main-content-col">
+				<view class="main-content-top">
 				<view class="left-panel" style="margin-right: 6px;width: 300px;">
 					<view class='chart-icon' style="left: -75%;">
 						<image :src="chartIcon" style="width:100%;height:4px;"></image>
 					</view>
-					<view class="kpi-card" style="justify-content: flex-start;">
-						<view class="kpi-title">综合效率</view>
-						<view :class="['kpi-value' ,{ error: false }]"
-							:style="{color: getKpiNumColor(KpiObj.Ope, getColorOpe)}">
-							{{KpiObj.Ope}}%
-							<text :class="['trend',KpiObj.OpeTrendColor]">
-								{{KpiObj.OpeTrendValue}}%
-								<i class="scutumfont scutum-xiangshang4" v-if="KpiObj.OpeTrendColor=='green'"></i>
+					<view class="kpi-card" style="justify-content: flex-start;flex:1;">
+						<view class="kpi-title">生产达成率</view>
+						<view :class="['kpi-value']"
+							:style="{color: getKpiNumColor(KpiObj.ProdAchvRate, getColorProdAchvRate)}">
+							{{KpiObj.ProdAchvRate}}%
+							<text :class="['trend',KpiObj.ProdAchvRateTrendColor]">
+								{{KpiObj.ProdAchvRateTrendValue}}%
+								<i class="scutumfont scutum-xiangshang4" v-if="KpiObj.ProdAchvRateTrend=='up'"></i>
 								<i class="scutumfont scutum-xiangxia4" v-else></i>
 							</text>
 						</view>
-						<view class="kpi-target"><text>本周平均: </text> <text
-								:style="{color: getKpiNumColor(KpiObj.OpeAvg, getColorOpe)}">{{KpiObj.OpeAvg}}%</text>
+						<view class="kpi-target"><text>本月平均: </text> <text
+								:style="{color: getKpiNumColor(KpiObj.ProdAchvRateAvg, getColorProdAchvRate)}">{{KpiObj.ProdAchvRateAvg}}%</text>
 						</view>
 					</view>
-					<view class="kpi-card" style="justify-content: flex-start;">
-						<view class="kpi-title">稼动率</view>
-						<view :class="['kpi-value' ]"
-							:style="{color: getKpiNumColor(KpiObj.AvailabilityRate, getColorOee)}">
-							{{KpiObj.AvailabilityRate}}%
-							<text :class="['trend',KpiObj.AvailabilityRateTrendColor]">
-								{{KpiObj.AvailabilityRateTrendValue}}%
-								<i class="scutumfont scutum-xiangshang4"
-									v-if="KpiObj.AvailabilityRateTrendColor=='green'"></i>
+					<view class="kpi-card" style="justify-content: flex-start;flex:1;">
+						<view class="kpi-title">生产准时率</view>
+						<view :class="['kpi-value']"
+							:style="{color: getKpiNumColor(KpiObj.ProdOnTimeRate, getColorProdOnTimeRate)}">
+							{{KpiObj.ProdOnTimeRate}}%
+							<text :class="['trend',KpiObj.ProdOnTimeRateTrendColor]">
+								{{KpiObj.ProdOnTimeRateTrendValue}}%
+								<i class="scutumfont scutum-xiangshang4" v-if="KpiObj.ProdOnTimeRateTrend=='up'"></i>
 								<i class="scutumfont scutum-xiangxia4" v-else></i>
 							</text>
 						</view>
-						<view class="kpi-target"><text>本周平均: </text> <text
-								:style="{color: getKpiNumColor(KpiObj.AvailabilityRateAvg, getColorOee)}">
-								{{KpiObj.AvailabilityRateAvg}}%</text></view>
+						<view class="kpi-target"><text>本月平均: </text> <text
+								:style="{color: getKpiNumColor(KpiObj.ProdOnTimeRateAvg, getColorProdOnTimeRate)}">{{KpiObj.ProdOnTimeRateAvg}}%</text>
+						</view>
 					</view>
-					<view class="kpi-card" style="justify-content: flex-start;">
-						<view class="kpi-title">良品率</view>
-						<view :class="['kpi-value' ]"
-							:style="{color: getKpiNumColor(KpiObj.QualityRate, getColorQualityRate)}">
-							{{KpiObj.QualityRate}}%
-							<text :class="['trend',KpiObj.QualityRateTrendColor]">
-								{{KpiObj.QualityRateTrendValue}}%
-								<i class="scutumfont scutum-xiangshang4"
-									v-if="KpiObj.QualityRateTrendColor=='green'"></i>
+					<view class="kpi-card" style="justify-content: flex-start;flex:1;">
+						<view class="kpi-title">平均故障间隔(MTBF)</view>
+						<view :class="['kpi-value']"
+							:style="{color: getKpiNumColor(KpiObj.Mtbf, getColorMtbf)}">
+							{{KpiObj.Mtbf}}
+							<text :class="['trend',KpiObj.MtbfTrendColor]">
+								{{KpiObj.MtbfTrendValue}}%
+								<i class="scutumfont scutum-xiangshang4" v-if="KpiObj.MtbfTrend=='up'"></i>
 								<i class="scutumfont scutum-xiangxia4" v-else></i>
 							</text>
 						</view>
-						<view class="kpi-target"><text>本周平均: </text> <text
-								:style="{color: getKpiNumColor(KpiObj.QualityRateAvg, getColorQualityRate)}">{{KpiObj.QualityRateAvg}}%</text>
+						<view class="kpi-target"><text>本月平均: </text> <text
+								:style="{color: getKpiNumColor(KpiObj.MtbfAvg, getColorMtbf)}">{{KpiObj.MtbfAvg}}</text>
 						</view>
 					</view>
-					<view class="kpi-card" style="justify-content: flex-start;">
-						<view class="kpi-title">达成率</view>
-						<view :class="['kpi-value' ]"
-							:style="{color: getKpiNumColor(KpiObj.AttainmentRate, getColorAttainmentRate)}">
-							{{KpiObj.AttainmentRate}}%
-							<text :class="['trend',KpiObj.AttainmentRateTrendColor]">
-								{{KpiObj.AttainmentRateTrendValue}}%
-								<i class="scutumfont scutum-xiangshang4"
-									v-if="KpiObj.AttainmentRateTrendColor=='green'"></i>
+					<view class="kpi-card" style="justify-content: flex-start;flex:1;margin-bottom: 0;">
+						<view class="kpi-title">平均修复时间(MTTR)</view>
+						<view :class="['kpi-value']"
+							:style="{color: getKpiNumColor(KpiObj.Mttr, getColorMttr)}">
+							{{KpiObj.Mttr}}
+							<text :class="['trend',KpiObj.MttrTrendColor]">
+								{{KpiObj.MttrTrendValue}}%
+								<i class="scutumfont scutum-xiangshang4" v-if="KpiObj.MttrTrend=='up'"></i>
 								<i class="scutumfont scutum-xiangxia4" v-else></i>
 							</text>
 						</view>
-						<view class="kpi-target"><text>本周平均: </text> <text
-								:style="{color: getKpiNumColor(KpiObj.AttainmentRateAvg, getColorAttainmentRate)}">{{KpiObj.AttainmentRateAvg}}%</text>
-						</view>
-					</view>
-					<view class="kpi-card" style="justify-content: flex-start;flex:1.8;margin-bottom: 0;">
-						<view class="kpi-title">设备运行概览</view>
-						<view :class="['kpi-value' ]">
-							<view class='state-block-container state-block-container-6'>
-								<view class="state-block-item state-block-item-3010">
-									<view class="state-block-num">{{state_3010_len}}</view>
-									<view>待机</view>
-								</view>
-								<view class="state-block-item state-block-item-3020">
-									<view class="state-block-num">{{state_3020_len}}</view>
-									<view>生产</view>
-								</view>
-								<view class="state-block-item state-block-item-3030">
-									<view class="state-block-num">{{state_3030_len}}</view>
-									<view>故障</view>
-								</view>
-								<view class="state-block-item state-block-item-3040">
-									<view class="state-block-num">{{state_3040_len}}</view>
-									<view>未开机</view>
-								</view>
-								<view class="state-block-item state-block-item-3050">
-									<view class="state-block-num">{{state_3050_len}}</view>
-									<view>调试</view>
-								</view>
-								<view class="state-block-item state-block-item-3060">
-									<view class="state-block-num">{{state_3060_len}}</view>
-									<view>计划内</view>
-								</view>
-							</view>
+						<view class="kpi-target"><text>本月平均: </text> <text
+								:style="{color: getKpiNumColor(KpiObj.MttrAvg, getColorMttr)}">{{KpiObj.MttrAvg}}</text>
 						</view>
 					</view>
 				</view>
 
 				<view class="right-panel">
-					<view class="kpi-card monitor-card" style="justify-content: flex-start;flex:1.6;margin-bottom:12px;">
+					<view class="kpi-card monitor-card" style="justify-content: flex-start;flex:1;margin-bottom:0;">
 						<view class="kpi-title monitor-title">
 							<text>生产监控</text>
 							<view class="roll-progress-wrap" v-show="showRollProgress">
@@ -165,41 +132,52 @@
 							<view v-show="displayList.length==0" class='no-data-chart' style="position:relative;height:120px;">暂无数据</view>
 						</view>
 					</view>
+				</view>
+				</view>
 
-					<view class="chart-row" style="flex:1;">
-						<view class="chart-box" style="margin-left: 0;">
-							<view class='chart-icon'>
-								<image :src="chartIcon" style="width:100%;height:4px;"></image>
-							</view>
-							<view class="chart-header">
-								<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>产量趋势</text>
-							</view>
-							<view class="chart-content">
-								<l-echart ref="outputChart"></l-echart>
-							</view>
+				<view class="chart-row chart-row-full" style="flex:1;margin-top:12px;">
+					<view class="chart-box" style="margin-left: 0;">
+						<view class='chart-icon'>
+							<image :src="chartIcon" style="width:100%;height:4px;"></image>
 						</view>
-						<view class="chart-box">
-							<view class='chart-icon'>
-								<image :src="chartIcon" style="width:100%;height:4px;"></image>
-							</view>
-							<view class="chart-header">
-								<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>良品率趋势</text>
-							</view>
-							<view class="chart-content">
-								<l-echart ref="goodRateChart"></l-echart>
-							</view>
+						<view class="chart-header">
+							<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>生产综合效率</text>
 						</view>
-						<view class="chart-box" style="margin-right: 0;">
-							<view class='chart-icon'>
-								<image :src="chartIcon" style="width:100%;height:4px;"></image>
-							</view>
-							<view class="chart-header">
-								<text class="title"><i class="scutumfont scutum-gantanhao1"></i>设备报警分布</text>
-							</view>
-							<view class="chart-content">
-								<l-echart ref="alarmChart"></l-echart>
-								<view v-show="AlarmList.length==0" class='no-data-chart'>暂无报警</view>
-							</view>
+						<view class="chart-content">
+							<l-echart ref="opeChart"></l-echart>
+						</view>
+					</view>
+					<view class="chart-box">
+						<view class='chart-icon'>
+							<image :src="chartIcon" style="width:100%;height:4px;"></image>
+						</view>
+						<view class="chart-header">
+							<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>首件合格率</text>
+						</view>
+						<view class="chart-content">
+							<l-echart ref="faprChart"></l-echart>
+						</view>
+					</view>
+					<view class="chart-box">
+						<view class='chart-icon'>
+							<image :src="chartIcon" style="width:100%;height:4px;"></image>
+						</view>
+						<view class="chart-header">
+							<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>过程合格率</text>
+						</view>
+						<view class="chart-content">
+							<l-echart ref="pprChart"></l-echart>
+						</view>
+					</view>
+					<view class="chart-box" style="margin-right: 0;">
+						<view class='chart-icon'>
+							<image :src="chartIcon" style="width:100%;height:4px;"></image>
+						</view>
+						<view class="chart-header">
+							<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>稼动率</text>
+						</view>
+						<view class="chart-content">
+							<l-echart ref="oeeChart"></l-echart>
 						</view>
 					</view>
 				</view>
@@ -325,21 +303,17 @@
 				AreaCode: '',
 				AreaId: "",
 				KpiObj: {},
-				// true=左侧 KPI 用测试数据；false=走真实接口（需配置 kpiCodeMap）
 				useKpiMockData: false,
-				// 左侧 KPI IndicatorCode（暂未定义，有 Code 后在此填写即可）
 				kpiCodeMap: {
-					Ope: 'Ope', // 综合效率
-					AvailabilityRate: 'Oee', // 稼动率
-					QualityRate: '', // 良品率
-					AttainmentRate: 'ProdAchvRate' // 达成率
+					ProdAchvRate: 'ProdAchvRate', // 生产达成率
+					ProdOnTimeRate: 'ProdOnTimeRate', // 生产准时率
+					Mtbf: 'Mtbf',
+					Mttr: 'Mttr',
+					Ope: 'Ope', // 生产综合效率（30天趋势）
+					Fapr: 'Fapr', // 首件合格率
+					Ppr: 'Ppr', // 过程合格率
+					Oee: 'Oee' // 稼动率
 				},
-				state_3010_len: 0,
-				state_3020_len: 0,
-				state_3030_len: 0,
-				state_3040_len: 0,
-				state_3050_len: 0,
-				state_3060_len: 0,
 				WaitingNum: 0,
 				RunningNum: 0,
 				SuspendNum: 0,
@@ -402,71 +376,37 @@
 			getKpiNumColor(value, colorFn) {
 				return value || value === 0 ? colorFn(value) : (this.currentSkin == 1 ? '#f5f5f5' : '#000')
 			},
-			//综合效率：>=110 绿；[90, 110) 黄；<90 红
+			// 生产达成率 / 生产准时率：>=92 绿；[85, 92) 黄；<85 红
+			getColorProdAchvRate(value) {
+				if (value >= 92) return '#07a16e'
+				if (value >= 85) return '#e6be38'
+				return '#ff4b54'
+			},
+			getColorProdOnTimeRate(value) {
+				return this.getColorProdAchvRate(value)
+			},
+			// MTBF(h)：>=500 绿；[200, 500) 黄；<200 红
+			getColorMtbf(value) {
+				if (value >= 500) return '#07a16e'
+				if (value >= 200) return '#e6be38'
+				return '#ff4b54'
+			},
+			// MTTR(min)：<=30 绿；(30, 60] 黄；>60 红
+			getColorMttr(value) {
+				if (value <= 30) return '#07a16e'
+				if (value <= 60) return '#e6be38'
+				return '#ff4b54'
+			},
+			//综合效率（趋势图用）：>=110 绿；[90, 110) 黄；<90 红
 			getColorOpe(value) {
 				if (value >= 110) return '#07a16e'
 				if (value >= 90) return '#e6be38'
 				return '#ff4b54'
 			},
-			getColorRadar(name, value) {
-				let color;
-				if (name == "生产综合效率") {
-					if (value >= 110) {
-						color = 'dataGreen'
-					} else if (value >= 90) {
-						color = 'dataYellow'
-					} else {
-						color = 'dataRed'
-					}
-				} else if (name == "设备综合效率") {
-					if (value >= 85) {
-						color = 'dataGreen'
-					} else if (value >= 60) {
-						color = 'dataYellow'
-					} else {
-						color = 'dataRed'
-					}
-				} else if (name == "工单完工入库率") {
-					if (value < 95) {
-						color = 'dataRed'
-					} else if (value >= 95 && value <= 99) {
-						color = 'dataYellow'
-					} else if (value > 99) {
-						color = 'dataGreen'
-					}
-				} else if (name == "计划达成率") {
-					if (value >= 92) {
-						color = 'dataGreen'
-					} else if (value >= 85) {
-						color = 'dataYellow'
-					} else {
-						color = 'dataRed'
-					}
-				}
-				return color
-			},
 			//稼动率：>=85 绿；[60, 85) 黄；<60 红
 			getColorOee(value) {
 				if (value >= 85) return '#07a16e'
 				if (value >= 60) return '#e6be38'
-				return '#ff4b54'
-			},
-			//工单完工入库率
-			getColorQualityRate(value) {
-				let color = '#000'
-				if (value < 95) {
-					color = "#ff4b54"
-				} else if (value >= 95 && value <= 99) {
-					color = "#e6be38"
-				} else if (value > 99) {
-					color = "#07a16e"
-				}
-				return color
-			},
-			//达成率：>=92 绿；[85, 92) 黄；<85 红
-			getColorAttainmentRate(value) {
-				if (value >= 92) return '#07a16e'
-				if (value >= 85) return '#e6be38'
 				return '#ff4b54'
 			},
 			getArea() {
@@ -489,7 +429,7 @@
 								return a.AreaId
 							})
 							this.getAreaDailyKpi()
-							this.getDevices()
+							this.getTrend30()
 							this.getWorkOrders(1)
 						}
 					} else {
@@ -542,96 +482,102 @@
 				const sum = vals.reduce((s, v) => s + v, 0)
 				return parseFloat((sum / vals.length).toFixed(2))
 			},
-			applyKpiTrend(field, cur, avg) {
+			pickCubeRaw(list) {
+				if (!list || !list.length) {
+					return null
+				}
+				const vals = list.map(a => {
+					const n = Number(a.IndicatorValue)
+					return isNaN(n) ? null : parseFloat(n.toFixed(2))
+				}).filter(v => v !== null)
+				if (!vals.length) {
+					return null
+				}
+				const sum = vals.reduce((s, v) => s + v, 0)
+				return parseFloat((sum / vals.length).toFixed(2))
+			},
+			fmtCubeDay(dimDay) {
+				if (!dimDay) {
+					return ''
+				}
+				return this.$moment(dimDay).format('YYYY-MM-DD')
+			},
+			// cur=当天；avg=本月；trendChange=本月相对上月环比
+			applyKpiTrend(field, cur, avg, trendChange, lowerBetter = false) {
 				this.$set(this.KpiObj, field, cur)
 				this.$set(this.KpiObj, field + 'Avg', avg)
-				const change = this.getChangePercent(cur, avg)
+				const change = trendChange == null ? 0 : Number(trendChange)
 				let trendValue = 0
 				let trendColor = 'green'
 				let trend = 'up'
-				if (change >= 0) {
-					trend = 'up'
-					trendValue = change
-					trendColor = 'green'
-				} else if (change < 0 && change > -3) {
-					trend = 'down'
-					trendValue = -change
-					trendColor = 'yellow'
+				if (lowerBetter) {
+					if (change <= 0) {
+						trend = 'down'
+						trendValue = -change
+						trendColor = 'green'
+					} else if (change > 0 && change < 3) {
+						trend = 'up'
+						trendValue = change
+						trendColor = 'yellow'
+					} else {
+						trend = 'up'
+						trendValue = change
+						trendColor = 'red'
+					}
 				} else {
-					trend = 'down'
-					trendValue = -change
-					trendColor = 'red'
+					if (change >= 0) {
+						trend = 'up'
+						trendValue = change
+						trendColor = 'green'
+					} else if (change < 0 && change > -3) {
+						trend = 'down'
+						trendValue = -change
+						trendColor = 'yellow'
+					} else {
+						trend = 'down'
+						trendValue = -change
+						trendColor = 'red'
+					}
 				}
 				this.$set(this.KpiObj, field + 'Trend', trend)
-				this.$set(this.KpiObj, field + 'TrendValue', trendValue)
+				this.$set(this.KpiObj, field + 'TrendValue', parseFloat(Number(trendValue).toFixed(2)))
 				this.$set(this.KpiObj, field + 'TrendColor', trendColor)
 			},
-			loadKpiByCode(field, code, areaIds, today, weekStart) {
+			queryCubeAreas(code, timeGranularity, areaIds, beginDate, endDate) {
+				return Promise.all(areaIds.map(areaId => this.queryIndicatorCube({
+					IndicatorCode: code,
+					TimeGranularity: timeGranularity,
+					SpaceGranularity: 20, // Area
+					DimArea: areaId,
+					BeginDate: beginDate + ' 00:00:00',
+					EndDate: endDate + ' 23:59:59'
+				})))
+			},
+			// 左侧：当天值 + 本月平均；箭头=本月 vs 上月
+			loadLeftKpi(field, code, areaIds, isPercent, lowerBetter = false) {
 				if (!code) {
-					this.applyKpiTrend(field, 0, 0)
+					this.applyKpiTrend(field, 0, 0, 0, lowerBetter)
 					return Promise.resolve()
 				}
-				const dayBegin = today + ' 00:00:00'
-				const dayEnd = today + ' 23:59:59'
-				const weekBegin = weekStart + ' 00:00:00'
-				const weekEnd = today + ' 23:59:59'
-				const dayReqs = areaIds.map(areaId => this.queryIndicatorCube({
-					IndicatorCode: code,
-					TimeGranularity: 40, // Day
-					SpaceGranularity: 20, // Area
-					DimArea: areaId,
-					BeginDate: dayBegin,
-					EndDate: dayEnd
-				}))
-				const weekReqs = areaIds.map(areaId => this.queryIndicatorCube({
-					IndicatorCode: code,
-					TimeGranularity: 30, // Week
-					SpaceGranularity: 20, // Area
-					DimArea: areaId,
-					BeginDate: weekBegin,
-					EndDate: weekEnd
-				}))
-				return Promise.all([Promise.all(dayReqs), Promise.all(weekReqs)]).then(([dayLists, weekLists]) => {
-					// 综合效率允许超过 100%；其它指标仍封顶 100
-					const capAt100 = field !== 'Ope'
-					const dayVals = dayLists.map(list => this.pickCubePercent(list, capAt100))
-					const weekVals = weekLists.map(list => this.pickCubePercent(list, capAt100))
-					this.applyKpiTrend(field, this.avgNums(dayVals), this.avgNums(weekVals))
+				const today = this.$moment().format('YYYY-MM-DD')
+				const monthStart = this.$moment().startOf('month').format('YYYY-MM-DD')
+				const lastMonthStart = this.$moment().add(-1, 'month').startOf('month').format('YYYY-MM-DD')
+				const lastMonthEnd = this.$moment().add(-1, 'month').endOf('month').format('YYYY-MM-DD')
+				const pick = (list) => isPercent ? this.pickCubePercent(list, field !== 'Ope') : this.pickCubeRaw(list)
+
+				return Promise.all([
+					this.queryCubeAreas(code, 40, areaIds, today, today), // Day 当天
+					this.queryCubeAreas(code, 20, areaIds, monthStart, today), // Month 本月
+					this.queryCubeAreas(code, 20, areaIds, lastMonthStart, lastMonthEnd) // Month 上月
+				]).then(([dayLists, monthLists, lastMonthLists]) => {
+					const dayVal = this.avgNums(dayLists.map(pick))
+					const monthVal = this.avgNums(monthLists.map(pick))
+					const lastMonthVal = this.avgNums(lastMonthLists.map(pick))
+					const momChange = this.getChangePercent(monthVal, lastMonthVal)
+					this.applyKpiTrend(field, dayVal, monthVal, momChange, lowerBetter)
 				})
 			},
 			getAreaDailyKpi() {
-				if (this.useKpiMockData) {
-					// 左侧 KPI 测试数据（95~98）
-					this.applyKpiTrend('Ope', 96.5, 95.8)
-					this.applyKpiTrend('AvailabilityRate', 97.2, 96.4)
-					this.applyKpiTrend('QualityRate', 98.0, 97.1)
-					this.applyKpiTrend('AttainmentRate', 95.6, 96.2)
-					return
-				}
-				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : (this.AreaId ? [this.AreaId] : [])
-				if (!areaIds.length) {
-					return
-				}
-				const today = this.$moment().format('YYYY-MM-DD')
-				const weekStart = this.$moment().startOf('week').format('YYYY-MM-DD')
-				const map = this.kpiCodeMap || {}
-				const fields = [{
-						field: 'Ope',
-						code: map.Ope
-					},
-					{
-						field: 'AvailabilityRate',
-						code: map.AvailabilityRate
-					},
-					{
-						field: 'QualityRate',
-						code: map.QualityRate
-					},
-					{
-						field: 'AttainmentRate',
-						code: map.AttainmentRate
-					}
-				]
 				const scheduleNext = () => {
 					if (timerDaily) {
 						clearTimeout(timerDaily)
@@ -640,14 +586,99 @@
 						this.getAreaDailyKpi()
 					}, this.$store.state.dailyTime)
 				}
-				Promise.all(fields.map(item => this.loadKpiByCode(item.field, item.code, areaIds, today, weekStart)))
-					.then(() => {
-						scheduleNext()
-					}).catch(() => {
-						scheduleNext()
-					})
+				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : (this.AreaId ? [this.AreaId] : [])
+				if (!areaIds.length) {
+					return
+				}
+				const map = this.kpiCodeMap || {}
+
+				if (this.useKpiMockData) {
+					this.applyKpiTrend('ProdAchvRate', 96, 94, 2.1)
+					this.applyKpiTrend('ProdOnTimeRate', 93, 91, 1.5)
+					this.applyKpiTrend('Mtbf', 620, 540, 8)
+					this.applyKpiTrend('Mttr', 25, 28, -5, true)
+					scheduleNext()
+					return
+				}
+
+				Promise.all([
+					this.loadLeftKpi('ProdAchvRate', map.ProdAchvRate, areaIds, true, false),
+					this.loadLeftKpi('ProdOnTimeRate', map.ProdOnTimeRate, areaIds, true, false),
+					this.loadLeftKpi('Mtbf', map.Mtbf, areaIds, false, false),
+					this.loadLeftKpi('Mttr', map.Mttr, areaIds, false, true)
+				]).then(() => {
+					scheduleNext()
+				}).catch(() => {
+					scheduleNext()
+				})
 			},
-			//近7日-曲线图
+			loadTrendByCode(code, areaIds, start, end, isPercent = true) {
+				const days = this.$getDaysBetween(start, end)
+				if (!code) {
+					return Promise.resolve(days.map(() => 0))
+				}
+				return this.queryCubeAreas(code, 40, areaIds, start, end).then(lists => {
+					return days.map(day => {
+						const vals = lists.map(list => {
+							const rows = (list || []).filter(a => this.fmtCubeDay(a.DimDay) === day)
+							if (!rows.length) {
+								return null
+							}
+							if (isPercent) {
+								return this.pickCubePercent(rows, code !== 'Ope')
+							}
+							return this.pickCubeRaw(rows)
+						})
+						return this.avgNums(vals)
+					})
+				})
+			},
+			setTrendChart(chartKey, dataX, dataY) {
+				if (!this.charts[chartKey]) {
+					return
+				}
+				this.charts[chartKey].setOption({
+					xAxis: {
+						data: dataX
+					},
+					series: [{
+						data: dataY
+					}]
+				})
+			},
+			getTrend30() {
+				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : (this.AreaId ? [this.AreaId] : [])
+				if (!areaIds.length) {
+					return
+				}
+				const start = this.$moment().add(-29, 'days').format('YYYY-MM-DD')
+				const end = this.$moment().format('YYYY-MM-DD')
+				const dataX = this.$getDaysBetween(start, end).map(d => this.$moment(d).format('MM/DD'))
+				const map = this.kpiCodeMap || {}
+				const scheduleNext = () => {
+					if (timerPeriod) {
+						clearTimeout(timerPeriod)
+					}
+					timerPeriod = setTimeout(() => {
+						this.getTrend30()
+					}, this.$store.state.PeriodTime)
+				}
+				Promise.all([
+					this.loadTrendByCode(map.Ope, areaIds, start, end, true),
+					this.loadTrendByCode(map.Fapr, areaIds, start, end, true),
+					this.loadTrendByCode(map.Ppr, areaIds, start, end, true),
+					this.loadTrendByCode(map.Oee, areaIds, start, end, true)
+				]).then(([ope, fapr, ppr, oee]) => {
+					this.setTrendChart('ope', dataX, ope)
+					this.setTrendChart('fapr', dataX, fapr)
+					this.setTrendChart('ppr', dataX, ppr)
+					this.setTrendChart('oee', dataX, oee)
+					scheduleNext()
+				}).catch(() => {
+					scheduleNext()
+				})
+			},
+			//近7日-曲线图（旧逻辑保留，当前未调用）
 			getAreaPeriodKpi() {
 				let doc = this
 				let start = this.$moment().add(-6, "days").format("YYYY-MM-DD")
@@ -914,34 +945,11 @@
 				this.showSubtitle = val
 			},
 			updateSkin() {
-				if (this.charts.output) {
-					this.charts.output.setOption({
-						yAxis: {
-							axisLabel: {
-								color: this.$store.state.getTextColor,
-							}
-						},
-						xAxis: {
-							axisLabel: {
-								color: this.$store.state.getTextColor
-							}
-						},
-						series: [{
-							itemStyle: {
-								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this
-									.$store
-									.state.barBackLight,
-								borderRadius: 0
-							},
-						}, {
-							label: {
-								color: this.$store.state.getTextColor
-							},
-						}]
-					})
-				}
-				if (this.charts.goodRate) {
-					this.charts.goodRate.setOption({
+				;['ope', 'fapr', 'ppr', 'oee'].forEach(key => {
+					if (!this.charts[key]) {
+						return
+					}
+					this.charts[key].setOption({
 						yAxis: {
 							splitLine: this.getSplitLine(),
 							axisLabel: {
@@ -954,39 +962,7 @@
 							}
 						}
 					})
-				}
-				if (this.charts.alarm) {
-					this.charts.alarm.setOption({
-						title: {
-							textStyle: {
-								rich: {
-									name: {
-										color: this.$store.state.getTextColor,
-
-									},
-									val: {
-										color: this.$store.state.getTextColor,
-									}
-								},
-							},
-						},
-						legend: {
-							textStyle: {
-								color: this.$store.state.getTextColor,
-							},
-						},
-						series: [{
-							labelLine: {
-								lineStyle: {
-									color: this.getLineColor()
-								}
-							},
-							label: {
-								color: this.$store.state.getTextColor
-							}
-						}]
-					})
-				}
+				})
 				// 切换皮肤后刷新状态色（内联 style 需重新赋值）
 				if (this.WorkOrderList && this.WorkOrderList.length) {
 					this.WorkOrderList.forEach(item => this.enrichWorkOrder(item))
@@ -1028,17 +1004,71 @@
 			},
 
 			initAllCharts() {
-				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
+				let start = moment().add(-29, 'days').format("YYYY-MM-DD")
 				let end = moment().format("YYYY-MM-DD")
 				let dateArr = this.$getDaysBetween(start, end)
 				let arrX = []
 				dateArr.forEach(item => {
 					arrX.push(moment(item).format("MM/DD"))
 				})
-				this.initOutputChart(arrX, []);
-				this.initgoodRateChart();
-				this.initAlarmChart();
+				this.initPercentLineChart('opeChart', 'ope', arrX, 'rgba(185, 139, 255, 1)')
+				this.initPercentLineChart('faprChart', 'fapr', arrX, 'rgba(254, 105, 184, 1)')
+				this.initPercentLineChart('pprChart', 'ppr', arrX, 'rgba(56, 182, 238, 1)')
+				this.initPercentLineChart('oeeChart', 'oee', arrX, 'rgba(16, 185, 129, 1)')
 				this.getArea()
+			},
+			initPercentLineChart(refName, chartKey, arrX, lineColor) {
+				const chartNode = this.getChartRef(refName)
+				if (!chartNode || !chartNode.init) {
+					return
+				}
+				const topColor = lineColor.replace(', 1)', ', 0.35)')
+				const bottomColor = lineColor.replace(', 1)', ', 0)')
+				chartNode.init(echarts, chart => {
+					chart.setOption({
+						grid: this.getCommonGrid(),
+						animation: false,
+						xAxis: {
+							type: 'category',
+							data: arrX,
+							axisLabel: {
+								color: this.$store.state.getTextColor,
+								fontSize: this.$store.state.xAxisLabelSize,
+							}
+						},
+						yAxis: {
+							type: 'value',
+							splitLine: this.getSplitLine(),
+							name: '',
+							axisLabel: {
+								color: this.$store.state.getTextColor,
+								fontSize: this.$store.state.xAxisLabelSize,
+								formatter: '{value}%'
+							},
+						},
+						series: [{
+							data: [],
+							type: 'line',
+							smooth: true,
+							symbol: 'none',
+							itemStyle: {
+								color: lineColor
+							},
+							areaStyle: {
+								color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+										offset: 0,
+										color: topColor
+									},
+									{
+										offset: 1,
+										color: bottomColor
+									}
+								])
+							},
+						}]
+					})
+					this.charts[chartKey] = chart
+				})
 			},
 			getImg(item) {
 				let EqImage = this.$getPathByServerPath(item)
@@ -2457,12 +2487,28 @@
 		min-height: 0;
 	}
 
+	.main-content-col {
+		flex-direction: column;
+	}
+
+	.main-content-top {
+		flex: 1.6;
+		display: flex;
+		min-height: 0;
+		overflow: hidden;
+	}
+
 	.left-panel {
 		position: relative;
 		width: 250px;
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
+	}
+
+	.chart-row-full {
+		width: 100%;
+		flex-shrink: 0;
 	}
 
 

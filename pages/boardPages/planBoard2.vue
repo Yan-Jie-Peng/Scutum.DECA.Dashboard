@@ -33,25 +33,25 @@
 					</view>
 				</view>
 				<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 0;">
-					<view class="kpi-title">达标率</view>
+					<view class="kpi-title">计划达成率</view>
 					<view class="chart-content" style="padding: 0;">
 						<l-echart ref="timeState"></l-echart>
 					</view>
 				</view>
 				<view class="kpi-card" style="justify-content: flex-start;margin:0 15px 0 15px;">
-					<view class="kpi-title">结案率</view>
+					<view class="kpi-title">准时交货率</view>
 					<view class="chart-content" style="padding: 0;">
 						<l-echart ref="performanceState"></l-echart>
 					</view>
 				</view>
 				<view class="kpi-card" style="justify-content: flex-start;margin:0 15px 0 0px;">
-					<view class="kpi-title">直通率</view>
+					<view class="kpi-title">进料检验合格率</view>
 					<view class="chart-content" style="padding: 0;">
 						<l-echart ref="ZtOee"></l-echart>
 					</view>
 				</view>
 				<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 0;">
-					<view class="kpi-title">设备综合效率</view>
+					<view class="kpi-title">出货检验合格率</view>
 					<view class="chart-content" style="padding: 0;">
 						<l-echart ref="chartOee"></l-echart>
 					</view>
@@ -144,11 +144,10 @@
 							<image :src="chartIcon" style="width:100%;height:4px;"></image>
 						</view>
 						<view class="chart-header">
-							<text class="title"> <i class="scutumfont scutum-zhuzhuangtu"></i> 产量趋势</text>
-
+							<text class="title"> <i class="scutumfont scutum-zhuzhuangtu"></i> 计划达成率</text>
 						</view>
 						<view class="chart-content">
-							<l-echart ref="outputChart"></l-echart>
+							<l-echart ref="planAchvChart"></l-echart>
 						</view>
 					</view>
 
@@ -157,11 +156,22 @@
 							<image :src="chartIcon" style="width:100%;height:4px;"></image>
 						</view>
 						<view class="chart-header">
-							<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>结案率&直通率趋势</text>
-
+							<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>准时交货率</text>
 						</view>
 						<view class="chart-content">
-							<l-echart ref="energyChart"></l-echart>
+							<l-echart ref="onTimeChart"></l-echart>
+						</view>
+					</view>
+
+					<view class="chart-box">
+						<view class='chart-icon'>
+							<image :src="chartIcon" style="width:100%;height:4px;"></image>
+						</view>
+						<view class="chart-header">
+							<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>进料检验合格率</text>
+						</view>
+						<view class="chart-content">
+							<l-echart ref="iqclprChart"></l-echart>
 						</view>
 					</view>
 
@@ -170,11 +180,10 @@
 							<image :src="chartIcon" style="width:100%;height:4px;"></image>
 						</view>
 						<view class="chart-header">
-							<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>今日不良TOP</text>
-
+							<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>出货检验合格率</text>
 						</view>
 						<view class="chart-content">
-							<l-echart ref="andonChart"></l-echart>
+							<l-echart ref="oqclprChart"></l-echart>
 						</view>
 					</view>
 				</view>
@@ -294,7 +303,15 @@
 				todayNum3: 0,
 				todayNum4: 0,
 				AreaList: [],
-				AreaId: []
+				AreaId: [],
+				KpiObj: {},
+				useKpiMockData: false,
+				kpiCodeMap: {
+					PlanAchvRate: 'PlanAchvRate', // 计划达成率
+					OnTimeDeliveryRate: 'OnTimeDeliveryRate', // 准时交货率
+					Iqclpr: 'Iqclpr', // 进料检验合格率
+					Oqclpr: 'Oqclpr' // 出货检验合格率
+				}
 			};
 		},
 		computed: {
@@ -350,44 +367,31 @@
 				this.showSubtitle = val
 			},
 			updateSkin() {
-				this.charts.energy.setOption(optionLine2())
-
-				this.charts.andon.setOption({
-
-					yAxis: {
-						axisLabel: {
-							color: this.getTextColor()
-						}
-					},
-					series: [{
-						itemStyle: {
-							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store
-								.state.barBackLight,
-							borderRadius: 0
+				this.initTopChart()
+				;['PlanAchvRate', 'OnTimeDeliveryRate', 'Iqclpr', 'Oqclpr'].forEach(key => {
+					if (!this.charts[key]) return
+					this.charts[key].setOption({
+						yAxis: {
+							axisLabel: {
+								color: this.getTextColor(),
+							}
 						},
-						label: {
-							color: this.getTextColor()
-						}
-					}]
-				})
-				this.charts.output.setOption({
-					yAxis: {
-						axisLabel: {
-							color: this.getTextColor(),
-						}
-					},
-					xAxis: {
-						axisLabel: {
-							color: this.getTextColor()
-						}
-					},
-					series: [{
-						itemStyle: {
-							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store
-								.state.barBackLight,
-							borderRadius: 0
+						xAxis: {
+							axisLabel: {
+								color: this.getTextColor()
+							}
 						},
-					}, ]
+						series: [{
+							itemStyle: {
+								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store.state.barBackLight,
+								borderRadius: 0
+							},
+						}, {
+							label: {
+								color: this.$store.state.getTextColor
+							},
+						}]
+					})
 				})
 				this.$forceUpdate()
 			},
@@ -453,135 +457,17 @@
 			},
 			initAllCharts() {
 				this.initTopChart()
-				this.initEnergyChart();
-				this.initOutputChart([], []);
-				this.initAndonChart();
+				this.initTrendCharts()
 				this.getArea()
 			},
-
-			initAndonChart() {
-				let color1 = new echarts.graphic.LinearGradient(0, 0, 1, 0, [{
-						offset: 0,
-						color: '#73E5F8'
-					}, // 左颜色
-					{
-						offset: 1,
-						color: '#38B6EE'
-					} // 右颜色
-				])
-				let color2 = new echarts.graphic.LinearGradient(0, 0, 1, 0, [{
-						offset: 0,
-						color: '#57E17C'
-					}, // 左颜色
-					{
-						offset: 1,
-						color: '#16DA70'
-					} // 右颜色
-				])
-				let color3 = new echarts.graphic.LinearGradient(0, 0, 1, 0, [{
-						offset: 0,
-						color: '#FFA0A0'
-					}, // 左颜色
-					{
-						offset: 1,
-						color: '#FF66BA'
-					} // 右颜色
-				])
-				const chartNode = this.getChartRef('andonChart');
-				if (!chartNode || !chartNode.init) return;
-				chartNode.init(echarts, chart => {
-					chart.setOption({
-						// 【调整】压缩安灯呼叫留白
-						grid: {
-							top: '2%',
-							left: '0%',
-							right: '10%',
-							bottom: '2%',
-							containLabel: true
-						},
-						animation: false,
-						xAxis: {
-							type: 'value',
-							splitLine: false,
-							axisLabel: {
-								show: false
-							}
-						},
-						yAxis: {
-							type: 'category',
-							data: ['设备故障', '物料短缺', '人员操作', '工艺调整', '其他原因'],
-							axisLine: {
-								show: false
-							},
-							axisTick: {
-								show: false
-							},
-							axisLabel: {
-								color: this.getTextColor(),
-								fontSize: this.$store.state.yAxisLabelSize
-							}
-						},
-						series: [{
-							type: 'bar',
-							data: [100, 100, 100, 100, 100],
-							barWidth: '25%',
-							barGap: '-100%', // 调整柱形间的距离
-							itemStyle: {
-								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this
-									.$store.state.barBackLight,
-								borderRadius: [1, 1, 1, 1]
-							},
-							label: {
-								show: false,
-							}
-						}, {
-							type: 'bar',
-							data: [5, 10, 15, 28, 42],
-							barWidth: '25%',
-							itemStyle: {
-								color: function(params) {
-									// 5种蓝色由深到浅
-									const colorList = [
-										color1, // 最浅 (对应最后一个数据 5)
-										color1, // 浅色
-										color1, // 中等
-										color2, // 稍浅
-										color3, // 最深 (对应第一个数据 42)
-									];
-									return colorList[params.dataIndex];
-								},
-								borderRadius: [1, 1, 1, 1]
-							},
-							label: {
-								show: true,
-								position: ['100%', -15],
-								offset: [-20, 0],
-								color: this.getTextColor(),
-								formatter: '{c}%'
-							}
-						}]
-					});
-					this.charts.andon = chart;
-				});
-			},
-			initOutputChart(dataX, dataY) {
-				let doc=this
-				// let dataY1 = [350, 360, 300, 380, 340, 350, 400]
-				let dataY1 = [0, 0, 0, 0, 0, 0, 0]
-				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
-				let end = moment().format("YYYY-MM-DD")
-				let dateArr = this.$getDaysBetween(start, end)
-				let arrX = []
-				dateArr.forEach(item => {
-					arrX.push(moment(item).format("MM/DD"))
-				})
-				dataX = arrX
-				let option = {
+			buildPercentBarOption(arrX) {
+				const dataY1 = (arrX || []).map(() => 0)
+				return {
 					grid: this.getCommonGrid(),
 					animation: false,
 					xAxis: {
 						type: 'category',
-						data: dataX,
+						data: arrX,
 						axisLabel: {
 							color: this.getTextColor(),
 							fontSize: this.$store.state.xAxisLabelSize,
@@ -589,61 +475,75 @@
 					},
 					yAxis: {
 						type: 'value',
+						max: 100,
 						axisLabel: {
 							color: this.getTextColor(),
 							fontSize: this.$store.state.yAxisLabelSize,
+							formatter: '{value}%'
 						},
 						splitLine: false
 					},
 					series: [{
-							// data: [800, 800, 800, 800, 800, 800, 800],
-							data: [0, 0, 0, 0, 0, 0, 0],
+							data: dataY1.map(() => 100),
 							type: 'bar',
 							barWidth: '25%',
-							barGap: '-100%', // 调整柱形间的距离
+							barGap: '-100%',
 							itemStyle: {
-								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store.state
-									.barBackLight,
+								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store.state.barBackLight,
 								borderRadius: 0
 							},
 							z: 1
 						},
-						{ 
+						{
 							data: dataY1,
 							type: 'bar',
 							barWidth: '25%',
-
 							itemStyle: {
-								color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+								color: (params) => {
+									const val = params.value
+									if (val >= 92) {
+										return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+											offset: 0,
+											color: '#00d400'
+										}, {
+											offset: 1,
+											color: '#00ad00'
+										}])
+									}
+									if (val >= 85) {
+										return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+											offset: 0,
+											color: '#f9ea11'
+										}, {
+											offset: 1,
+											color: '#ddd60e'
+										}])
+									}
+									return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
 										offset: 0,
-										color: '#B98BFF'
-									},
-									{
+										color: '#ff4c05'
+									}, {
 										offset: 1,
-										color: '#9798FF'
-									} // 底部颜色（
-								]),
+										color: '#da3a0a'
+									}])
+								},
 								borderRadius: 0
 							},
 							label: {
-								show: true, // 开启数值显示
+								show: true,
 								position: 'top',
 								color: this.$store.state.getTextColor,
 								distance: 8,
-								  formatter: function (params) {
-								          // params.value 是当前柱子的原始数值
-								          // Number() 确保它是数字类型，toFixed(2) 强制保留两位小数
-								          // return Number(params.value).toFixed(2); 
-										  if(params.value>0){
-											  return doc.$safeFormatNumber(params.value,0)
-										  }else{
-											  return ''
-										  }
-								        }
+								formatter: (params) => {
+									if (params.value > 0) {
+										return parseFloat(Number(params.value).toFixed(2)) + '%'
+									}
+									return ''
+								}
 							},
 							z: 2
 						},
-						{ //顶部的白色横杠
+						{
 							type: 'pictorialBar',
 							symbol: 'rect',
 							symbolSize: [15, 0],
@@ -651,126 +551,68 @@
 							symbolPosition: 'end',
 							data: dataY1,
 							itemStyle: {
-								color: '#7318FF',
-							},
-						},
-					]
-				}
-				//产量趋势
-				const chartNodeOutput = this.getChartRef('outputChart');
-				if (!chartNodeOutput || !chartNodeOutput.init) return;
-				chartNodeOutput.init(echarts, chart => {
-					chart.setOption(option);
-					this.charts.output = chart;
-				});
-
-			},
-			//产量趋势
-			getOutputData(arrX, arrY, planY) {
-				let colors = {}
-				let maxY = Math.max(...arrY) * 1
-				let maxArr = []
-				arrY.forEach((item, index) => {
-					maxArr.push(maxY)
-					let percent = planY[index] == 0 && arrY[index] > 0 ? 1 : planY[index] == 0 ? 0 : arrY[index] /
-						planY[index] //与日计划比较
-					if (percent >= 1) {
-						this.$set(colors, arrX[index], 'green')
-					} else if (percent < 1 && percent >= 0.8) {
-						this.$set(colors, arrX[index], 'yellow')
-					} else {
-						this.$set(colors, arrX[index], 'red')
-					}
-				})
-				let symbolY = []
-				arrY.forEach(a => {
-					if (a > 0) {
-						symbolY.push({
-							value: a,
-							symbol: 'rect',
-							symbolSize: [15, 3],
-							symbolOffset: [0, -5],
-							symbolPosition: 'end',
-
-						})
-					} else {
-						symbolY.push({
-							value: a,
-							symbol: 'rect',
-							symbolSize: [15, 3],
-							symbolOffset: [0, -1],
-							symbolPosition: 'end',
-
-						})
-					}
-				})
-				this.charts.output.setOption({
-					xAxis: {
-						data: arrX,
-					},
-					series: [{
-							data: maxArr
-						},
-						{ 
-							label:{
-								color:this.$store.state.getTextColor
-							},
-							data: arrY,
-							itemStyle: {
-								color: function(params) {
-									let color;
-									if (colors[params.name] == 'green') {
-										return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-												offset: 0,
-												color: '#00d400'
-											},
-											{
-												offset: 1,
-												color: '#00ad00'
-											} // 底部颜色（
-										])
-									} else if (colors[params.name] == 'yellow') {
-										return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-												offset: 0,
-												color: '#f9ea11'
-											},
-											{
-												offset: 1,
-												color: '#ddd60e'
-											} // 底部颜色（
-										])
-									} else {
-										return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-												offset: 0,
-												color: '#ff4c05'
-											},
-											{
-												offset: 1,
-												color: '#da3a0a'
-											} // 底部颜色（
-										])
-									}
-								},
-								borderRadius: 0
-							},
-						},
-						{ //顶部的白色横杠
-							data: symbolY,
-							itemStyle: {
-								color: function(params) {
-									// 根据数值大小返回不同颜色
-									if (colors[params.name] == 'green') {
-										return "#00d400"
-									} else if (colors[params.name] == 'yellow') {
-										return '#f9ea11'
-									} else {
-										return '#ff4c05'
-									}
+								color: (params) => {
+									const val = params.value
+									if (val >= 92) return '#00d400'
+									if (val >= 85) return '#f9ea11'
+									return '#ff4c05'
 								}
 							},
 						},
 					]
-				});
+				}
+			},
+			initTrendCharts() {
+				const start = this.$moment().add(-29, 'days').format('YYYY-MM-DD')
+				const end = this.$moment().format('YYYY-MM-DD')
+				const arrX = this.$getDaysBetween(start, end).map(d => this.$moment(d).format('MM/DD'))
+				const list = [{
+					ref: 'planAchvChart',
+					key: 'PlanAchvRate'
+				}, {
+					ref: 'onTimeChart',
+					key: 'OnTimeDeliveryRate'
+				}, {
+					ref: 'iqclprChart',
+					key: 'Iqclpr'
+				}, {
+					ref: 'oqclprChart',
+					key: 'Oqclpr'
+				}]
+				list.forEach(item => {
+					const chartNode = this.getChartRef(item.ref)
+					if (!chartNode || !chartNode.init) return
+					const full = this.buildPercentBarOption(arrX)
+					if (this.charts[item.key]) {
+						this.charts[item.key].setOption(full)
+					} else {
+						chartNode.init(echarts, chart => {
+							chart.setOption(full)
+							this.charts[item.key] = chart
+						})
+					}
+				})
+			},
+			updatePercentTrend(chartKey, arrX, arrY) {
+				if (!this.charts[chartKey]) return
+				const maxArr = (arrY || []).map(() => 100)
+				const symbolY = (arrY || []).map(a => ({
+					value: a,
+					symbol: 'rect',
+					symbolSize: [15, 3],
+					symbolOffset: [0, a > 0 ? -5 : -1],
+					symbolPosition: 'end'
+				}))
+				this.charts[chartKey].setOption({
+					xAxis: { data: arrX },
+					series: [{
+						data: maxArr
+					}, {
+						data: arrY
+					}, {
+						data: symbolY
+					}]
+				})
 			},
 			getImg(item) {
 				let EqImage = this.$getPathByServerPath(item)
@@ -873,147 +715,188 @@
 				})
 			},
 
+			queryIndicatorCube(query) {
+				return this.$http.post('/api/PerfAnalysis/QueryIndicatorCube', JSON.stringify(query)).then(res => {
+					if (this.$isApiSuccess(res)) {
+						return this.$getApiData(res) || []
+					}
+					return []
+				}).catch(() => [])
+			},
+			cubeValueToPercent(value, capAt100 = true) {
+				if (value === undefined || value === null || value === '') {
+					return null
+				}
+				let n = Number(value) * 100
+				if (isNaN(n)) {
+					return null
+				}
+				n = parseFloat(n.toFixed(2))
+				if (capAt100 && n > 100) {
+					return 100
+				}
+				return n
+			},
+			pickCubePercent(list, capAt100 = true) {
+				if (!list || !list.length) {
+					return null
+				}
+				const vals = list.map(a => this.cubeValueToPercent(a.IndicatorValue, capAt100)).filter(v => v !== null)
+				if (!vals.length) {
+					return null
+				}
+				const sum = vals.reduce((s, v) => s + v, 0)
+				return parseFloat((sum / vals.length).toFixed(2))
+			},
+			avgNums(arr) {
+				const vals = (arr || []).filter(v => v !== null && v !== undefined)
+				if (!vals.length) {
+					return 0
+				}
+				const sum = vals.reduce((s, v) => s + v, 0)
+				return parseFloat((sum / vals.length).toFixed(2))
+			},
+			fmtCubeDay(dimDay) {
+				if (!dimDay) {
+					return ''
+				}
+				return this.$moment(dimDay).format('YYYY-MM-DD')
+			},
+			queryCubeAreas(code, timeGranularity, areaIds, beginDate, endDate) {
+				return Promise.all(areaIds.map(areaId => this.queryIndicatorCube({
+					IndicatorCode: code,
+					TimeGranularity: timeGranularity,
+					SpaceGranularity: 20,
+					DimArea: areaId,
+					BeginDate: beginDate + ' 00:00:00',
+					EndDate: endDate + ' 23:59:59'
+				})))
+			},
+			loadDayPercent(code, areaIds) {
+				if (!code) {
+					return Promise.resolve(0)
+				}
+				const today = this.$moment().format('YYYY-MM-DD')
+				return this.queryCubeAreas(code, 40, areaIds, today, today).then(lists => {
+					return this.avgNums(lists.map(list => this.pickCubePercent(list, true)))
+				})
+			},
+			updateGauge(chartKey, value) {
+				const v = Math.max(0, Math.min(100, Number(value) || 0))
+				if (!this.charts[chartKey]) {
+					return
+				}
+				this.charts[chartKey].setOption({
+					series: [{
+						data: [{
+							value: parseFloat(v.toFixed(2))
+						}]
+					}]
+				})
+			},
 			getAreaDailyKpi() {
-				Promise.all([this.getTodayKpi(), this.getWeekPeriodKpi()]).then(([result1,
-					result3
-				]) => {
+				const scheduleNext = () => {
 					if (timerDaily) {
 						clearTimeout(timerDaily)
 					}
 					timerDaily = setTimeout(() => {
 						this.getAreaDailyKpi()
 					}, this.$store.state.dailyTime)
-
-					this.KpiObj = result1
+				}
+				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : (this.AreaId ? [this.AreaId] : [])
+				if (!areaIds.length) {
+					return
+				}
+				const map = this.kpiCodeMap || {}
+				if (this.useKpiMockData) {
+					this.$set(this.KpiObj, 'PlanAchvRate', 95.6)
+					this.$set(this.KpiObj, 'OnTimeDeliveryRate', 93.2)
+					this.$set(this.KpiObj, 'Iqclpr', 98.1)
+					this.$set(this.KpiObj, 'Oqclpr', 97.4)
+					this.updateGauge('timeState', this.KpiObj.PlanAchvRate)
+					this.updateGauge('performanceState', this.KpiObj.OnTimeDeliveryRate)
+					this.updateGauge('ZtOee', this.KpiObj.Iqclpr)
+					this.updateGauge('chartOee', this.KpiObj.Oqclpr)
+					scheduleNext()
+					return
+				}
+				Promise.all([
+					this.loadDayPercent(map.PlanAchvRate, areaIds),
+					this.loadDayPercent(map.OnTimeDeliveryRate, areaIds),
+					this.loadDayPercent(map.Iqclpr, areaIds),
+					this.loadDayPercent(map.Oqclpr, areaIds)
+				]).then(([planAchv, onTime, iqclpr, oqclpr]) => {
+					this.$set(this.KpiObj, 'PlanAchvRate', planAchv)
+					this.$set(this.KpiObj, 'OnTimeDeliveryRate', onTime)
+					this.$set(this.KpiObj, 'Iqclpr', iqclpr)
+					this.$set(this.KpiObj, 'Oqclpr', oqclpr)
+					this.updateGauge('timeState', planAchv)
+					this.updateGauge('performanceState', onTime)
+					this.updateGauge('ZtOee', iqclpr)
+					this.updateGauge('chartOee', oqclpr)
+					scheduleNext()
+				}).catch(() => {
+					scheduleNext()
 				})
 			},
-			//今日
-			getTodayKpi() {
-				let start = this.$moment().format("YYYY-MM-DD")
-				return new Promise(resolve => {
-					this.$http.post("/api/PerfAnalysis/GetAreaDailyKpi?statsDateTime=" + start, JSON.stringify(this
-						.AreaId)).then(res => {
-						if (this.$isApiSuccess(res)) {
-							let result = this.$getApiData(res) || {}
-							result.AvailabilityRate = result.AvailabilityRate ? result.AvailabilityRate *
-								100 : 0
-							result.PerformanceRate = result.PerformanceRate ? result.PerformanceRate *
-								100 : 0
-							result.QualityRate = result.QualityRate ? result.QualityRate * 100 : 0
-							result.Oee = result.Oee ? result.Oee * 100 : 0
-							result.AttainmentRate = result.AttainmentRate ? result.AttainmentRate * 100 : 0
-							result.Ope = result.Ope ? result.Ope * 100 : 0
-							// this.todayNum1 = result.RealQty ? parseFloat((result.RealQty).toFixed(0)) : 0
-							// this.todayNum2 = result.GoodQty ? parseFloat((result.GoodQty).toFixed(0)) : 0
-							// this.todayNum3 = this.todayNum1 - this.todayNum2 >= 0 ? parseFloat((this
-							// 	.todayNum1 - this.todayNum2).toFixed(0)) : 0
-							this.todayNum4 = result.Uph ? parseFloat((result.Uph).toFixed(1)) : 0
-							//达成率 
-							let AttainmentRate = result.AttainmentRate && result.AttainmentRate <= 100 ?
-								result.AttainmentRate : result.AttainmentRate && result.AttainmentRate >
-								100 ? 100 : 0
-							this.charts.timeState.setOption({
-								series: [{
-									data: [{
-										value: parseFloat(AttainmentRate.toFixed(
-											2))
-									}],
-								}]
-							})
-							//设备综合效率
-							let OpeRate = result.Ope && result.Ope <= 100 ? result.Ope : result.Ope &&
-								result.Ope > 100 ? 100 : 0
-							this.charts.chartOee.setOption({
-								series: [{
-									data: [{
-										value: parseFloat(OpeRate.toFixed(
-											2))
-									}],
-
-
-								}]
-							})
-							resolve(result)
-						}
-					})
-				})
-			},
-
-			//本周
-			getWeekPeriodKpi() {
-				let start = this.$moment().startOf('week').format("YYYY-MM-DD") //本周第一天--从周日开始
-				let end = this.$moment().format("YYYY-MM-DD")
-				return new Promise(resolve => {
-					this.$http.post("/api/PerfAnalysis/GetAreaPeriodKpi?beginDateTime=" + start + "&endDateTime=" +
-						end, JSON.stringify(this.AreaId)).then(res => {
-						let result = this.$getApiData(res) || []
-						result.forEach(item => {
-							item.AvailabilityRate = item.AvailabilityRate ? item.AvailabilityRate *
-								100 : 0
-							item.PerformanceRate = item.PerformanceRate ? item.PerformanceRate *
-								100 : 0
-							item.QualityRate = item.QualityRate ? item.QualityRate * 100 : 0
-							item.Oee = item.Oee ? item.Oee * 100 : 0
-							item.AttainmentRate = item.AttainmentRate ? item.AttainmentRate * 100 :
-								0
-							item.Ope = item.Ope ? item.Ope * 100 : 0
+			loadTrendByCode(code, areaIds, start, end) {
+				const days = this.$getDaysBetween(start, end)
+				if (!code) {
+					return Promise.resolve(days.map(() => 0))
+				}
+				const reqs = areaIds.map(areaId => this.queryIndicatorCube({
+					IndicatorCode: code,
+					TimeGranularity: 40,
+					SpaceGranularity: 20,
+					DimArea: areaId,
+					BeginDate: start + ' 00:00:00',
+					EndDate: end + ' 23:59:59'
+				}))
+				return Promise.all(reqs).then(lists => {
+					return days.map(day => {
+						const vals = lists.map(list => {
+							const rows = (list || []).filter(a => this.fmtCubeDay(a.DimDay) === day)
+							if (!rows.length) {
+								return null
+							}
+							return this.pickCubePercent(rows, true)
 						})
-						resolve(result)
+						return this.avgNums(vals)
 					})
 				})
 			},
-			//近7日-曲线图
+			// 近30日趋势
 			getAreaPeriodKpi() {
-				let start = this.$moment().add(-6, "days").format("YYYY-MM-DD")
-				let end = this.$moment().format("YYYY-MM-DD")
-				return new Promise(resolve => {
-					this.$http.post("/api/PerfAnalysis/GetAreaPeriodKpi?beginDateTime=" + start + "&endDateTime=" +
-						end, JSON.stringify(this.AreaId)).then(res => {
-						if (timerPeriod) {
-							clearTimeout(timerPeriod)
-						}
-						timerPeriod = setTimeout(() => {
-							this.getAreaPeriodKpi()
-						}, this.$store.state.PeriodTime)
-						if (this.$isApiSuccess(res)) {
-							let result = this.$getApiData(res) || []
-							result.forEach(item => {
-								item.AvailabilityRate = item.AvailabilityRate ? item
-									.AvailabilityRate * 100 : 0
-								item.PerformanceRate = item.PerformanceRate ? item
-									.PerformanceRate * 100 : 0
-								item.QualityRate = item.QualityRate ? item.QualityRate * 100 : 0
-								item.Oee = item.Oee ? item.Oee * 100 : 0
-								item.AttainmentRate = item.AttainmentRate ? item.AttainmentRate *
-									100 : 0
-								item.Ope = item.Ope ? item.Ope * 100 : 0
-							})
-							let dataX = this.$getDaysBetween(start, end)
-							let dataX1 = []
-							let dataY_RealQty = []
-							let dataY_PlanQty = []
-							dataX.forEach(item0 => {
-								dataX1.push(this.$moment(item0).format("MM/DD"))
-								let obj = result.find(a => {
-									return this.$moment(a.StatsDate).format(
-											"YYYY-MM-DD") ==
-										item0
-								})
-								if (obj) {
-									dataY_RealQty.push(parseFloat((obj.RealQty)))
-									dataY_PlanQty.push(parseFloat((obj.PlanQty)))
-								} else {
-									dataY_RealQty.push(0)
-									dataY_PlanQty.push(0)
-								}
-							})
-
-							this.getOutputData(dataX1, dataY_RealQty, dataY_PlanQty)
-
-						}
-					})
+				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : (this.AreaId ? [this.AreaId] : [])
+				if (!areaIds.length) {
+					return
+				}
+				const start = this.$moment().add(-29, 'days').format('YYYY-MM-DD')
+				const end = this.$moment().format('YYYY-MM-DD')
+				const map = this.kpiCodeMap || {}
+				const dataX = this.$getDaysBetween(start, end).map(d => this.$moment(d).format('MM/DD'))
+				const scheduleNext = () => {
+					if (timerPeriod) {
+						clearTimeout(timerPeriod)
+					}
+					timerPeriod = setTimeout(() => {
+						this.getAreaPeriodKpi()
+					}, this.$store.state.PeriodTime)
+				}
+				Promise.all([
+					this.loadTrendByCode(map.PlanAchvRate, areaIds, start, end),
+					this.loadTrendByCode(map.OnTimeDeliveryRate, areaIds, start, end),
+					this.loadTrendByCode(map.Iqclpr, areaIds, start, end),
+					this.loadTrendByCode(map.Oqclpr, areaIds, start, end)
+				]).then(([yPlan, yOnTime, yIqclpr, yOqclpr]) => {
+					this.updatePercentTrend('PlanAchvRate', dataX, yPlan)
+					this.updatePercentTrend('OnTimeDeliveryRate', dataX, yOnTime)
+					this.updatePercentTrend('Iqclpr', dataX, yIqclpr)
+					this.updatePercentTrend('Oqclpr', dataX, yOqclpr)
+					scheduleNext()
+				}).catch(() => {
+					scheduleNext()
 				})
-
 			},
 			getWorkOrderStatusMeta(status) {
 				const dark = this.currentSkin == 1
@@ -1265,8 +1148,28 @@
 			},
 
 			initTopChart() {
+				const ringColor = [
+					[0.85, "#ff4b54"],
+					[0.92, "#e6be38"],
+					[1, "#07a16e"],
+				]
+				const axisLabelFormatter = function(v) {
+					switch (v + "") {
+						case "0":
+							return "0";
+						case "20":
+							return "20";
+						case "40":
+							return "40";
+						case "60":
+							return "60";
+						case "80":
+							return "80";
+						case "100":
+							return "100";
+					}
+				}
 				let options = {
-
 					animation: false,
 					series: [{
 						name: "",
@@ -1278,15 +1181,12 @@
 						radius: "130%",
 						center: ["50%", "65%"],
 						axisTick: {
-							show: false, //刻度线
+							show: false,
 							distance: 0,
-							lineStyle: {
-								width: 1,
-							},
 							length: 8,
 							lineStyle: {
-								color: this.$store.state.getLineColor, // 颜色
-								width: 1 // 宽度
+								color: this.$store.state.getLineColor,
+								width: 1
 							}
 						},
 						axisLabel: {
@@ -1296,44 +1196,23 @@
 							textStyle: {
 								fontSize: 13
 							},
-							formatter: function(v) {
-								switch (v + "") {
-									case "0":
-										return "0";
-									case "20":
-										return "20";
-									case "40":
-										return "40";
-									case "60":
-										return "60";
-									case "80":
-										return "80";
-									case "100":
-										return "100";
-
-								}
-							}
+							formatter: axisLabelFormatter
 						},
 						axisLine: {
 							show: true,
 							lineStyle: {
 								width: 7,
 								shadowBlur: 0,
-								color: [
-									[0.33, "#ff4b54"],
-									[0.66, "#e6be38"],
-									[1, "#07a16e"],
-								],
+								color: ringColor,
 							},
 						},
 						splitLine: {
 							show: false,
-
 						},
 						pointer: {
 							width: 2,
 							itemStyle: {
-								color: '#ff4b54' // 十六进制
+								color: '#ff4b54'
 							}
 						},
 						itemStyle: {
@@ -1351,173 +1230,42 @@
 							},
 						},
 						data: [{
-							value: 60,
+							value: 0,
 							name: ""
 						}],
 					}]
 				}
-				//达标率 
-				const chartNodeTimeState = this.getChartRef('timeState');
-				if (!chartNodeTimeState || !chartNodeTimeState.init) return;
-				let optionsTimeState = JSON.parse(JSON.stringify(options))
-				optionsTimeState.series[0].axisLine.lineStyle.color = [
-					[0.72, "#ff4b54"],
-					[0.85, "#e6be38"], //黄字 #e7be38
-					[1, "#07a16e"],
-				]
-				optionsTimeState.series[0].data[0].value = 0 //值
-				// optionsTimeState.series[0].detail.textStyle.color = '#07a16e' //字颜色
-				optionsTimeState.series[0].axisLabel.formatter = function(v) {
-					switch (v + "") {
-						case "0":
-							return "0";
-						case "20":
-							return "20";
-						case "40":
-							return "40";
-						case "60":
-							return "60";
-						case "80":
-							return "80";
-						case "100":
-							return "100";
+				const gauges = [{
+					ref: 'timeState',
+					key: 'timeState'
+				}, {
+					ref: 'performanceState',
+					key: 'performanceState'
+				}, {
+					ref: 'ZtOee',
+					key: 'ZtOee'
+				}, {
+					ref: 'chartOee',
+					key: 'chartOee'
+				}]
+				gauges.forEach(item => {
+					const chartNode = this.getChartRef(item.ref)
+					if (!chartNode || !chartNode.init) return
+					const opt = JSON.parse(JSON.stringify(options))
+					opt.series[0].axisLine.lineStyle.color = ringColor
+					opt.series[0].axisLabel.formatter = axisLabelFormatter
+					opt.series[0].data[0].value = 0
+					if (this.charts[item.key]) {
+						this.charts[item.key].setOption(opt)
+					} else {
+						chartNode.init(echarts, chart => {
+							chart.setOption(opt)
+							this.charts[item.key] = chart
+						})
 					}
-				}
-				if (this.charts.timeState) {
-					this.charts.timeState.setOption(optionsTimeState)
-					return
-				}
-				chartNodeTimeState.init(echarts, chart => {
-					chart.setOption(optionsTimeState)
-					this.charts.timeState = chart;
-				})
-				//结案率
-				const chartNodePerformance = this.getChartRef('performanceState');
-				if (!chartNodePerformance || !chartNodePerformance.init) return;
-				let optionsPerformance = JSON.parse(JSON.stringify(options))
-				optionsPerformance.series[0].axisLine.lineStyle.color = [
-					[0.85, "#ff4b54"],
-					[0.92, "#e6be38"], //黄字 #e7be38
-					[1, "#07a16e"],
-				]
-				optionsPerformance.series[0].data[0].value = 98 //值
-				optionsPerformance.series[0].detail.textStyle.color = '#07a16e' //字颜色
-				optionsPerformance.series[0].axisLabel.formatter = function(v) {
-					switch (v + "") {
-						case "0":
-							return "0";
-						case "20":
-							return "20";
-						case "40":
-							return "40";
-						case "60":
-							return "60";
-						case "80":
-							return "80";
-						case "100":
-							return "100";
-					}
-				}
-				if (this.charts.performanceState) {
-					this.charts.performanceState.setOption(optionsPerformance)
-					return
-				}
-				chartNodePerformance.init(echarts, chart => {
-					chart.setOption(optionsPerformance)
-					this.charts.performanceState = chart;
-				})
-				//直通率 
-				const chartNodeZt = this.getChartRef('ZtOee');
-				if (!chartNodeZt || !chartNodeZt.init) return;
-				let optionsZtOee = JSON.parse(JSON.stringify(options))
-				optionsZtOee.series[0].axisLine.lineStyle.color = [
-					[0.85, "#ff4b54"],
-					[0.93, "#e6be38"], //黄字 #e7be38
-					[1, "#07a16e"],
-				]
-				optionsZtOee.series[0].data[0].value = 96 //值
-				optionsZtOee.series[0].detail.textStyle.color = '#07a16e' //字颜色
-				optionsZtOee.series[0].axisLabel.formatter = function(v) {
-					switch (v + "") {
-						case "0":
-							return "0";
-						case "20":
-							return "20";
-						case "40":
-							return "40";
-						case "60":
-							return "60";
-						case "80":
-							return "80";
-						case "100":
-							return "100";
-					}
-				}
-				if (this.charts.ZtOee) {
-					this.charts.ZtOee.setOption(optionsZtOee)
-					return
-				}
-				chartNodeZt.init(echarts, chart => {
-					chart.setOption(optionsZtOee)
-					this.charts.ZtOee = chart;
-				})
-				//设备综合效率
-				const chartNode = this.getChartRef('chartOee');
-				if (!chartNode || !chartNode.init) return;
-				let optionsOee = JSON.parse(JSON.stringify(options))
-				optionsOee.series[0].axisLine.lineStyle.color = [
-					[0.85, "#ff4b54"],
-					[0.93, "#e6be38"], //黄字 #e7be38
-					[1, "#07a16e"],
-				]
-				optionsOee.series[0].data[0].value = 0 //值
-				// optionsOee.series[0].detail.textStyle.color = '#07a16e' //字颜色
-				optionsOee.series[0].axisLabel.formatter = function(v) {
-					switch (v + "") {
-						case "0":
-							return "0";
-						case "20":
-							return "20";
-						case "40":
-							return "40";
-						case "60":
-							return "60";
-						case "80":
-							return "80";
-						case "100":
-							return "100";
-					}
-				}
-				if (this.charts.chartOee) {
-					this.charts.chartOee.setOption(optionsOee)
-					return
-				}
-				chartNode.init(echarts, chart => {
-					chart.setOption(optionsOee)
-					this.charts.chartOee = chart;
 				})
 			},
-			initEnergyChart() {
-				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
-				let end = moment().format("YYYY-MM-DD")
-				let dateArr = this.$getDaysBetween(start, end)
-				let arrX = []
-				dateArr.forEach(item => {
-					arrX.push(moment(item).format("MM/DD"))
 
-				})
-				const chartNode = this.getChartRef('energyChart');
-				if (!chartNode || !chartNode.init) return;
-				let optionLine = optionLine2()
-
-				optionLine.yAxis.axisLabel.formatter = '{value}%'
-				optionLine.xAxis.data = arrX
-				optionLine.series[0].data = [80, 85, 72, 80, 88, 96, 90]
-				chartNode.init(echarts, chart => {
-					chart.setOption(optionLine)
-					this.charts.energy = chart;
-				});
-			},
 		}
 	};
 </script>
