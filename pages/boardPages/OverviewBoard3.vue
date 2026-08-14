@@ -2896,7 +2896,7 @@
 	.yield-bar-wrap {
 		position: relative;
 		width: 100%;
-		height: 22px;
+		height: 28px;
 		display: flex;
 		align-items: center;
 	}
@@ -2943,7 +2943,7 @@
 		width: 100%;
 		text-align: center;
 		font-size: 15px;
-		line-height: 22px;
+		line-height: 28px;
 		color: #111;
 		pointer-events: none;
 	}

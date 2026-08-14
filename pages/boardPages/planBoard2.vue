@@ -81,13 +81,13 @@
 							<view class='table-col' style="flex:1.5">ERP工单号</view>
 							<view class='table-col' style="flex:1.7">产品</view>
 							<view class='table-col' style="flex:0.5">状态</view>
-							<view class='table-col' style="flex:1.3">部门</view>
+							<view class='table-col' style="flex:0.9">部门</view>
 							<view class='table-col' style="flex:1">生产中心</view>
 							<view class='table-col' style="flex:1.2">预计开始</view>
 							<view class='table-col' style="flex:1.2">预计结束</view>
 							<view class='table-col' style="flex:1">耗时(H)</view>
 							<view class='table-col' style="flex:1">UPH</view>
-							<view class='table-col' style="flex:2.2">合格数 / 完工数 / 工单数</view>
+							<view class='table-col' style="flex:2.2">良品数 / 报工数 / 总产量</view>
 							<view class='table-col' style="flex:1">达成率</view>
 						</view>
 						<view class="table-body" v-show="displayList.length>0">
@@ -97,8 +97,8 @@
 								<view class="table-col" style="flex:0.5">
 									<text class="status-text" :style="{color: item.statusColor}">{{item.statusName}}</text>
 								</view>
-								<view class="table-col table-col-left" style="flex:1.3;display: block;">{{item.AreaName}}</view>
-								<view class="table-col" style="flex:1;display: block;">{{item.WorkCenterName }}</view>
+								<view class="table-col table-col-left" style="flex:0.9;display: block;">{{item.DeptName}}</view>
+								<view class="table-col table-col-left" style="flex:1;display: block;">{{item.WorkCenterName }}</view>
 								<view class="table-col datetime-col" style="flex:1.2">
 									<template v-if="item.PlanStartAt">
 										<view>{{ $moment(item.PlanStartAt).format("MM-DD") }} {{ $moment(item.PlanStartAt).format("HH:mm") }}</view>
@@ -973,8 +973,8 @@
 						}
 						let result = this.$getApiData(res).Collection || []
 						result.sort((a, b) => {
-							const areaA = (a.AreaName || a.AreaCode || '').toString()
-							const areaB = (b.AreaName || b.AreaCode || '').toString()
+							const areaA = (a.DeptName || '').toString()
+							const areaB = (b.DeptName || '').toString()
 							const areaCmp = areaA.localeCompare(areaB, 'zh-CN', {
 								numeric: true
 							})

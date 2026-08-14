@@ -366,11 +366,11 @@
 	}
 
 	.device-monitor-zidong .zidong-slot .device-card-body .detail-item {
-		line-height: 24px;
+		line-height: 28px;
 	}
 
 	.device-monitor-zidong .zidong-slot.stack .device-card-body .detail-item {
-		line-height: 16px;
+		line-height: 20px;
 	}
 
 	.device-monitor-zidong .zidong-slot-placeholder {

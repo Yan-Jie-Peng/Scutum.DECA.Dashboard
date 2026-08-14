@@ -223,7 +223,7 @@
 	}
 
 	.device-monitor-chongya .chongya-slot .device-card-body .detail-item {
-		line-height: 30px;
+		line-height: 36px;
 	}
 
 	.device-monitor-chongya .chongya-slot .detail-item-text1,

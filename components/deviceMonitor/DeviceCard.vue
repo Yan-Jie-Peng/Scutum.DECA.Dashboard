@@ -3,12 +3,12 @@
 		<image class="device-card-bg" :src="img1" mode="aspectFill"></image>
 		<view class="device-card-head">
 			<view class="device-card-code">{{ formatEqCode(device) }}</view>
-			<view class="device-card-oee">{{ formatOee(device) }}%</view>
+			<view class="device-card-oee" :style="{ color: getOeeColor(device) }">{{ formatOee(device) }}%</view>
 		</view>
 		<view class="device-card-body">
 			<view class="detail-item">
 				<template v-if="zidong">
-					<view v-if="device.WorkOrderNo" class="detail-item-text2 detail-item-ellipsis">{{ device.WorkOrderNo }}</view>
+					<view v-if="device.MfgOrderNo" class="detail-item-text2 detail-item-ellipsis">{{ device.MfgOrderNo }}</view>
 					<template v-else>
 						<view class="detail-item-text1">工单：</view>
 						<view class="detail-item-text2">-</view>
@@ -16,7 +16,7 @@
 				</template>
 				<template v-else>
 					<view class="detail-item-text1">工单：</view>
-					<view class="detail-item-text2 detail-item-ellipsis">{{ device.WorkOrderNo || '-' }}</view>
+					<view class="detail-item-text2 detail-item-ellipsis">{{ device.MfgOrderNo || '-' }}</view>
 				</template>
 			</view>
 			<view v-if="!zidong" class="detail-item">
@@ -26,10 +26,6 @@
 			<view class="detail-item">
 				<view class="detail-item-text1">产量：</view>
 				<view class="detail-item-text2 detail-item-ellipsis">{{ formatQtyPair(device) }}</view>
-			</view>
-			<view v-if="!zidongStack" class="detail-item">
-				<view class="detail-item-text1">节拍：</view>
-				<view class="detail-item-text2">{{ formatCyclePair(device) }}</view>
 			</view>
 		</view>
 	</view>
@@ -75,6 +71,12 @@
 				}
 				return parseFloat((oee * 100).toFixed(2))
 			},
+			getOeeColor(item) {
+				const v = this.formatOee(item)
+				if (v >= 85) return '#07a16e'
+				if (v >= 60) return '#e6be38'
+				return '#ff4b54'
+			},
 			formatEqCode(item) {
 				const code = item.WorkCenterName || item.EqCode || item.WorkCenterCode || '-'
 				if (!code || code === '-') {
@@ -84,11 +86,6 @@
 			},
 			formatQtyPair(item) {
 				return this.$safeFormatNumber(item.CpltQty, 0) + ' / ' + this.$safeFormatNumber(item.Qty, 0)
-			},
-			formatCyclePair(item) {
-				const cycle = Number(item.CycleTime || 0)
-				const cycle2 = Number(item.StandardTime || 0)
-				return parseFloat(cycle.toFixed(1)) + ' / ' + parseFloat(cycle2.toFixed(1))
 			}
 		}
 	}
@@ -140,7 +137,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		margin-bottom: 0;
+		margin-bottom: 6px;
 	}
 
 	.device-card-code {
@@ -149,7 +146,7 @@
 	}
 
 	.device-card-oee {
-		font-size: 18px;
+		font-size: 16px;
 		font-weight: normal;
 		color: #000;
 	}
@@ -157,13 +154,13 @@
 	.device-card-body .detail-item {
 		display: flex;
 		align-items: flex-start;
-		line-height: 26px;
+		line-height: 32px;
 		margin-bottom: 0;
 		min-width: 0;
 	}
 
 	.device-card--chongya .device-card-body .detail-item {
-		line-height: 30px;
+		line-height: 36px;
 	}
 
 	.screen-wrapper-1 .device-card {
@@ -172,10 +169,6 @@
 
 	.screen-wrapper-1 .device-card-bg {
 		opacity: 0.1;
-	}
-
-	.screen-wrapper-1 .device-card-oee {
-		color: #f5f5f5;
 	}
 
 	.screen-wrapper-2 .device-card {
@@ -278,15 +271,15 @@
 	}
 
 	.device-card--zidong .device-card-body .detail-item {
-		line-height: 16px;
+		line-height: 20px;
 	}
 
 	/* 非叠机 */
 	.device-card--zidong:not(.device-card--zidong-stack) .device-card-head {
-		margin-bottom: 6px;
+		margin-bottom: 8px;
 	}
 
 	.device-card--zidong:not(.device-card--zidong-stack) .device-card-body .detail-item {
-		line-height: 24px;
+		line-height: 28px;
 	}
 </style>
