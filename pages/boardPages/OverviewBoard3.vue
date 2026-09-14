@@ -43,7 +43,20 @@
 								:style="{color: getKpiNumColor(KpiObj.ProdOnTimeRateAvg, getColorProdOnTimeRate)}">{{KpiObj.ProdOnTimeRateAvg}}%</text>
 						</view>
 					</view>
-					<view class="kpi-card" style="justify-content: flex-start;flex:1;">
+					<view class="kpi-card" style="justify-content: flex-start;flex:1;" v-if="isProdKpiBoard">
+						<view class="kpi-title">人均时产能</view>
+						<view :class="['kpi-value']">
+							{{KpiObj.Upph ? $safeFormatNumber(KpiObj.Upph) : 0}}
+							<text :class="['trend',KpiObj.UpphTrendColor]">
+								{{KpiObj.UpphTrendValue}}%
+								<i class="scutumfont scutum-xiangshang4" v-if="KpiObj.UpphTrend=='up'"></i>
+								<i class="scutumfont scutum-xiangxia4" v-else></i>
+							</text>
+						</view>
+						<view class="kpi-target"><text>本月平均: </text> <text>{{KpiObj.UpphAvg}}</text>
+						</view>
+					</view>
+					<view class="kpi-card" style="justify-content: flex-start;flex:1;" v-else>
 						<view class="kpi-title">平均故障间隔(MTBF)</view>
 						<view :class="['kpi-value']"
 							:style="{color: getKpiNumColor(KpiObj.Mtbf, getColorMtbf)}">
@@ -58,7 +71,20 @@
 								:style="{color: getKpiNumColor(KpiObj.MtbfAvg, getColorMtbf)}">{{KpiObj.MtbfAvg}}</text>
 						</view>
 					</view>
-					<view class="kpi-card" style="justify-content: flex-start;flex:1;margin-bottom: 0;">
+					<view class="kpi-card" style="justify-content: flex-start;flex:1;margin-bottom: 0;" v-if="isProdKpiBoard">
+						<view class="kpi-title">每小时产出件数</view>
+						<view :class="['kpi-value']">
+							{{KpiObj.Pph ? $safeFormatNumber(KpiObj.Pph) : 0}}
+							<text :class="['trend',KpiObj.PphTrendColor]">
+								{{KpiObj.PphTrendValue}}%
+								<i class="scutumfont scutum-xiangshang4" v-if="KpiObj.PphTrend=='up'"></i>
+								<i class="scutumfont scutum-xiangxia4" v-else></i>
+							</text>
+						</view>
+						<view class="kpi-target"><text>本月平均: </text> <text>{{KpiObj.PphAvg}}</text>
+						</view>
+					</view>
+					<view class="kpi-card" style="justify-content: flex-start;flex:1;margin-bottom: 0;" v-else>
 						<view class="kpi-title">平均修复时间(MTTR)</view>
 						<view :class="['kpi-value']"
 							:style="{color: getKpiNumColor(KpiObj.Mttr, getColorMttr)}">
@@ -147,6 +173,17 @@
 							<l-echart ref="opeChart"></l-echart>
 						</view>
 					</view>
+					<view class="chart-box" v-if="isProdKpiBoard">
+						<view class='chart-icon'>
+							<image :src="chartIcon" style="width:100%;height:4px;"></image>
+						</view>
+						<view class="chart-header">
+							<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>生产达成率</text>
+						</view>
+						<view class="chart-content">
+							<l-echart ref="oeeChart"></l-echart>
+						</view>
+					</view>
 					<view class="chart-box">
 						<view class='chart-icon'>
 							<image :src="chartIcon" style="width:100%;height:4px;"></image>
@@ -158,7 +195,7 @@
 							<l-echart ref="faprChart"></l-echart>
 						</view>
 					</view>
-					<view class="chart-box">
+					<view class="chart-box" :style="isProdKpiBoard ? { marginRight: 0 } : {}">
 						<view class='chart-icon'>
 							<image :src="chartIcon" style="width:100%;height:4px;"></image>
 						</view>
@@ -169,7 +206,7 @@
 							<l-echart ref="pprChart"></l-echart>
 						</view>
 					</view>
-					<view class="chart-box" style="margin-right: 0;">
+					<view class="chart-box" style="margin-right: 0;" v-if="!isProdKpiBoard">
 						<view class='chart-icon'>
 							<image :src="chartIcon" style="width:100%;height:4px;"></image>
 						</view>
@@ -309,6 +346,8 @@
 					ProdOnTimeRate: 'ProdOnTimeRate', // 生产准时率
 					Mtbf: 'Mtbf',
 					Mttr: 'Mttr',
+					Upph: 'Upph', // 人均时产能（手工/开关/轨道等）
+					Pph: 'Pph', // 每小时产出件数
 					Ope: 'Ope', // 生产综合效率（30天趋势）
 					Fapr: 'Fapr', // 首件合格率
 					Ppr: 'Ppr', // 过程合格率
@@ -321,6 +360,10 @@
 			};
 		},
 		computed: {
+			isProdKpiBoard() {
+				return ['ShouGongTotal', 'ShouGongZiDongTotal', 'KaiGuanTotal', 'GuiDaoTotal'].indexOf(this
+					.boardName) > -1
+			},
 			displayList() {
 				const len = this.WorkOrderList.length;
 				const pageSize = 8;
@@ -595,18 +638,29 @@
 				if (this.useKpiMockData) {
 					this.applyKpiTrend('ProdAchvRate', 96, 94, 2.1)
 					this.applyKpiTrend('ProdOnTimeRate', 93, 91, 1.5)
-					this.applyKpiTrend('Mtbf', 620, 540, 8)
-					this.applyKpiTrend('Mttr', 25, 28, -5, true)
+					if (this.isProdKpiBoard) {
+						this.applyKpiTrend('Upph', 85, 80, 6.3)
+						this.applyKpiTrend('Pph', 120, 110, 9.1)
+					} else {
+						this.applyKpiTrend('Mtbf', 620, 540, 8)
+						this.applyKpiTrend('Mttr', 25, 28, -5, true)
+					}
 					scheduleNext()
 					return
 				}
 
-				Promise.all([
+				const leftReqs = [
 					this.loadLeftKpi('ProdAchvRate', map.ProdAchvRate, areaIds, true, false),
-					this.loadLeftKpi('ProdOnTimeRate', map.ProdOnTimeRate, areaIds, true, false),
-					this.loadLeftKpi('Mtbf', map.Mtbf, areaIds, false, false),
-					this.loadLeftKpi('Mttr', map.Mttr, areaIds, false, true)
-				]).then(() => {
+					this.loadLeftKpi('ProdOnTimeRate', map.ProdOnTimeRate, areaIds, true, false)
+				]
+				if (this.isProdKpiBoard) {
+					leftReqs.push(this.loadLeftKpi('Upph', map.Upph, areaIds, false, false))
+					leftReqs.push(this.loadLeftKpi('Pph', map.Pph, areaIds, false, false))
+				} else {
+					leftReqs.push(this.loadLeftKpi('Mtbf', map.Mtbf, areaIds, false, false))
+					leftReqs.push(this.loadLeftKpi('Mttr', map.Mttr, areaIds, false, true))
+				}
+				Promise.all(leftReqs).then(() => {
 					scheduleNext()
 				}).catch(() => {
 					scheduleNext()
@@ -667,12 +721,12 @@
 					this.loadTrendByCode(map.Ope, areaIds, start, end, true),
 					this.loadTrendByCode(map.Fapr, areaIds, start, end, true),
 					this.loadTrendByCode(map.Ppr, areaIds, start, end, true),
-					this.loadTrendByCode(map.Oee, areaIds, start, end, true)
-				]).then(([ope, fapr, ppr, oee]) => {
+					this.loadTrendByCode(this.isProdKpiBoard ? map.ProdAchvRate : map.Oee, areaIds, start, end, true)
+				]).then(([ope, fapr, ppr, oeeOrAchv]) => {
 					this.setTrendChart('ope', dataX, ope)
 					this.setTrendChart('fapr', dataX, fapr)
 					this.setTrendChart('ppr', dataX, ppr)
-					this.setTrendChart('oee', dataX, oee)
+					this.setTrendChart('oee', dataX, oeeOrAchv)
 					scheduleNext()
 				}).catch(() => {
 					scheduleNext()
@@ -2531,7 +2585,7 @@
 
 	}
 	.kpi-value{
-		margin-top: 14px;
+		margin-top: 0;
 	}
 	.kpi-value.error {
 		color: #ef4444;
