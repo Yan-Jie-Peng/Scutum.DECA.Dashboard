@@ -6,7 +6,7 @@
 			left: 0;top:0px;transform: rotateX(180deg);"></image>
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
 			left: 0;bottom:0px;"></image>
-			<header-board :boardName="boardName"></header-board>
+			<header-board :boardName="boardName" :data-updated-at="dataUpdatedAt"></header-board>
 			<view class="main-content" style="flex: 1;padding-bottom: 0;">
 				<view class="right-panel " style="margin-right: 0px;">
 					<view v-if="!isZiDongDevice" class="main-content" style="flex: 1;padding: 0;">
@@ -59,7 +59,7 @@
 							</view>
 						</view>
 					</view>
-					<view class="footer-devices" :style="{ flex: isZiDongDevice ? 1 : 4, padding: 0 }">
+					<view class="footer-devices" :style="{ flex: isZiDongDevice ? 1 : 4, padding: 0, minHeight: 0, overflow: 'hidden' }">
 						<DeviceMonitorHost
 							:area-code="AreaCode"
 							:board-name="boardName"
@@ -110,9 +110,10 @@
 	let timerOee;
 	let timerOutPut;
 	let timerAlarm;
-	let timerDaily;
-	let timerWorkOrder;
 	import moment from "@/common/js/moment.js"
+	import {
+		createBoardPoll
+	} from '@/common/js/boardPoll.js'
 	let backLine = require("@/common/images/icon9.png")
 	let chartIcon = require("@/common/images/icon7.png")
 	let green0Icon = require("@/common/images/green0.png")
@@ -176,6 +177,7 @@
 				AreaId: "",
 				showSubtitle: false,
 				KpiObj: {},
+				dataUpdatedAt: '',
 				useKpiMockData: false,
 				kpiCodeMap: {
 					ProdAchvRate: 'ProdAchvRate', // 生产达成率
@@ -208,6 +210,18 @@
 		onLoad(option) {
 			this.boardName = option.name
 			this.AreaCode = option.AreaCode
+			this._pollDaily = createBoardPoll(() => this.$store.state.dailyTime, {
+				onSuccess: () => this.touchDataUpdatedAt()
+			})
+			this._pollDevice = createBoardPoll(() => this.$store.state.EqTime, {
+				onSuccess: () => this.touchDataUpdatedAt()
+			})
+			this._pollAlarm = createBoardPoll(() => this.$store.state.AlarmTime, {
+				onSuccess: () => this.touchDataUpdatedAt()
+			})
+			this._pollWorkOrder = createBoardPoll(() => this.$store.state.WorkOrderTime, {
+				onSuccess: () => this.touchDataUpdatedAt()
+			})
 		},
 		mounted() {
 			// 使用严谨的渲染顺序：先恢复比例1:1加载图表，再进行自适应拉伸
@@ -234,6 +248,9 @@
 		methods: {
 			setVisibleSubtitle(val) {
 				this.showSubtitle = val
+			},
+			touchDataUpdatedAt() {
+				this.dataUpdatedAt = this.$moment().format('HH:mm')
 			},
 			updateSkin() {
 				this.initOeeChart()
@@ -327,24 +344,16 @@
 			},
 
 			stopRolling() {
-				if (timerDevice) {
-					clearTimeout(timerDevice)
-				}
-				if (timerDaily) {
-					clearTimeout(timerDaily)
-				}
 				if (timerOee) {
 					clearTimeout(timerOee)
 				}
 				if (timerOutPut) {
 					clearTimeout(timerOutPut)
 				}
-				if (timerAlarm) {
-					clearTimeout(timerAlarm)
-				}
-				if (timerWorkOrder) {
-					clearTimeout(timerWorkOrder)
-				}
+				if (this._pollDaily) this._pollDaily.stop()
+				if (this._pollDevice) this._pollDevice.stop()
+				if (this._pollAlarm) this._pollAlarm.stop()
+				if (this._pollWorkOrder) this._pollWorkOrder.stop()
 			},
 			getChartRef(refName) {
 				const ref = this.$refs[refName];
@@ -376,6 +385,10 @@
 				// 	}
 				// ];
 				const alarmData = [];
+				if (this.charts.alarm) {
+					this.getAlarmData()
+					return
+				}
 				chartNode.init(echarts, chart => {
 					chart.setOption({
 						animation: false,
@@ -457,12 +470,13 @@
 				});
 			},
 			getAlarmData() {
-				if (timerAlarm) {
-					clearTimeout(timerAlarm)
+				if (!this.charts.alarm) {
+					return
 				}
-				timerAlarm = setTimeout(() => {
-					this.getAlarmData()
-				}, this.$store.state.EqTime)
+				if (!this._pollAlarm || !this._pollAlarm.begin()) {
+					return
+				}
+				const done = (ok) => this._pollAlarm.finish(ok, () => this.getAlarmData())
 				let start = moment().add(-6, 'days').format("YYYY-MM-DD 00:00:00")
 				let end = moment().format("YYYY-MM-DD 23:59:59")
 				let dateArr = this.$getDaysBetween(start, end)
@@ -471,6 +485,7 @@
 				this.$http
 					.post(url)
 					.then(res => {
+						done(true)
 						if (this.$isApiSuccess(res)) {
 							let result = this.$getApiData(res) || []
 							result = result.filter(a => {
@@ -537,6 +552,8 @@
 								}]
 							});
 						}
+					}).catch(() => {
+						done(false)
 					})
 			},
 			initOeeChart() {
@@ -1022,19 +1039,14 @@
 				})
 			},
 			getAreaDailyKpi() {
-				const scheduleNext = () => {
-					if (timerDaily) {
-						clearTimeout(timerDaily)
-					}
-					timerDaily = setTimeout(() => {
-						this.getAreaDailyKpi()
-					}, this.$store.state.dailyTime)
-				}
-
 				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : (this.AreaId ? [this.AreaId] : [])
 				if (!areaIds.length) {
 					return
 				}
+				if (!this._pollDaily || !this._pollDaily.begin()) {
+					return
+				}
+				const done = (ok) => this._pollDaily.finish(ok, () => this.getAreaDailyKpi())
 				const map = this.kpiCodeMap || {}
 
 				if (this.useKpiMockData) {
@@ -1046,7 +1058,7 @@
 					this.updateGauge('timeState', this.KpiObj.ProdAchvRate)
 					this.updateGauge('performanceState', this.KpiObj.ProdOnTimeRate)
 					this.updateGauge('chartOee', this.KpiObj.Oee)
-					scheduleNext()
+					done(true)
 					return
 				}
 
@@ -1060,9 +1072,9 @@
 					this.updateGauge('timeState', this.KpiObj.ProdAchvRate)
 					this.updateGauge('performanceState', this.KpiObj.ProdOnTimeRate)
 					this.updateGauge('chartOee', this.KpiObj.Oee)
-					scheduleNext()
+					done(true)
 				}).catch(() => {
-					scheduleNext()
+					done(false)
 				})
 			},
 
@@ -1070,20 +1082,16 @@
 				if (!this.AreaId || (Array.isArray(this.AreaId) && this.AreaId.length == 0)) {
 					return
 				}
-				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : [this.AreaId]
-				const scheduleNext = () => {
-					if (timerDevice) {
-						clearTimeout(timerDevice)
-					}
-					timerDevice = setTimeout(() => {
-						this.getDevices()
-					}, this.$store.state.EqTime)
+				if (!this._pollDevice || !this._pollDevice.begin()) {
+					return
 				}
+				const done = (ok) => this._pollDevice.finish(ok, () => this.getDevices())
+				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : [this.AreaId]
 				const areaIdsParam = areaIds.join(',')
 				this.$http.post('/api/DataViz/GetAreaWorkCenterOverview?areaIds=' + areaIdsParam, '{}')
 					.then(res => {
 						this.loadingDevice = false
-						scheduleNext()
+						done(true)
 						if (!this.$isApiSuccess(res)) {
 							return
 						}
@@ -1100,11 +1108,18 @@
 						this.deviceList = result
 					}).catch(() => {
 						this.loadingDevice = false
-						scheduleNext()
+						done(false)
 					})
 			},
 
 			getWorkOrders() {
+				if (!this.AreaId || (Array.isArray(this.AreaId) && this.AreaId.length == 0)) {
+					return
+				}
+				if (!this._pollWorkOrder || !this._pollWorkOrder.begin()) {
+					return
+				}
+				const done = (ok) => this._pollWorkOrder.finish(ok, () => this.getWorkOrders())
 				var sortFilter = {};
 				var filters = [];
 				filters.push({
@@ -1121,12 +1136,7 @@
 				this.$http
 					.post('/api/OrderMgmt/GetWorkOrderList', JSON.stringify(sortFilter))
 					.then(res => {
-						if (timerWorkOrder) {
-							clearTimeout(timerWorkOrder)
-						}
-						timerWorkOrder = setTimeout(() => {
-							this.getWorkOrders()
-						}, this.$store.state.WorkOrderTime)
+						done(true)
 						if (this.$isApiSuccess(res)) {
 							let result = this.$getApiData(res).Collection
 
@@ -1151,6 +1161,8 @@
 							})
 							this.FinishNum = Finish.length
 						}
+					}).catch(() => {
+						done(false)
 					})
 			},
 		}

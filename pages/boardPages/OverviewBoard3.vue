@@ -6,7 +6,7 @@
 			left: 0;top:0px;transform: rotateX(180deg);"></image>
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
 			left: 0;bottom:0px;"></image>
-			<header-board :boardName="boardName"></header-board>
+			<header-board :boardName="boardName" :data-updated-at="dataUpdatedAt"></header-board>
 			<view class="main-content main-content-col">
 				<view class="main-content-top">
 				<view class="left-panel" style="margin-right: 6px;width: 300px;">
@@ -102,9 +102,20 @@
 				</view>
 
 				<view class="right-panel">
-					<view class="kpi-card monitor-card" style="justify-content: flex-start;flex:1;margin-bottom:0;">
+					<view class="kpi-card monitor-card" style="justify-content: flex-start;flex:1;margin-bottom:0;position: relative;">
 						<view class="kpi-title monitor-title">
 							<text>生产监控</text>
+							<view class="state-num-container">
+								<view class="state-num-item state-num-item-wo-200">
+									<view class="state-num-name">待生产：{{ WaitingNum }}</view>
+								</view>
+								<view class="state-num-item state-num-item-wo-210">
+									<view class="state-num-name">进行中：{{ RunningNum }}</view>
+								</view>
+								<view class="state-num-item state-num-item-wo-220">
+									<view class="state-num-name">已挂起：{{ SuspendNum }}</view>
+								</view>
+							</view>
 							<view class="roll-progress-wrap" v-show="showRollProgress">
 								<view class="roll-progress">
 									<view class="roll-progress-fill" :style="{width: rollProgress + '%'}">
@@ -114,34 +125,34 @@
 								<text class="roll-countdown">{{ rollRemainSec }}s</text>
 							</view>
 						</view>
-						<view class="table-out" style="padding-top: 0;height: calc(100% - 42px);overflow: hidden;">
+						<view class="table-out" style="padding-top: 0;height: calc(100% - 42px);overflow: hidden;display:flex;flex-direction:column;min-height:0;">
 							<view class='table-head'>
 								<view class='table-col' style="flex:1.2">ERP工单号</view>
-								<view class='table-col' style="flex:1.2">产品</view>
+								<view class='table-col' style="flex:1.1">产品</view>
 								<view class='table-col' style="flex:0.6">状态</view>
-								<view class='table-col' style="flex:0.8">生产中心</view>
-								<view class='table-col' style="flex:0.8">计划开始</view>
-								<view class='table-col' style="flex:0.8">计划完成</view>
-								<view class='table-col' style="flex:0.8">预计完成</view>
-								<view class='table-col' style="flex:1.5">实际产能 / 理论产能</view>
+								<view class='table-col' style="flex:0.9">生产中心</view>
+								<view class='table-col' style="flex:0.9">计划开始</view>
+								<view class='table-col' style="flex:0.9">计划完成</view>
+								<view class='table-col' style="flex:0.9">预计完成</view>
+								<view class='table-col' style="flex:1.4">实际产能 / 理论产能</view>
 								<view class='table-col' style="flex:1.8">良品数 / 报工数 / 总产量</view>
 							</view>
 							<view class="table-body" v-show="displayList.length>0">
 								<view class="table-row" v-for="(item,index) in displayList" :key="index">
 									<view class="table-col table-col-left" style="flex:1.2">{{item.MfgOrderNo}}</view>
-									<view class="table-col table-col-left" style="flex:1.2;display:block;">{{item.ProductCode}}</view>
+									<view class="table-col table-col-left" style="flex:1.1;display:block;">{{item.ProductCode}}</view>
 									<view class="table-col" style="flex:0.6">
 										<text class="status-text" :style="{color: item.statusColor}">{{item.statusName}}</text>
 									</view>
-									<view class="table-col  table-col-left" style="flex:0.8">{{item.WorkCenterName}}</view>
-									<view class="table-col" style="flex:0.8">{{fmtShort(item.PlanStartAt)}}</view>
-									<view class="table-col" style="flex:0.8">{{fmtShort(item.PlanEndAt)}}</view>
-									<view class="table-col" style="flex:0.8">
+									<view class="table-col  table-col-left" style="flex:0.9;display:block;">{{item.WorkCenterName}}</view>
+									<view class="table-col" style="flex:0.9">{{fmtShort(item.PlanStartAt)}}</view>
+									<view class="table-col" style="flex:0.9">{{fmtShort(item.PlanEndAt)}}</view>
+									<view class="table-col" style="flex:0.9">
 										<view :class="['cell-tag', 'cell-tag-date', item.isEstOverdue ? 'cell-tag-overdue' : '']">
 											{{fmtShort(item.EstCompleteAt)}}
 										</view>
 									</view>
-									<view class="table-col" style="flex:1.5">
+									<view class="table-col" style="flex:1.4">
 										<view :class="['cell-tag', 'cell-tag-metric', item.perfLevel]">{{item.perfText}}</view>
 									</view>
 									<view class="table-col yield-col" style="flex:1.8;">
@@ -235,6 +246,9 @@
 	let timerDaily;
 	let timerWorkOrder;
 	import moment from "@/common/js/moment.js"
+	import {
+		createBoardPoll
+	} from '@/common/js/boardPoll.js'
 	let logImg = require("@/common/images/JinLian.png")
 	// let logImg = require("../common/images/HMD.png")
 	let backLine = require("@/common/images/icon9.png")
@@ -267,7 +281,7 @@
 				rollProgress: 0,
 				showRollProgress: false,
 				// 轮播间隔（毫秒）
-				intervalDevice: 30 * 1000,
+				intervalDevice: 15 * 1000,
 				AlarmList: [],
 				chartIcon: chartIcon,
 				green0Icon: green0Icon,
@@ -357,6 +371,7 @@
 				RunningNum: 0,
 				SuspendNum: 0,
 				FinishNum: 0,
+				dataUpdatedAt: '',
 			};
 		},
 		computed: {
@@ -366,7 +381,7 @@
 			},
 			displayList() {
 				const len = this.WorkOrderList.length;
-				const pageSize = 8;
+				const pageSize = 9;
 				if (len <= pageSize) {
 					return this.WorkOrderList;
 				}
@@ -385,7 +400,18 @@
 		onLoad(option) {
 			this.boardName = option.name
 			this.AreaCode = option.AreaCode
-
+			this._pollDaily = createBoardPoll(() => this.$store.state.dailyTime, {
+				onSuccess: () => this.touchDataUpdatedAt()
+			})
+			this._pollPeriod = createBoardPoll(() => this.$store.state.PeriodTime, {
+				onSuccess: () => this.touchDataUpdatedAt()
+			})
+			this._pollDevice = createBoardPoll(() => this.$store.state.EqTime, {
+				onSuccess: () => this.touchDataUpdatedAt()
+			})
+			this._pollWorkOrder = createBoardPoll(() => this.$store.state.WorkOrderTime, {
+				onSuccess: () => this.touchDataUpdatedAt()
+			})
 		},
 		mounted() {
 			uni.showLoading({})
@@ -621,19 +647,15 @@
 				})
 			},
 			getAreaDailyKpi() {
-				const scheduleNext = () => {
-					if (timerDaily) {
-						clearTimeout(timerDaily)
-					}
-					timerDaily = setTimeout(() => {
-						this.getAreaDailyKpi()
-					}, this.$store.state.dailyTime)
-				}
 				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : (this.AreaId ? [this.AreaId] : [])
 				if (!areaIds.length) {
 					return
 				}
+				if (!this._pollDaily || !this._pollDaily.begin()) {
+					return
+				}
 				const map = this.kpiCodeMap || {}
+				const done = (ok) => this._pollDaily.finish(ok, () => this.getAreaDailyKpi())
 
 				if (this.useKpiMockData) {
 					this.applyKpiTrend('ProdAchvRate', 96, 94, 2.1)
@@ -645,7 +667,7 @@
 						this.applyKpiTrend('Mtbf', 620, 540, 8)
 						this.applyKpiTrend('Mttr', 25, 28, -5, true)
 					}
-					scheduleNext()
+					done(true)
 					return
 				}
 
@@ -661,9 +683,9 @@
 					leftReqs.push(this.loadLeftKpi('Mttr', map.Mttr, areaIds, false, true))
 				}
 				Promise.all(leftReqs).then(() => {
-					scheduleNext()
+					done(true)
 				}).catch(() => {
-					scheduleNext()
+					done(false)
 				})
 			},
 			loadTrendByCode(code, areaIds, start, end, isPercent = true) {
@@ -692,12 +714,15 @@
 					return
 				}
 				this.charts[chartKey].setOption({
+					animation: false,
 					xAxis: {
 						data: dataX
 					},
 					series: [{
 						data: dataY
 					}]
+				}, {
+					lazyUpdate: true
 				})
 			},
 			getTrend30() {
@@ -705,18 +730,14 @@
 				if (!areaIds.length) {
 					return
 				}
+				if (!this._pollPeriod || !this._pollPeriod.begin()) {
+					return
+				}
 				const start = this.$moment().add(-29, 'days').format('YYYY-MM-DD')
 				const end = this.$moment().format('YYYY-MM-DD')
 				const dataX = this.$getDaysBetween(start, end).map(d => this.$moment(d).format('MM/DD'))
 				const map = this.kpiCodeMap || {}
-				const scheduleNext = () => {
-					if (timerPeriod) {
-						clearTimeout(timerPeriod)
-					}
-					timerPeriod = setTimeout(() => {
-						this.getTrend30()
-					}, this.$store.state.PeriodTime)
-				}
+				const done = (ok) => this._pollPeriod.finish(ok, () => this.getTrend30())
 				Promise.all([
 					this.loadTrendByCode(map.Ope, areaIds, start, end, true),
 					this.loadTrendByCode(map.Fapr, areaIds, start, end, true),
@@ -727,9 +748,9 @@
 					this.setTrendChart('fapr', dataX, fapr)
 					this.setTrendChart('ppr', dataX, ppr)
 					this.setTrendChart('oee', dataX, oeeOrAchv)
-					scheduleNext()
+					done(true)
 				}).catch(() => {
-					scheduleNext()
+					done(false)
 				})
 			},
 			//近7日-曲线图（旧逻辑保留，当前未调用）
@@ -834,19 +855,15 @@
 				if (!this.AreaId || (Array.isArray(this.AreaId) && this.AreaId.length == 0)) {
 					return
 				}
-				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : [this.AreaId]
-				const scheduleNext = () => {
-					if (timerDevice) {
-						clearTimeout(timerDevice)
-					}
-					timerDevice = setTimeout(() => {
-						this.getDevices()
-					}, this.$store.state.EqTime)
+				if (!this._pollDevice || !this._pollDevice.begin()) {
+					return
 				}
+				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : [this.AreaId]
+				const done = (ok) => this._pollDevice.finish(ok, () => this.getDevices())
 				const areaIdsParam = areaIds.join(',')
 				this.$http.post('/api/DataViz/GetAreaWorkCenterOverview?areaIds=' + areaIdsParam, '{}')
 					.then(res => {
-						scheduleNext()
+						done(true)
 						if (!this.$isApiSuccess(res)) {
 							return
 						}
@@ -859,7 +876,7 @@
 						this.state_3050_len = result.filter(a => a.EqStatus == 3050).length
 						this.state_3060_len = result.filter(a => a.EqStatus == 3060).length
 					}).catch(() => {
-						scheduleNext()
+						done(false)
 					})
 			},
 			fmtShort(dt) {
@@ -951,6 +968,9 @@
 				if (!this.AreaId || (Array.isArray(this.AreaId) && this.AreaId.length == 0)) {
 					return
 				}
+				if (!this._pollWorkOrder || !this._pollWorkOrder.begin()) {
+					return
+				}
 				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : [this.AreaId]
 				const sortFilter = {
 					FilterConditions: [{
@@ -959,21 +979,14 @@
 						Operator: 'Or'
 					}]
 				}
-				const scheduleNext = () => {
-					if (timerWorkOrder) {
-						clearTimeout(timerWorkOrder)
-					}
-					timerWorkOrder = setTimeout(() => {
-						this.getWorkOrders()
-					}, this.$store.state.WorkOrderTime)
-				}
+				const done = (ok) => this._pollWorkOrder.finish(ok, () => this.getWorkOrders())
 				const areaIdsParam = areaIds.join(',')
 				this.$http
 					.post('/api/DataViz/GetAreaWorkOrderOverview?areaIds=' + areaIdsParam, JSON.stringify(
 						sortFilter))
 					.then(res => {
 						uni.hideLoading()
-						scheduleNext()
+						done(true)
 						if (!this.$isApiSuccess(res)) {
 							return
 						}
@@ -992,11 +1005,14 @@
 						}
 					}).catch(() => {
 						uni.hideLoading()
-						scheduleNext()
+						done(false)
 					})
 			},
 			setVisibleSubtitle(val) {
 				this.showSubtitle = val
+			},
+			touchDataUpdatedAt() {
+				this.dataUpdatedAt = this.$moment().format('HH:mm')
 			},
 			updateSkin() {
 				;['ope', 'fapr', 'ppr', 'oee'].forEach(key => {
@@ -1078,49 +1094,56 @@
 				}
 				const topColor = lineColor.replace(', 1)', ', 0.35)')
 				const bottomColor = lineColor.replace(', 1)', ', 0)')
-				chartNode.init(echarts, chart => {
-					chart.setOption({
-						grid: this.getCommonGrid(),
-						animation: false,
-						xAxis: {
-							type: 'category',
-							data: arrX,
-							axisLabel: {
-								color: this.$store.state.getTextColor,
-								fontSize: this.$store.state.xAxisLabelSize,
-							}
+				const option = {
+					grid: this.getCommonGrid(),
+					animation: false,
+					xAxis: {
+						type: 'category',
+						data: arrX,
+						axisLabel: {
+							color: this.$store.state.getTextColor,
+							fontSize: this.$store.state.xAxisLabelSize,
+						}
+					},
+					yAxis: {
+						type: 'value',
+						splitLine: this.getSplitLine(),
+						name: '',
+						axisLabel: {
+							color: this.$store.state.getTextColor,
+							fontSize: this.$store.state.xAxisLabelSize,
+							formatter: '{value}%'
 						},
-						yAxis: {
-							type: 'value',
-							splitLine: this.getSplitLine(),
-							name: '',
-							axisLabel: {
-								color: this.$store.state.getTextColor,
-								fontSize: this.$store.state.xAxisLabelSize,
-								formatter: '{value}%'
-							},
+					},
+					series: [{
+						data: [],
+						type: 'line',
+						smooth: true,
+						symbol: 'none',
+						itemStyle: {
+							color: lineColor
 						},
-						series: [{
-							data: [],
-							type: 'line',
-							smooth: true,
-							symbol: 'none',
-							itemStyle: {
-								color: lineColor
-							},
-							areaStyle: {
-								color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-										offset: 0,
-										color: topColor
-									},
-									{
-										offset: 1,
-										color: bottomColor
-									}
-								])
-							},
-						}]
+						areaStyle: {
+							color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+									offset: 0,
+									color: topColor
+								},
+								{
+									offset: 1,
+									color: bottomColor
+								}
+							])
+						},
+					}]
+				}
+				if (this.charts[chartKey] && this.charts[chartKey].setOption) {
+					this.charts[chartKey].setOption(option, {
+						lazyUpdate: true
 					})
+					return
+				}
+				chartNode.init(echarts, chart => {
+					chart.setOption(option)
 					this.charts[chartKey] = chart
 				})
 			},
@@ -1150,7 +1173,7 @@
 
 			// },
 			startRolling() {
-				const pageSize = 8;
+				const pageSize = 9;
 				this.stopRollProgress();
 				if (this.WorkOrderList.length <= pageSize) {
 					this.showRollProgress = false;
@@ -1223,6 +1246,10 @@
 				if (timerWorkOrder) {
 					clearTimeout(timerWorkOrder)
 				}
+				if (this._pollDaily) this._pollDaily.stop()
+				if (this._pollPeriod) this._pollPeriod.stop()
+				if (this._pollDevice) this._pollDevice.stop()
+				if (this._pollWorkOrder) this._pollWorkOrder.stop()
 			},
 			// getCurrentOrder(device) {
 			// 	let RunningWorOrder;
@@ -2519,7 +2546,8 @@
 	}
 
 	.time-display {
-		font-size: 22px;
+		font-size: 21px;
+		line-height: 22px;
 		padding-right: 15px;
 		z-index: 1;
 	}
@@ -2820,10 +2848,34 @@
 	.monitor-card {
 		min-height: 0;
 		overflow: hidden;
+		-webkit-text-size-adjust: 100%;
+		text-size-adjust: 100%;
 
-		.table-head,
+		.table-head {
+			height: 48px;
+			font-size: 22px;
+			flex-shrink: 0;
+		}
+
+		.table-body {
+			flex: 1;
+			min-height: 0;
+			height: auto;
+			display: flex;
+			flex-direction: column;
+			overflow: hidden;
+		}
+
 		.table-row {
-			font-size: 17px;
+			flex: 1 1 0;
+			min-height: 0;
+			height: auto;
+			font-size: 22px;
+			padding: 0;
+			align-items: center;
+			line-height: normal;
+			overflow: hidden;
+			box-sizing: border-box;
 		}
 	}
 
@@ -2832,10 +2884,49 @@
 		align-items: center;
 	}
 
+	.state-num-container {
+		display: flex;
+		align-items: center;
+		margin-left: 24px;
+	}
+
+	.state-num-item {
+		position: relative;
+		margin-right: 22px;
+		margin-left: 15px;
+		font-size: 16px;
+		line-height: 20px;
+		display: flex;
+		align-items: center;
+	}
+
+	.state-num-item:before {
+		position: absolute;
+		content: '';
+		width: 10px;
+		height: 12px;
+		top: 50%;
+		left: -15px;
+		transform: translateY(-50%);
+		border-radius: 16px;
+	}
+
+	.state-num-item-wo-200:before {
+		background-color: #7c3aed;
+	}
+
+	.state-num-item-wo-210:before {
+		background-color: #10b981;
+	}
+
+	.state-num-item-wo-220:before {
+		background-color: #ca8a04;
+	}
+
 	.roll-progress-wrap {
 		display: flex;
 		align-items: center;
-		margin-left: 20px;
+		margin-left: auto;
 		flex-shrink: 0;
 	}
 
@@ -2890,7 +2981,7 @@
 	}
 
 	.status-text {
-		font-size: 16px;
+		font-size: 22px;
 		font-weight: 600;
 	}
 
@@ -2900,7 +2991,7 @@
 		padding: 2px 8px;
 		border-radius: 4px;
 		line-height: 24px;
-		font-size: 15px;
+		font-size: 18px;
 		box-sizing: border-box;
 	}
 
@@ -2996,10 +3087,11 @@
 		z-index: 1;
 		width: 100%;
 		text-align: center;
-		font-size: 15px;
+		font-size: 18px;
 		line-height: 28px;
 		color: #111;
 		pointer-events: none;
+		white-space: nowrap;
 	}
 
 	.table-col {
@@ -3045,7 +3137,7 @@
 		}
 
 		.time-display {
-			padding-top: 15px;
+			padding-top: 20px;
 		}
 
 		.chart-box,
@@ -3083,17 +3175,17 @@
 
 			.cell-tag-green {
 				background: #2f6b1f;
-				color: #d8ffb8;
+				color: #e8e8f0;
 			}
 
 			.cell-tag-yellow {
 				background: #8a6a10;
-				color: #ffe9a0;
+				color: #e8e8f0;
 			}
 
 			.cell-tag-red {
 				background: #8b2a2a;
-				color: #ffc9c9;
+				color: #e8e8f0;
 			}
 
 			.cell-tag-gray {

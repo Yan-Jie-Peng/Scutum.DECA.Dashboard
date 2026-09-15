@@ -1,9 +1,11 @@
 <template>
-	<component
-		:is="layoutComp"
-		:device-list="deviceList"
-		:state-counts="stateCounts"
-	/>
+	<view class="device-monitor-host">
+		<component
+			:is="layoutComp"
+			:device-list="deviceList"
+			:state-counts="stateCounts"
+		/>
+	</view>
 </template>
 
 <script>
@@ -49,3 +51,20 @@
 		}
 	}
 </script>
+
+<style>
+	.device-monitor-host {
+		flex: 1;
+		min-height: 0;
+		height: 100%;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.device-monitor-host > * {
+		flex: 1;
+		min-height: 0;
+		height: 100%;
+	}
+</style>

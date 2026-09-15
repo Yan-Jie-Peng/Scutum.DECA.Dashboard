@@ -154,7 +154,7 @@
 	.device-card-body .detail-item {
 		display: flex;
 		align-items: flex-start;
-		line-height: 32px;
+		line-height: 28px;
 		margin-bottom: 0;
 		min-width: 0;
 	}

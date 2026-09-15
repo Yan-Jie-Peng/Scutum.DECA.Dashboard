@@ -286,10 +286,12 @@
 		display: flex;
 		align-items: stretch;
 		margin-bottom: 6px;
-		flex: 1;
+		flex: 1.1;
 		min-height: 0;
 	}
-
+	.device-monitor-zidong  .zidong-row-A,.device-monitor-zidong  .zidong-row-E{
+		flex: 0.7
+}
 	.device-monitor-zidong .zidong-slots {
 		flex: 1;
 		display: flex;
@@ -370,7 +372,7 @@
 	}
 
 	.device-monitor-zidong .zidong-slot.stack .device-card-body .detail-item {
-		line-height: 20px;
+		line-height:17px;
 	}
 
 	.device-monitor-zidong .zidong-slot-placeholder {
@@ -389,7 +391,7 @@
 
 	.device-monitor-zidong .zidong-aisle {
 		flex: none;
-		padding: 16px 0 22px;
+		padding: 5px 0 5px;
 	}
 
 	.device-monitor-zidong .zidong-aisle-bar {
@@ -400,7 +402,7 @@
 	}
 
 	.device-monitor-zidong .zidong-aisle-gap {
-		height: 42px;
+		height: 22px;
 		/* 与看板最外层大背景一致：浅色 #edf3fa / 深色 #0b1120 */
 		background: #edf3fa;
 	}

@@ -6,7 +6,7 @@
 			left: 0;top:0px;transform: rotateX(180deg);"></image>
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
 			left: 0;bottom:0px;"></image>
-			<header-board boardName="plan"></header-board>
+			<header-board boardName="plan" :data-updated-at="dataUpdatedAt"></header-board>
 			<view class="main-content" style="flex: 0.4;">
 				<view class='chart-icon' style="left: -75%;">
 					<image :src="chartIcon" style="width:100%;height:4px;"></image>
@@ -14,21 +14,21 @@
 				<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 0 0; ">
 					<view class="kpi-title">今日在制工单数</view>
 					<view :class="['kpi-value' ]"
-						style="margin-top: 12px;height: auto;text-align: center;font-size: 75px;">
+						style="height: auto;text-align: center;font-size: 75px;">
 						{{$safeFormatNumber(todayNum1,0) }}
 					</view>
 				</view>
 				<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 0 0;">
 					<view class="kpi-title">已完工单数</view>
 					<view :class="['kpi-value' ]"
-						style="margin-top: 12px;height: auto;text-align: center;font-size: 75px;">
+						style="height: auto;text-align: center;font-size: 75px;">
 						{{$safeFormatNumber(todayNum2,0)}}
 					</view>
 				</view>
 				<view class="kpi-card" style="justify-content: flex-start;margin: 0 15px 0 0;">
 					<view class="kpi-title">未完工单数</view>
 					<view :class="['kpi-value' ]"
-						style="margin-top: 12px;height: auto;text-align: center;font-size: 75px;">
+						style="height: auto;text-align: center;font-size: 75px;">
 						{{$safeFormatNumber(todayNum3,0)}}
 					</view>
 				</view>
@@ -58,15 +58,26 @@
 				</view>
 			</view>
 
-			<view class="footer-devices" style="margin-top: 0;">
+			<view class="footer-devices footer-devices-monitor" style="margin-top: 0; flex: none;">
 				<!-- 	<view class="device-card" v-for="(device, index) in displayList" :key="index"
 					style="padding-top: 54px;">
 					
 				</view>
 				<view class='loading-text' v-show='displayList.length==0&&loadingDevice'>加载中...</view> -->
-				<view class="kpi-card" style="justify-content: flex-start;margin-bottom: 0px;">
+				<view class="kpi-card monitor-card" style="justify-content: flex-start;margin-bottom: 0px;position: relative;">
 					<view class="kpi-title monitor-title">
 						<text>生产监控</text>
+						<view class="state-num-container">
+							<view class="state-num-item state-num-item-wo-200">
+								<view class="state-num-name">待生产：{{ WaitingNum }}</view>
+							</view>
+							<view class="state-num-item state-num-item-wo-210">
+								<view class="state-num-name">进行中：{{ RunningNum }}</view>
+							</view>
+							<view class="state-num-item state-num-item-wo-220">
+								<view class="state-num-name">已挂起：{{ SuspendNum }}</view>
+							</view>
+						</view>
 						<view class="roll-progress-wrap" v-show="showRollProgress">
 							<view class="roll-progress">
 								<view class="roll-progress-fill" :style="{width: rollProgress + '%'}">
@@ -76,7 +87,7 @@
 							<text class="roll-countdown">{{ rollRemainSec }}s</text>
 						</view>
 					</view>
-					<view class="table-out" style="padding-top: 0;height: calc(100% - 50px);overflow: hidden;">
+					<view class="table-out" style="padding-top: 0; overflow: hidden;">
 						<view class='table-head'>
 							<view class='table-col' style="flex:1.5">ERP工单号</view>
 							<view class='table-col' style="flex:1.7">产品</view>
@@ -137,7 +148,7 @@
 				</view>
 
 			</view>
-			<view class="footer-devices" style="flex:0.7;margin-top:10px">
+			<view class="footer-devices" style="flex:1;margin-top:10px;min-height:0;">
 				<view class="chart-row">
 					<view class="chart-box" style="margin-left: 0;">
 						<view class='chart-icon'>
@@ -198,12 +209,11 @@
 	let timerOee;
 	let timerOutPut;
 	let timerAlarm;
-	let timerWorkOrder;
-	let timerAllWorkOrder;
 	let durationTime0 = 5000;
-	let timerDaily;
-	let timerPeriod;
 	import moment from "@/common/js/moment.js"
+	import {
+		createBoardPoll
+	} from '@/common/js/boardPoll.js'
 	let backLine = require("@/common/images/icon9.png")
 	let chartIcon = require("@/common/images/icon7.png")
 	let green0Icon = require("@/common/images/green0.png")
@@ -235,7 +245,7 @@
 				rollProgress: 0,
 				showRollProgress: false,
 				// 轮播间隔（毫秒）
-				intervalDevice: 30 * 1000,
+				intervalDevice: 15 * 1000,
 				AlarmList: [],
 				chartIcon: chartIcon,
 				green0Icon: green0Icon,
@@ -296,6 +306,10 @@
 					}
 				],
 				WorkOrderList: [],
+				WaitingNum: 0,
+				RunningNum: 0,
+				SuspendNum: 0,
+				dataUpdatedAt: '',
 				currentSkin: uni.getStorageSync('currentSkin') ? uni.getStorageSync('currentSkin') : 2, //1 深色 ；2 浅色
 				showSubtitle: false,
 				todayNum1: 0,
@@ -313,6 +327,20 @@
 					Oqclpr: 'Oqclpr' // 出货检验合格率
 				}
 			};
+		},
+		created() {
+			this._pollDaily = createBoardPoll(() => this.$store.state.dailyTime, {
+				onSuccess: () => this.touchDataUpdatedAt()
+			})
+			this._pollPeriod = createBoardPoll(() => this.$store.state.PeriodTime, {
+				onSuccess: () => this.touchDataUpdatedAt()
+			})
+			this._pollWorkOrder = createBoardPoll(() => this.$store.state.WorkOrderTime, {
+				onSuccess: () => this.touchDataUpdatedAt()
+			})
+			this._pollAllWorkOrder = createBoardPoll(() => this.$store.state.WorkOrderTime, {
+				onSuccess: () => this.touchDataUpdatedAt()
+			})
 		},
 		computed: {
 			displayList() {
@@ -365,6 +393,9 @@
 		methods: {
 			setVisibleSubtitle(val) {
 				this.showSubtitle = val
+			},
+			touchDataUpdatedAt() {
+				this.dataUpdatedAt = this.$moment().format('HH:mm')
 			},
 			updateSkin() {
 				this.initTopChart()
@@ -533,7 +564,7 @@
 								show: true,
 								position: 'top',
 								color: this.$store.state.getTextColor,
-								distance: 8,
+								distance: 4,
 								formatter: (params) => {
 									if (params.value > 0) {
 										return parseFloat(Number(params.value).toFixed(2)) + '%'
@@ -584,7 +615,9 @@
 					if (!chartNode || !chartNode.init) return
 					const full = this.buildPercentBarOption(arrX)
 					if (this.charts[item.key]) {
-						this.charts[item.key].setOption(full)
+						this.charts[item.key].setOption(full, {
+							lazyUpdate: true
+						})
 					} else {
 						chartNode.init(echarts, chart => {
 							chart.setOption(full)
@@ -604,6 +637,7 @@
 					symbolPosition: 'end'
 				}))
 				this.charts[chartKey].setOption({
+					animation: false,
 					xAxis: { data: arrX },
 					series: [{
 						data: maxArr
@@ -612,6 +646,8 @@
 					}, {
 						data: symbolY
 					}]
+				}, {
+					lazyUpdate: true
 				})
 			},
 			getImg(item) {
@@ -680,18 +716,10 @@
 				if (timerAlarm) {
 					clearTimeout(timerAlarm)
 				}
-				if (timerWorkOrder) {
-					clearTimeout(timerWorkOrder)
-				}
-				if (timerAllWorkOrder) {
-					clearTimeout(timerAllWorkOrder)
-				}
-				if (timerDaily) {
-					clearTimeout(timerDaily)
-				}
-				if (timerPeriod) {
-					clearTimeout(timerPeriod)
-				}
+				if (this._pollDaily) this._pollDaily.stop()
+				if (this._pollPeriod) this._pollPeriod.stop()
+				if (this._pollWorkOrder) this._pollWorkOrder.stop()
+				if (this._pollAllWorkOrder) this._pollAllWorkOrder.stop()
 			},
 
 			getArea() {
@@ -795,18 +823,14 @@
 				})
 			},
 			getAreaDailyKpi() {
-				const scheduleNext = () => {
-					if (timerDaily) {
-						clearTimeout(timerDaily)
-					}
-					timerDaily = setTimeout(() => {
-						this.getAreaDailyKpi()
-					}, this.$store.state.dailyTime)
-				}
 				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : (this.AreaId ? [this.AreaId] : [])
 				if (!areaIds.length) {
 					return
 				}
+				if (!this._pollDaily || !this._pollDaily.begin()) {
+					return
+				}
+				const done = (ok) => this._pollDaily.finish(ok, () => this.getAreaDailyKpi())
 				const map = this.kpiCodeMap || {}
 				if (this.useKpiMockData) {
 					this.$set(this.KpiObj, 'PlanAchvRate', 95.6)
@@ -817,7 +841,7 @@
 					this.updateGauge('performanceState', this.KpiObj.OnTimeDeliveryRate)
 					this.updateGauge('ZtOee', this.KpiObj.Iqclpr)
 					this.updateGauge('chartOee', this.KpiObj.Oqclpr)
-					scheduleNext()
+					done(true)
 					return
 				}
 				Promise.all([
@@ -834,9 +858,9 @@
 					this.updateGauge('performanceState', onTime)
 					this.updateGauge('ZtOee', iqclpr)
 					this.updateGauge('chartOee', oqclpr)
-					scheduleNext()
+					done(true)
 				}).catch(() => {
-					scheduleNext()
+					done(false)
 				})
 			},
 			loadTrendByCode(code, areaIds, start, end) {
@@ -871,18 +895,14 @@
 				if (!areaIds.length) {
 					return
 				}
+				if (!this._pollPeriod || !this._pollPeriod.begin()) {
+					return
+				}
 				const start = this.$moment().add(-29, 'days').format('YYYY-MM-DD')
 				const end = this.$moment().format('YYYY-MM-DD')
 				const map = this.kpiCodeMap || {}
 				const dataX = this.$getDaysBetween(start, end).map(d => this.$moment(d).format('MM/DD'))
-				const scheduleNext = () => {
-					if (timerPeriod) {
-						clearTimeout(timerPeriod)
-					}
-					timerPeriod = setTimeout(() => {
-						this.getAreaPeriodKpi()
-					}, this.$store.state.PeriodTime)
-				}
+				const done = (ok) => this._pollPeriod.finish(ok, () => this.getAreaPeriodKpi())
 				Promise.all([
 					this.loadTrendByCode(map.PlanAchvRate, areaIds, start, end),
 					this.loadTrendByCode(map.OnTimeDeliveryRate, areaIds, start, end),
@@ -893,9 +913,9 @@
 					this.updatePercentTrend('OnTimeDeliveryRate', dataX, yOnTime)
 					this.updatePercentTrend('Iqclpr', dataX, yIqclpr)
 					this.updatePercentTrend('Oqclpr', dataX, yOqclpr)
-					scheduleNext()
+					done(true)
 				}).catch(() => {
-					scheduleNext()
+					done(false)
 				})
 			},
 			getWorkOrderStatusMeta(status) {
@@ -955,19 +975,15 @@
 						Operator: 'Or'
 					}]
 				}
-				const scheduleNext = () => {
-					if (timerWorkOrder) {
-						clearTimeout(timerWorkOrder)
-					}
-					timerWorkOrder = setTimeout(() => {
-						this.getWorkOrders()
-					}, this.$store.state.WorkOrderTime)
+				if (!this._pollWorkOrder || !this._pollWorkOrder.begin()) {
+					return
 				}
+				const done = (ok) => this._pollWorkOrder.finish(ok, () => this.getWorkOrders())
 				this.$http
 					.post('/api/DataViz/GetAreaWorkOrderOverview?areaIds=' + areaIds.join(','), JSON.stringify(
 						sortFilter))
 					.then(res => {
-						scheduleNext()
+						done(true)
 						if (!this.$isApiSuccess(res)) {
 							return
 						}
@@ -1004,15 +1020,21 @@
 							this.$set(item, 'statusColor', statusMeta.color)
 						})
 						this.WorkOrderList = result
+						this.WaitingNum = result.filter(a => a.WorkOrderStatus == 200).length
+						this.RunningNum = result.filter(a => a.WorkOrderStatus == 210).length
+						this.SuspendNum = result.filter(a => a.WorkOrderStatus == 220).length
 						if (n == 1) {
 							this.startRolling();
 						}
 					}).catch(() => {
-						scheduleNext()
+						done(false)
 					})
 			},
 			getAllWorkOrders() {
 				if (!this.AreaId || (Array.isArray(this.AreaId) && this.AreaId.length == 0)) {
+					return
+				}
+				if (!this._pollAllWorkOrder || !this._pollAllWorkOrder.begin()) {
 					return
 				}
 				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : [this.AreaId]
@@ -1023,19 +1045,12 @@
 						Operator: 'Or'
 					}]
 				}
-				const scheduleNext = () => {
-					if (timerAllWorkOrder) {
-						clearTimeout(timerAllWorkOrder)
-					}
-					timerAllWorkOrder = setTimeout(() => {
-						this.getAllWorkOrders()
-					}, this.$store.state.WorkOrderTime)
-				}
+				const done = (ok) => this._pollAllWorkOrder.finish(ok, () => this.getAllWorkOrders())
 				this.$http
 					.post('/api/DataViz/GetAreaWorkOrderOverview?areaIds=' + areaIds.join(','), JSON.stringify(
 						sortFilter))
 					.then(res => {
-						scheduleNext()
+						done(true)
 						if (!this.$isApiSuccess(res)) {
 							return
 						}
@@ -1061,7 +1076,7 @@
 						// 未完工
 						this.todayNum3 = this.todayNum1 - this.todayNum2 >= 0 ? this.todayNum1 - this.todayNum2 : 0
 					}).catch(() => {
-						scheduleNext()
+						done(false)
 					})
 			},
 			getChartRef(refName) {
@@ -1071,7 +1086,7 @@
 			// 【调整】压缩图表留白，把 bottom 和 left 压紧
 			getCommonGrid() {
 				return {
-					top: '15%',
+					top: 28,
 					left: '1%',
 					right: '2%',
 					bottom: '2%',
@@ -1277,10 +1292,49 @@
 		align-items: center;
 	}
 
+	.state-num-container {
+		display: flex;
+		align-items: center;
+		margin-left: 24px;
+	}
+
+	.state-num-item {
+		position: relative;
+		margin-right: 22px;
+		margin-left: 15px;
+		font-size: 16px;
+		line-height: 20px;
+		display: flex;
+		align-items: center;
+	}
+
+	.state-num-item:before {
+		position: absolute;
+		content: '';
+		width: 10px;
+		height: 12px;
+		top: 50%;
+		left: -15px;
+		transform: translateY(-50%);
+		border-radius: 16px;
+	}
+
+	.state-num-item-wo-200:before {
+		background-color: #7c3aed;
+	}
+
+	.state-num-item-wo-210:before {
+		background-color: #10b981;
+	}
+
+	.state-num-item-wo-220:before {
+		background-color: #ca8a04;
+	}
+
 	.roll-progress-wrap {
 		display: flex;
 		align-items: center;
-		margin-left: 20px;
+		margin-left: auto;
 		flex-shrink: 0;
 	}
 
@@ -1352,6 +1406,38 @@
 		opacity: 0.75;
 	}
 
+	.footer-devices-monitor {
+		flex: none !important;
+		min-height: 0;
+		padding-bottom: 8px;
+	}
+
+	.footer-devices-monitor .monitor-card {
+		flex: none;
+		width: 100%;
+		height: auto;
+	}
+
+	.footer-devices-monitor .table-out {
+		height: 328px !important; /* 表头48 + 5行*56 */
+		overflow: hidden;
+	}
+
+	.footer-devices-monitor .table-body {
+		height: 280px; /* 5*56 */
+		overflow: hidden;
+	}
+
+	/* 底部 KPI 趋势图：压缩标题与绘图区间距 */
+	.footer-devices:not(.footer-devices-monitor) .chart-header {
+		padding: 12px 12px 2px;
+		margin-bottom: 0;
+	}
+
+	.footer-devices:not(.footer-devices-monitor) .chart-content {
+		padding: 4px 10px 8px;
+	}
+
 	.table-out {
 		.table-head {
 			height: 48px;
@@ -1359,13 +1445,15 @@
 		}
 
 		.table-row {
+			height: 56px;
 			font-size: 22px;
 			line-height: 56px;
+			box-sizing: border-box;
 		}
 	}
 
 	.status-text {
-		font-size: 20px;
+		font-size: 22px;
 		font-weight: 600;
 	}
 
@@ -1426,8 +1514,10 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		line-height: 1.25;
-		white-space: normal;
+		line-height: 56px;
+		height: 56px;
+		overflow: hidden;
+		white-space: nowrap;
 	}
 
 	.yield-col {
@@ -1484,8 +1574,8 @@
 		z-index: 1;
 		width: 100%;
 		text-align: center;
-		font-size: 15px;
-		line-height: 22px;
+		font-size: 18px;
+		line-height: 28px;
 		color: #111;
 		pointer-events: none;
 	}

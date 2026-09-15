@@ -48,13 +48,64 @@
 <style>
 	@import './deviceMonitorPanel.css';
 
+	.device-monitor-default.device-monitor-panel {
+		overflow: hidden;
+		min-height: 0;
+		padding-bottom: 20px;
+	}
+
 	.device-monitor-grid {
+		flex: 1;
+		min-height: 0;
 		display: flex;
 		flex-wrap: wrap;
-		margin-top: 54px;
+		align-content: flex-start;
+		margin-top: 48px;
+		margin-bottom: 0;
 		position: relative;
-		margin-bottom: 6px;
 		overflow: hidden;
+		box-sizing: border-box;
+	}
+
+	/* uni-app 组件外层也占满格子，避免电视 WebView 按内容撑高 */
+	.device-monitor-grid > view,
+	.device-monitor-grid > * {
+		width: 16.666%;
+		height: 25%;
+		box-sizing: border-box;
+		padding: 4px 6px;
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	.device-monitor-default .device-card {
+		margin: 0 !important;
+		min-height: 0 !important;
+		padding: 8px 10px 6px 14px;
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+	}
+
+	.device-monitor-grid > * .device-card {
+		width: 100% !important;
+		height: 100% !important;
+	}
+
+	.device-monitor-grid > .device-card {
+		width: 16.666% !important;
+		height: 25% !important;
+	}
+
+	.device-monitor-default .device-card-body {
+		flex: 1;
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	.device-monitor-default .device-card-body .detail-item {
+		line-height: 22px;
 	}
 
 	.state-num-container {

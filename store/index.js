@@ -67,11 +67,11 @@ const store = new Vuex.Store({
 		getLineColor:uni.getStorageSync('currentSkin')==1?'#26354c':'#e8e9eb',//1 深色 ；2 浅色;默认浅色,
 		xAxisLabelSize:13,//图表横坐标文字大小
 		yAxisLabelSize:13,//图表纵坐标文字大小
-		PeriodTime:5000,//定时刷新kpi曲线图数据的频率
-		dailyTime:5000,//定时刷新kpi数据的频率
-		EqTime:5000,//定时刷新设备数据的频率
-		AlarmTime:5000,//定时刷新报警和安灯的频率
-		WorkOrderTime:10000,//定时刷新工单频率
+		PeriodTime:60000,//定时刷新kpi曲线图数据的频率
+		dailyTime:60000,//定时刷新kpi数据的频率
+		EqTime:60000,//定时刷新设备数据的频率
+		AlarmTime:60000,//定时刷新报警和安灯的频率
+		WorkOrderTime:60000,//定时刷新工单频率
 		currentVersion:"1.2.0914"
 	},
 	mutations: {

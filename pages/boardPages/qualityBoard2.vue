@@ -6,7 +6,7 @@
 			left: 0;top:0px;transform: rotateX(180deg);"></image>
 			<image :src="backLine" style="width:1920px;height:207px;display: block;position: absolute;
 			left: 0;bottom:0px;"></image>
-			<header-board boardName="quality"></header-board>
+			<header-board boardName="quality" :data-updated-at="dataUpdatedAt"></header-board>
 			<view class="main-content" style="flex: 1;padding: 0 10px;">
 				<view class="right-panel">
 					<view style="height: 60%;display: flex;">
@@ -167,13 +167,10 @@
 	let timerAlarm;
 	let durationTime0 = 5000;
 	let timerOutPut;
-	let timerPeriodCY;
-	let timerPeriodWJ;
-	let timerPeriodZS;
-	let timerPeriodZZ;
-	let timerPeriodSG;
-	let timerPeriodKG;
 	import moment from "@/common/js/moment.js"
+	import {
+		createBoardPoll
+	} from '@/common/js/boardPoll.js'
 	let backLine = require("@/common/images/icon9.png")
 	let chartIcon = require("@/common/images/icon7.png")
 	let green0Icon = require("@/common/images/green0.png")
@@ -236,10 +233,16 @@
 				displayList: [],
 				showSubtitle: false,
 				AreaList: [],
-				AreaId: []
+				AreaId: [],
+				dataUpdatedAt: ''
 			};
 		},
 		computed: {},
+		created() {
+			this._pollPeriod = createBoardPoll(() => this.$store.state.PeriodTime, {
+				onSuccess: () => this.touchDataUpdatedAt()
+			})
+		},
 		mounted() {
 			// 使用严谨的渲染顺序：先恢复比例1:1加载图表，再进行自适应拉伸
 			this.$nextTick(() => {
@@ -264,31 +267,16 @@
 		},
 		methods: {
 			stopRolling() {
-
 				if (timerOutPut) {
 					clearTimeout(timerOutPut)
 				}
-				if (timerPeriodCY) {
-					clearTimeout(timerPeriodCY)
-				}
-				if (timerPeriodWJ) {
-					clearTimeout(timerPeriodWJ)
-				}
-				if (timerPeriodZS) {
-					clearTimeout(timerPeriodZS)
-				}
-				if (timerPeriodZZ) {
-					clearTimeout(timerPeriodZZ)
-				}
-				if (timerPeriodSG) {
-					clearTimeout(timerPeriodSG)
-				}
-				if (timerPeriodKG) {
-					clearTimeout(timerPeriodKG)
-				}
+				if (this._pollPeriod) this._pollPeriod.stop()
 			},
 			setVisibleSubtitle(val) {
 				this.showSubtitle = val
+			},
+			touchDataUpdatedAt() {
+				this.dataUpdatedAt = this.$moment().format('HH:mm')
 			},
 			updateSkin() {
 				this.initQualityChart()
@@ -527,141 +515,106 @@
 						if (list.length == 0) {
 							return
 						} else {
-							let AreaChongYa = list.find(a => { //冲压
-								return a.AreaCode == '35110100'
-							})
-							if (AreaChongYa) {
-								this.getAreaPeriodKpi(AreaChongYa.AreaId, '冲压')
-							}
-							let AreaWuJin = list.find(a => { //五金
-								return a.AreaCode == '35110300'
-							})
-							if (AreaWuJin) {
-								this.getAreaPeriodKpi(AreaWuJin.AreaId, '五金')
-							}
-							let AreaZhuSu = list.find(a => { //注塑
-								return a.AreaCode == '35110200'
-							})
-							if (AreaZhuSu) {
-								this.getAreaPeriodKpi(AreaZhuSu.AreaId, '注塑')
-							}
-							let AreaZuZhuang = list.find(a => { //自动化组装
-								return a.AreaCode == '35110001'
-							})
-							if (AreaZuZhuang) {
-								this.getAreaPeriodKpi(AreaZuZhuang.AreaId, '组装')
-							}
-							let AreaShouGong = list.find(a => { //手工线
-								return a.AreaCode == '35110000'
-							})
-							if (AreaShouGong) {
-								this.getAreaPeriodKpi(AreaShouGong.AreaId, '手工线')
-							}
-							let AreaKaiGuan = list.find(a => { //开关
-								return a.AreaCode == '35110002-1'
-							})
-							if (AreaKaiGuan) {
-								this.getAreaPeriodKpi(AreaKaiGuan.AreaId, '开关')
-							}
+							this.refreshAllAreaPeriodKpi()
 						}
 					}
 				})
 			},
-			//近7日-曲线图
-			getAreaPeriodKpi(AreaId, name) {
+			periodAreaDefs() {
+				return [{
+					code: '35110100',
+					name: '冲压'
+				}, {
+					code: '35110300',
+					name: '五金'
+				}, {
+					code: '35110200',
+					name: '注塑'
+				}, {
+					code: '35110001',
+					name: '组装'
+				}, {
+					code: '35110000',
+					name: '手工线'
+				}, {
+					code: '35110002-1',
+					name: '开关'
+				}]
+			},
+			refreshAllAreaPeriodKpi() {
+				const list = this.AreaList || []
+				if (!list.length) {
+					return
+				}
+				if (!this._pollPeriod || !this._pollPeriod.begin()) {
+					return
+				}
+				const done = (ok) => this._pollPeriod.finish(ok, () => this.refreshAllAreaPeriodKpi())
+				const tasks = []
+				this.periodAreaDefs().forEach(def => {
+					const area = list.find(a => a.AreaCode == def.code)
+					if (area) {
+						tasks.push(this.fetchAreaPeriodKpi(area.AreaId, def.name))
+					}
+				})
+				if (!tasks.length) {
+					done(true)
+					return
+				}
+				Promise.all(tasks).then(() => {
+					done(true)
+				}).catch(() => {
+					done(false)
+				})
+			},
+			fetchAreaPeriodKpi(AreaId, name) {
 				let start = this.$moment().add(-6, "days").format("YYYY-MM-DD")
 				let end = this.$moment().format("YYYY-MM-DD")
-				return new Promise(resolve => {
-					this.$http.post("/api/PerfAnalysis/GetAreaPeriodKpi?beginDateTime=" + start + "&endDateTime=" +
-						end, JSON.stringify([AreaId])).then(res => {
-						if (name == '冲压') {
-							if (timerPeriodCY) {
-								clearTimeout(timerPeriodCY)
-							}
-							timerPeriodCY = setTimeout(() => {
-								this.getAreaPeriodKpi(AreaId, name)
-							}, this.$store.state.PeriodTime)
-						} else if (name == '五金') {
-							if (timerPeriodWJ) {
-								clearTimeout(timerPeriodWJ)
-							}
-							timerPeriodWJ = setTimeout(() => {
-								this.getAreaPeriodKpi(AreaId, name)
-							}, this.$store.state.PeriodTime)
-						} else if (name == '注塑') {
-							if (timerPeriodZS) {
-								clearTimeout(timerPeriodZS)
-							}
-							timerPeriodZS = setTimeout(() => {
-								this.getAreaPeriodKpi(AreaId, name)
-							}, this.$store.state.PeriodTime)
-						} else if (name == '组装') {
-							if (timerPeriodZZ) {
-								clearTimeout(timerPeriodZZ)
-							}
-							timerPeriodZZ = setTimeout(() => {
-								this.getAreaPeriodKpi(AreaId, name)
-							}, this.$store.state.PeriodTime)
-						} else if (name == '手工线') {
-							if (timerPeriodSG) {
-								clearTimeout(timerPeriodSG)
-							}
-							timerPeriodSG = setTimeout(() => {
-								this.getAreaPeriodKpi(AreaId, name)
-							}, this.$store.state.PeriodTime)
-						} else if (name == '开关') {
-							if (timerPeriodKG) {
-								clearTimeout(timerPeriodKG)
-							}
-							timerPeriodKG = setTimeout(() => {
-								this.getAreaPeriodKpi(AreaId, name)
-							}, this.$store.state.PeriodTime)
+				return this.$http.post("/api/PerfAnalysis/GetAreaPeriodKpi?beginDateTime=" + start +
+					"&endDateTime=" + end, JSON.stringify([AreaId])).then(res => {
+					if (!this.$isApiSuccess(res)) {
+						return
+					}
+					let result = this.$getApiData(res) || []
+					if (name == "组装") {
+						let todayData = result.find(a => {
+							return a.StatsDate == this.$moment().format("YYYY-MM-DD")
+						})
+						if (todayData) {
+							this.ActualNum = todayData.GoodQty
+						} else {
+							this.ActualNum = 0
 						}
-						if (this.$isApiSuccess(res)) {
-							let result = this.$getApiData(res) || []
-							if (name == "组装") {
-								let todayData = result.find(a => {
-									return a.StatsDate == this.$moment().format("YYYY-MM-DD")
-								})
-								if (todayData) {
-									this.ActualNum = todayData.GoodQty
-								} else {
-									this.ActualNum = 0
-								}
-							}
-							result.forEach(item => {
-								item.AvailabilityRate = item.AvailabilityRate ? item
-									.AvailabilityRate * 100 : 0
-								item.PerformanceRate = item.PerformanceRate ? item
-									.PerformanceRate * 100 : 0
-								item.QualityRate = item.QualityRate ? item.QualityRate * 100 : 0
-								item.Oee = item.Oee ? item.Oee * 100 : 0
-								item.AttainmentRate = item.AttainmentRate ? item.AttainmentRate *
-									100 : 0
-								item.Ope = item.Ope ? item.Ope * 100 : 0
-							})
-							let dataX = this.$getDaysBetween(start, end)
-							let dataX1 = []
-							let dataY_QualityRate = []
-							dataX.forEach(item0 => {
-								dataX1.push(this.$moment(item0).format("MM/DD"))
-								let obj = result.find(a => {
-									return this.$moment(a.StatsDate).format(
-											"YYYY-MM-DD") ==
-										item0
-								})
-								if (obj) {
-									dataY_QualityRate.push(parseFloat((obj.QualityRate)))
-								} else {
-									dataY_QualityRate.push(0)
-								}
-							})
-
-							this.getOutputData(dataX1, dataY_QualityRate, name)
+					}
+					result.forEach(item => {
+						item.AvailabilityRate = item.AvailabilityRate ? item
+							.AvailabilityRate * 100 : 0
+						item.PerformanceRate = item.PerformanceRate ? item
+							.PerformanceRate * 100 : 0
+						item.QualityRate = item.QualityRate ? item.QualityRate * 100 : 0
+						item.Oee = item.Oee ? item.Oee * 100 : 0
+						item.AttainmentRate = item.AttainmentRate ? item.AttainmentRate *
+							100 : 0
+						item.Ope = item.Ope ? item.Ope * 100 : 0
+					})
+					let dataX = this.$getDaysBetween(start, end)
+					let dataX1 = []
+					let dataY_QualityRate = []
+					dataX.forEach(item0 => {
+						dataX1.push(this.$moment(item0).format("MM/DD"))
+						let obj = result.find(a => {
+							return this.$moment(a.StatsDate).format(
+									"YYYY-MM-DD") ==
+								item0
+						})
+						if (obj) {
+							dataY_QualityRate.push(parseFloat((obj.QualityRate)))
+						} else {
+							dataY_QualityRate.push(0)
 						}
 					})
+					this.getOutputData(dataX1, dataY_QualityRate, name)
 				})
-
 			},
 
 			//产量趋势
@@ -693,103 +646,37 @@
 						})
 					}
 				})
-				if (name == '冲压') {
-					this.charts.output.setOption({
-						xAxis: {
-							data: arrX,
-						},
-						series: [{
-								data: maxArr
-							},
-							{
-								data: arrY
-							},
-							{ //顶部的白色横杠
-								data: symbolY,
-							},
-						]
-					});
-				} else if (name == '五金') {
-					this.charts.timeOee.setOption({
-						xAxis: {
-							data: arrX,
-						},
-						series: [{
-								data: maxArr
-							},
-							{
-								data: arrY
-							},
-							{ //顶部的白色横杠
-								data: symbolY,
-							},
-						]
-					});
-				} else if (name == '注塑') {
-					this.charts.performanceOee.setOption({
-						xAxis: {
-							data: arrX,
-						},
-						series: [{
-								data: maxArr
-							},
-							{
-								data: arrY
-							},
-							{ //顶部的白色横杠
-								data: symbolY,
-							},
-						]
-					});
-				} else if (name == '组装') {
-					this.charts.ZzOee.setOption({
-						xAxis: {
-							data: arrX,
-						},
-						series: [{
-								data: maxArr
-							},
-							{
-								data: arrY
-							},
-							{ //顶部的白色横杠
-								data: symbolY,
-							},
-						]
-					});
-				} else if (name == '手工线') {
-					this.charts.SGOee.setOption({
-						xAxis: {
-							data: arrX,
-						},
-						series: [{
-								data: maxArr
-							},
-							{
-								data: arrY
-							},
-							{ //顶部的白色横杠
-								data: symbolY,
-							},
-						]
-					});
-				} else if (name == '开关') {
-					this.charts.KGOee.setOption({
-						xAxis: {
-							data: arrX,
-						},
-						series: [{
-								data: maxArr
-							},
-							{
-								data: arrY
-							},
-							{ //顶部的白色横杠
-								data: symbolY,
-							},
-						]
-					});
+				const chartKeyMap = {
+					'冲压': 'output',
+					'五金': 'timeOee',
+					'注塑': 'performanceOee',
+					'组装': 'ZzOee',
+					'手工线': 'SGOee',
+					'开关': 'KGOee'
 				}
+				const chartKey = chartKeyMap[name]
+				const chart = chartKey ? this.charts[chartKey] : null
+				if (!chart) {
+					return
+				}
+				chart.setOption({
+					animation: false,
+					xAxis: {
+						data: arrX,
+					},
+					series: [{
+							data: maxArr
+						},
+						{
+							data: arrY
+						},
+						{
+							data: symbolY,
+						},
+					]
+				}, {
+					lazyUpdate: true
+				})
 			},
 			initgoodRateChart() {
 				let start = moment().add(-6, 'days').format("YYYY-MM-DD")

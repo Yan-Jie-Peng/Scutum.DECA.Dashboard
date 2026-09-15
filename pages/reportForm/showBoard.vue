@@ -9,7 +9,7 @@
 				</view>
 				<view tabindex='0'
 					style="position: absolute;z-index: 1;top:20px;left:20px;color: #81abea;font-size: 34px;text-decoration: underline;"
-					@click="downUpload"> <i style="font-size: 32px;" class="scutumfont scutum-xitongguanli"></i> 程式更新
+					@click="toGetVersion"> <i style="font-size: 32px;" class="scutumfont scutum-xitongguanli"></i> 程式更新
 				</view>
 				<view class="setting-in-border">
 					<view class='setting-title'>{{$t('Message.Access_Service')}}</view>
@@ -32,8 +32,8 @@
 								<label class="radio" tabindex="0" @click="radioChange2('plan')">
 									<radio class="radio-btn" value="plan" :checked="formData.PageType == 'plan'"
 										tabindex="0" />
-										<!-- 1-1F-P001 -->
-										<span style="margin-left:34px">计划看板 </span>
+									<!-- 1-1F-P001 -->
+									<span style="margin-left:34px">计划看板 </span>
 								</label>
 								<label class="radio" tabindex="0" @click="radioChange2('quality')">
 									<radio class="radio-btn" value="quality" :checked="formData.PageType == 'quality'"
@@ -129,7 +129,8 @@
 						<view class='setting-btn active-btn' style='background-color: #EBBB8D;color: #000;' tabindex="0"
 							@click='sureSetting'>{{$t('Message.Operator_Confirm')}}</view>
 					</view> -->
-					<view class="radio-name1" style="padding-left: 308px;margin-top: 100px;font-size: 38px;" >版本号：v{{currentVersion}}
+					<view class="radio-name1" style="padding-left: 308px;margin-top: 100px;font-size: 38px;">
+						版本号：v{{currentVersion}}
 					</view>
 				</view>
 			</view>
@@ -147,9 +148,9 @@
 			<view class='tip-content'>
 				<view class='pop-text'>是否更新？</view>
 				<view style="display: flex;">
-					<button class='tip-btn' id="myDefaultBtn" tabindex="0" :trigger="focusSignal" 
-      :change:trigger="tv.focusTrigger"  @click="downUpload">是</button>
-					<button class='tip-btn'  @click="cancelPop">否</button>
+					<button class='tip-btn' id="myDefaultBtn" tabindex="0" :trigger="focusSignal"
+						:change:trigger="tv.focusTrigger" @click="downUpload">是</button>
+					<button class='tip-btn' @click="cancelPop">否</button>
 				</view>
 			</view>
 		</view>
@@ -225,7 +226,7 @@
 				tabindex: 0,
 				AreaList: [],
 				focusSignal: 0,
-				currentVersion:""
+				currentVersion: ""
 			}
 		},
 		props: ["xScale", "yScale"],
@@ -249,17 +250,23 @@
 			this.formData.PageType = uni.getStorageSync("PageType") ? uni.getStorageSync("PageType") : ""
 			this.setSize()
 			setTimeout(() => {
-			      this.focusSignal++; // 变量改变，触发底层的 RenderJS 执行
-			    }, 300);
+				this.focusSignal++; // 变量改变，触发底层的 RenderJS 执行
+			}, 300);
+
 			//#ifdef APP-PLUS
-			this.showPop0 = true
-			plus.runtime.getProperty(plus.runtime.appid, (wgtinfo) => {
-					let currentVersion=wgtinfo.version
-					this.currentVersion=currentVersion
+			this.fetchVersionJson().then((result) => {
+				if (result == 1) {
+					this.showPop0 = true
+				}
+			}).catch(e => {
+				doc.type = 'error';
+				doc.message = "获取服务器版本号失败"
+				doc.$refs.popup.open();
 			})
+
 			// #endif
 			//#ifndef APP-PLUS
-			this.currentVersion=this.$store.state.currentVersion
+			this.currentVersion = this.$store.state.currentVersion
 			this.showPop0 = false
 			if (uni.getStorageSync("ConfigHttpIP")) {
 				this.login().then(() => {})
@@ -291,6 +298,13 @@
 			// #ifdef APP-PLUS
 			plus.screen.lockOrientation('landscape-primary'); //锁死屏幕方向为横屏
 			// #endif
+			// #ifdef APP-PLUS
+			uni.setKeepScreenOn({
+			keepScreenOn: true
+			})
+			// 也可再补一层（部分安卓机更稳）
+			plus.device.setWakelock(true)
+			// #endif
 		},
 		onUnload() {
 			this.boolRefresh = false
@@ -303,8 +317,63 @@
 			if (timerFocus) {
 				clearTimeout(timerFocus);
 			}
+			// #ifdef APP-PLUS
+			uni.setKeepScreenOn({ keepScreenOn: false })
+			plus.device.setWakelock(false)
+			// #endif
 		},
 		methods: {
+			toGetVersion() {
+				let doc=this
+				//#ifdef APP-PLUS
+				this.fetchVersionJson().then((result) => {
+					if (result == 1) {
+						this.showPop0 = true
+					} else if (result == -1) {
+						uni.showModal({
+							title: '提示',
+							content: '当前版本已经是最新版本，无需更新',
+							showCancel: false
+						})
+					}
+				
+				}).catch(e => {
+					doc.type = 'error';
+					doc.message = "获取服务器版本号失败"
+					doc.$refs.popup.open();
+				})
+				// #endif
+			},
+			fetchVersionJson() {
+				return new Promise((resolve, reject) => {
+					let url = uni.getStorageSync("ConfigHttpIP") + '/TV/version.json'
+					uni.request({
+						url: url + '?t_=' + Date.now(),
+						method: 'GET',
+						success: (res) => {
+							const data = res && res.data
+							if (data && typeof data === 'object') {
+								plus.runtime.getProperty(plus.runtime.appid, (wgtinfo) => {
+									let currentVersion = wgtinfo.version
+									this.currentVersion = currentVersion
+									let currentVersionCode = parseInt(String(wgtinfo.version ||
+										'').replace(/\./g, ''), 10) || 0
+									let HotVersionNumber = data.HotVersionNumber
+									if (HotVersionNumber >
+										currentVersionCode) { //当前版本不是最新，需要更新
+										resolve(1)
+									} else {
+										resolve(-1)
+									}
+								})
+							} else {
+								reject()
+							}
+						},
+						fail: () => reject()
+					})
+				})
+			},
 			cancelPop() {
 				this.showPop0 = false
 				if (uni.getStorageSync("ConfigHttpIP")) {
@@ -321,6 +390,7 @@
 				let doc = this
 				let defaultURL = doc.formData.ConfigHttpIP
 				doc.$store.commit('setBaseURL', defaultURL)
+				uni.setStorageSync("ConfigHttpIP",defaultURL)
 
 				doc.login().then(r => {
 					// this.getArea()
@@ -392,7 +462,7 @@
 							url = "/pages/boardPages/qualityBoard2";
 							break;
 							//冲压五金加工总览
-						case "ChongYaWuJinTotal"://冲压五金加工
+						case "ChongYaWuJinTotal": //冲压五金加工
 							url =
 								"/pages/boardPages/OverviewBoard3?name=ChongYaWuJinTotal&&AreaCode=35110100,35110300";
 							break;
@@ -421,7 +491,7 @@
 						case "GongYaDevice":
 							url = "/pages/boardPages/deviceBoard3?name=GongYaDevice&AreaCode=35110300";
 							break;
-						case "GongYaChongYaDevice":////冲压五金加工详情
+						case "GongYaChongYaDevice": ////冲压五金加工详情
 							url =
 								"/pages/boardPages/deviceBoard3?name=GongYaChongYaDevice&AreaCode=35110100,35110300";
 							break;
@@ -465,7 +535,7 @@
 			},
 			// 下载并更新 APK 的主函数
 			downUpload() {
-				this.showPop0=false
+				this.showPop0 = false
 				// if (!this.formData.ConfigHttpIP) {
 				// 	uni.showToast({
 				// 		title: '请先配置IP地址',
@@ -688,20 +758,20 @@
 </script>
 <!-- 视图层 (RenderJS)，运行在 Webview 环境 -->
 <script module="tv" lang="renderjs">
-export default {
-  methods: {
-    // 监听逻辑层 focusSignal 的变化
-    focusTrigger(newValue) {
-      if (newValue > 0) {
-        // 直接操作真实的 DOM 进行聚焦
-        const el = document.getElementById('myDefaultBtn');
-        if (el && typeof el.focus === 'function') {
-          el.focus();
-        }
-      }
-    }
-  }
-}
+	export default {
+		methods: {
+			// 监听逻辑层 focusSignal 的变化
+			focusTrigger(newValue) {
+				if (newValue > 0) {
+					// 直接操作真实的 DOM 进行聚焦
+					const el = document.getElementById('myDefaultBtn');
+					if (el && typeof el.focus === 'function') {
+						el.focus();
+					}
+				}
+			}
+		}
+	}
 </script>
 <style lang="less" scoped>
 	@spacing: var(--spacing); // 看板的每一块的间隔
@@ -1118,7 +1188,7 @@ export default {
 		width: 100%;
 		text-align: center;
 		color: #fff;
-		font-size:38px;
+		font-size: 38px;
 	}
 
 	>>>.uni-progress {

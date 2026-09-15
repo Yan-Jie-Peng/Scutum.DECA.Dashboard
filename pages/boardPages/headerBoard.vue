@@ -28,7 +28,7 @@
 				</template>
 				<text style="font-size: 14px;color: #999;margin-left: 10px;">{{currentVersion}}</text>
 			</view>
-
+			<view v-if="dataUpdatedAt" class="data-updated-at">数据更新 {{ dataUpdatedAt }}</view>
 		</view>
 
 	</view>
@@ -54,7 +54,11 @@
 			}
 		},
 		props: {
-			boardName: ""
+			boardName: "",
+			dataUpdatedAt: {
+				type: String,
+				default: ""
+			}
 		},
 		computed: {
 			headName() {
@@ -246,7 +250,20 @@
 		box-sizing: border-box;
 	}
 
+	.data-updated-at {
+		text-align: right;
+		padding-right: 30px;
+		margin-top: 2px;
+		font-size: 12px;
+		color: #999;
+		line-height: 1.2;
+	}
+
 	.screen-wrapper-1 .board-name {
 		top: 14px
+	}
+
+	.screen-wrapper-1 .data-updated-at {
+		color: #8a97ab;
 	}
 </style>

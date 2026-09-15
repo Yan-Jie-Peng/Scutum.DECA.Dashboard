@@ -12,9 +12,8 @@ export default {
   responseType: 'text',
   // #endif
   custom: {},
-  // #ifdef MP-ALIPAY || MP-WEIXIN
-  timeout: 30000,
-  // #endif
+  // 看板长连接失败时尽快释放，避免请求堆积
+  timeout: 15000,
   // #ifdef APP-PLUS
   sslVerify: true,
   // #endif
