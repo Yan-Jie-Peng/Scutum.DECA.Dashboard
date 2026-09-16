@@ -346,7 +346,7 @@
 			},
 			fetchVersionJson() {
 				return new Promise((resolve, reject) => {
-					let url = uni.getStorageSync("ConfigHttpIP") + '/TV/version.json'
+					let url = uni.getStorageSync("ConfigHttpIP") + '/Pad/version_TV.json'
 					uni.request({
 						url: url + '?t_=' + Date.now(),
 						method: 'GET',
