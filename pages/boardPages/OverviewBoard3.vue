@@ -1012,7 +1012,8 @@
 				this.showSubtitle = val
 			},
 			touchDataUpdatedAt() {
-				this.dataUpdatedAt = this.$moment().format('HH:mm')
+				// 仅作刷新信号；展示时刻由 headerBoard 按服务器时间快照
+				this.dataUpdatedAt = Date.now()
 			},
 			updateSkin() {
 				;['ope', 'fapr', 'ppr', 'oee'].forEach(key => {

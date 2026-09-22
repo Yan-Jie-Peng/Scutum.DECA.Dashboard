@@ -28,7 +28,7 @@
 				</template>
 				<text style="font-size: 14px;color: #999;margin-left: 10px;">{{currentVersion}}</text>
 			</view>
-			<view v-if="dataUpdatedAt" class="data-updated-at">数据更新 {{ dataUpdatedAt }}</view>
+			<view v-if="displayDataUpdatedAt" class="data-updated-at">数据更新 {{ displayDataUpdatedAt }}</view>
 		</view>
 
 	</view>
@@ -50,14 +50,27 @@
 				currentSkin: "", //1 深色 ；2 浅色;默认浅色
 				currentVersion: "",
 				currentShiftName: "",
-				workShiftList: []
+				workShiftList: [],
+				displayDataUpdatedAt: "",
+				pendingDataUpdated: false
 			}
 		},
 		props: {
 			boardName: "",
+			// 父组件赋值变化即表示数据已刷新；具体时刻用服务器时间快照
 			dataUpdatedAt: {
-				type: String,
+				type: [String, Number],
 				default: ""
+			}
+		},
+		watch: {
+			dataUpdatedAt(val) {
+				if (!val && val !== 0) {
+					this.displayDataUpdatedAt = ""
+					this.pendingDataUpdated = false
+					return
+				}
+				this.snapshotDataUpdatedAt()
 			}
 		},
 		computed: {
@@ -200,6 +213,14 @@
 				})
 				this.currentShiftName = hit ? (hit.WorkShiftName || "") : ""
 			},
+			snapshotDataUpdatedAt() {
+				if (!this.currentServerTime) {
+					this.pendingDataUpdated = true
+					return
+				}
+				this.displayDataUpdatedAt = this.$moment(this.currentServerTime).format("HH:mm")
+				this.pendingDataUpdated = false
+			},
 			startClock() {
 				const update = () => {
 					this.currentTime0 = this.$moment(this.currentServerTime).format("YYYY-MM-DD")
@@ -212,6 +233,9 @@
 					this.currentServerTime = next
 				};
 				update();
+				if (this.pendingDataUpdated) {
+					this.snapshotDataUpdatedAt()
+				}
 				if (timer0) {
 					clearInterval(timer0)
 				}
