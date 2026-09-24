@@ -9,7 +9,7 @@
 			<header-board :boardName="boardName" :data-updated-at="dataUpdatedAt"></header-board>
 			<view class="main-content main-content-col">
 				<view class="main-content-top">
-				<view class="left-panel" style="margin-right: 6px;width: 300px;">
+				<view class="left-panel" style="margin-right: 6px;width: 250px;">
 					<view class='chart-icon' style="left: -75%;">
 						<image :src="chartIcon" style="width:100%;height:4px;"></image>
 					</view>
@@ -127,19 +127,21 @@
 						</view>
 						<view class="table-out" style="padding-top: 0;height: calc(100% - 42px);overflow: hidden;display:flex;flex-direction:column;min-height:0;">
 							<view class='table-head'>
-								<view class='table-col' style="flex:1.2">ERP工单号</view>
+								<view class='table-col' style="flex:0.5">序号</view>
+								<view class='table-col' style="flex:1.4">ERP工单号</view>
 								<view class='table-col' style="flex:1.1">产品</view>
 								<view class='table-col' style="flex:0.6">状态</view>
 								<view class='table-col' style="flex:0.9">生产中心</view>
 								<view class='table-col' style="flex:0.9">计划开始</view>
 								<view class='table-col' style="flex:0.9">计划完成</view>
 								<view class='table-col' style="flex:0.9">预计完成</view>
-								<view class='table-col' style="flex:1.4">实际产能 / 理论产能</view>
-								<view class='table-col' style="flex:1.8">良品数 / 报工数 / 总产量</view>
+								<view class='table-col' style="flex:1.4">实际 / 理论产能</view>
+								<view class='table-col' style="flex:1.9">良品数 / 报工数 / 目标量</view>
 							</view>
 							<view class="table-body" v-show="displayList.length>0">
 								<view class="table-row" v-for="(item,index) in displayList" :key="index">
-									<view class="table-col table-col-left" style="flex:1.2">{{item.MfgOrderNo}}</view>
+									<view class="table-col" style="flex:0.5">{{ index + 1 }}</view>
+									<view class="table-col table-col-left" style="flex:1.4">{{item.MfgOrderNo}}</view>
 									<view class="table-col table-col-left" style="flex:1.1;display:block;">{{item.ProductCode}}</view>
 									<view class="table-col" style="flex:0.6">
 										<text class="status-text" :style="{color: item.statusColor}">{{item.statusName}}</text>
@@ -155,7 +157,7 @@
 									<view class="table-col" style="flex:1.4">
 										<view :class="['cell-tag', 'cell-tag-metric', item.perfLevel]">{{item.perfText}}</view>
 									</view>
-									<view class="table-col yield-col" style="flex:1.8;">
+									<view class="table-col yield-col" style="flex:1.9;">
 										<view class="yield-bar-wrap">
 											<view class="yield-bar-bg">
 												<view class="yield-bar-fill" :class="item.qualityLevel"
@@ -506,7 +508,7 @@
 					}
 				})
 			},
-			getChangePercent(val0, val1) { //val0当前值 ，val1本周平均
+			getChangePercent(val0, val1) { //val0今日 ，val1本月平均
 				let p = val1 == 0 ? 0 : parseFloat(((val0 - val1) / val1 * 100).toFixed(2))
 				return p
 			},
@@ -522,7 +524,7 @@
 				if (value === undefined || value === null || value === '') {
 					return null
 				}
-				let n = Number(value) * 100
+				let n = Number(value)
 				if (isNaN(n)) {
 					return null
 				}
@@ -571,7 +573,7 @@
 				}
 				return this.$moment(dimDay).format('YYYY-MM-DD')
 			},
-			// cur=当天；avg=本月；trendChange=本月相对上月环比
+			// cur=当天；avg=本月；trendChange=今日相对本月平均
 			applyKpiTrend(field, cur, avg, trendChange, lowerBetter = false) {
 				this.$set(this.KpiObj, field, cur)
 				this.$set(this.KpiObj, field + 'Avg', avg)
@@ -622,7 +624,7 @@
 					EndDate: endDate + ' 23:59:59'
 				})))
 			},
-			// 左侧：当天值 + 本月平均；箭头=本月 vs 上月
+			// 左侧：当天值 + 本月平均；箭头=今日 vs 本月平均
 			loadLeftKpi(field, code, areaIds, isPercent, lowerBetter = false) {
 				if (!code) {
 					this.applyKpiTrend(field, 0, 0, 0, lowerBetter)
@@ -630,19 +632,15 @@
 				}
 				const today = this.$moment().format('YYYY-MM-DD')
 				const monthStart = this.$moment().startOf('month').format('YYYY-MM-DD')
-				const lastMonthStart = this.$moment().add(-1, 'month').startOf('month').format('YYYY-MM-DD')
-				const lastMonthEnd = this.$moment().add(-1, 'month').endOf('month').format('YYYY-MM-DD')
 				const pick = (list) => isPercent ? this.pickCubePercent(list, field !== 'Ope') : this.pickCubeRaw(list)
 
 				return Promise.all([
 					this.queryCubeAreas(code, 40, areaIds, today, today), // Day 当天
-					this.queryCubeAreas(code, 20, areaIds, monthStart, today), // Month 本月
-					this.queryCubeAreas(code, 20, areaIds, lastMonthStart, lastMonthEnd) // Month 上月
-				]).then(([dayLists, monthLists, lastMonthLists]) => {
+					this.queryCubeAreas(code, 20, areaIds, monthStart, today) // Month 本月
+				]).then(([dayLists, monthLists]) => {
 					const dayVal = this.avgNums(dayLists.map(pick))
 					const monthVal = this.avgNums(monthLists.map(pick))
-					const lastMonthVal = this.avgNums(lastMonthLists.map(pick))
-					const momChange = this.getChangePercent(monthVal, lastMonthVal)
+					const momChange = this.getChangePercent(dayVal, monthVal)
 					this.applyKpiTrend(field, dayVal, monthVal, momChange, lowerBetter)
 				})
 			},
@@ -713,17 +711,40 @@
 				if (!this.charts[chartKey]) {
 					return
 				}
+				const gap = this.buildTrendGapSeries(dataY)
 				this.charts[chartKey].setOption({
 					animation: false,
 					xAxis: {
 						data: dataX
 					},
 					series: [{
-						data: dataY
-					}]
+							data: gap.solid
+						},
+						{
+							data: gap.dashed
+						}
+					]
 				}, {
 					lazyUpdate: true
 				})
+			},
+			buildTrendGapSeries(arrY) {
+				const solid = (arrY || []).map(v => (v > 0 ? v : null))
+				const dashed = (arrY || []).map(() => null)
+				let prevIdx = -1
+				for (let i = 0; i < (arrY || []).length; i++) {
+					if (arrY[i] > 0) {
+						if (prevIdx >= 0 && i - prevIdx > 1) {
+							dashed[prevIdx] = arrY[prevIdx]
+							dashed[i] = arrY[i]
+						}
+						prevIdx = i
+					}
+				}
+				return {
+					solid,
+					dashed
+				}
 			},
 			getTrend30() {
 				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : (this.AreaId ? [this.AreaId] : [])
@@ -733,7 +754,7 @@
 				if (!this._pollPeriod || !this._pollPeriod.begin()) {
 					return
 				}
-				const start = this.$moment().add(-29, 'days').format('YYYY-MM-DD')
+				const start = this.$moment().add(-6, 'days').format('YYYY-MM-DD')
 				const end = this.$moment().format('YYYY-MM-DD')
 				const dataX = this.$getDaysBetween(start, end).map(d => this.$moment(d).format('MM/DD'))
 				const map = this.kpiCodeMap || {}
@@ -956,7 +977,7 @@
 					.CpltBadQty || 0)))
 				const planQty = Number(item.Qty || 0)
 				this.$set(item, 'ReportQty', reportQty)
-				// 进度条文案：良品 / 报工 / 总产量；颜色：良品/报工；宽度：报工/总产量
+				// 进度条文案：良品 / 报工 / 目标量；颜色：良品/报工；宽度：报工/目标量
 				this.$set(item, 'yieldText', this.$safeFormatNumber(goodQty, 0) + ' / ' + this.$safeFormatNumber(
 					reportQty, 0) + ' / ' + this.$safeFormatNumber(planQty, 0))
 				this.$set(item, 'qualityLevel', this.getRatioLevel(goodQty, reportQty))
@@ -1075,7 +1096,7 @@
 			},
 
 			initAllCharts() {
-				let start = moment().add(-29, 'days').format("YYYY-MM-DD")
+				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
 				let end = moment().format("YYYY-MM-DD")
 				let dateArr = this.$getDaysBetween(start, end)
 				let arrX = []
@@ -1093,8 +1114,7 @@
 				if (!chartNode || !chartNode.init) {
 					return
 				}
-				const topColor = lineColor.replace(', 1)', ', 0.35)')
-				const bottomColor = lineColor.replace(', 1)', ', 0)')
+				const emptyY = (arrX || []).map(() => null)
 				const option = {
 					grid: this.getCommonGrid(),
 					animation: false,
@@ -1117,25 +1137,41 @@
 						},
 					},
 					series: [{
-						data: [],
-						type: 'line',
-						smooth: true,
-						symbol: 'none',
-						itemStyle: {
-							color: lineColor
+							name: '趋势',
+							data: emptyY,
+							type: 'line',
+							smooth: false,
+							connectNulls: false,
+							symbol: 'circle',
+							symbolSize: 6,
+							itemStyle: {
+								color: lineColor
+							},
+							lineStyle: {
+								color: lineColor,
+								width: 2,
+								type: 'solid'
+							}
 						},
-						areaStyle: {
-							color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-									offset: 0,
-									color: topColor
-								},
-								{
-									offset: 1,
-									color: bottomColor
-								}
-							])
-						},
-					}]
+						{
+							name: '断点连接',
+							data: emptyY,
+							type: 'line',
+							smooth: false,
+							connectNulls: true,
+							symbol: 'none',
+							itemStyle: {
+								color: lineColor
+							},
+							lineStyle: {
+								color: lineColor,
+								width: 2,
+								type: 'dashed'
+							},
+							silent: true,
+							z: 1
+						}
+					]
 				}
 				if (this.charts[chartKey] && this.charts[chartKey].setOption) {
 					this.charts[chartKey].setOption(option, {

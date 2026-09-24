@@ -89,9 +89,10 @@
 					</view>
 					<view class="table-out" style="padding-top: 0; overflow: hidden;">
 						<view class='table-head'>
+							<view class='table-col' style="flex:0.5">序号</view>
 							<view class='table-col' style="flex:1.5">ERP工单号</view>
 							<view class='table-col' style="flex:1.7">产品</view>
-							<view class='table-col' style="flex:0.5">状态</view>
+							<view class='table-col' style="flex:0.8">状态</view>
 							<view class='table-col' style="flex:0.9">部门</view>
 							<view class='table-col' style="flex:1">生产中心</view>
 							<view class='table-col' style="flex:1.2">预计开始</view>
@@ -103,9 +104,10 @@
 						</view>
 						<view class="table-body" v-show="displayList.length>0">
 							<view class="table-row" v-for="item,index in displayList" :key="index">
+								<view class="table-col" style="flex:0.5">{{ index + 1 }}</view>
 								<view class="table-col" style="flex:1.5">{{item.MfgOrderNo}}</view>
 								<view class="table-col table-col-left" style="flex:1.7;display: block;">{{item.ProductCode}}</view>
-								<view class="table-col" style="flex:0.5">
+								<view class="table-col" style="flex:0.8">
 									<text class="status-text" :style="{color: item.statusColor}">{{item.statusName}}</text>
 								</view>
 								<view class="table-col table-col-left" style="flex:0.9;display: block;">{{item.DeptName}}</view>
@@ -595,7 +597,7 @@
 				}
 			},
 			initTrendCharts() {
-				const start = this.$moment().add(-29, 'days').format('YYYY-MM-DD')
+				const start = this.$moment().add(-6, 'days').format('YYYY-MM-DD')
 				const end = this.$moment().format('YYYY-MM-DD')
 				const arrX = this.$getDaysBetween(start, end).map(d => this.$moment(d).format('MM/DD'))
 				const list = [{
@@ -756,7 +758,7 @@
 				if (value === undefined || value === null || value === '') {
 					return null
 				}
-				let n = Number(value) * 100
+				let n = Number(value)
 				if (isNaN(n)) {
 					return null
 				}
@@ -899,7 +901,7 @@
 				if (!this._pollPeriod || !this._pollPeriod.begin()) {
 					return
 				}
-				const start = this.$moment().add(-29, 'days').format('YYYY-MM-DD')
+				const start = this.$moment().add(-6, 'days').format('YYYY-MM-DD')
 				const end = this.$moment().format('YYYY-MM-DD')
 				const map = this.kpiCodeMap || {}
 				const dataX = this.$getDaysBetween(start, end).map(d => this.$moment(d).format('MM/DD'))

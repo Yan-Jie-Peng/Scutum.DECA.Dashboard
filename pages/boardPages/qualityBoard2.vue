@@ -13,7 +13,7 @@
 						<view class="left-panel" style="width: 40%;">
 
 							<view class="chart-header"><text class="title"><i
-										class="scutumfont scutum-zhuzhuangtu"></i>TOP5缺陷柏拉图</text></view>
+										class="scutumfont scutum-zhuzhuangtu"></i>近1月TOP缺陷柏拉图</text></view>
 							<view class="chart-content" style="padding-bottom: 0;">
 								<l-echart ref="qualityChart"></l-echart>
 							</view>
@@ -23,20 +23,15 @@
 									<view class='table-col' style="flex:1;white-space: nowrap;">Qty of defect</view>
 									<view class='table-col' style="flex:1">Individual</view>
 									<view class='table-col' style="flex:1">Cumulated</view>
-									<view class='table-col' style="flex:1">Actual</view>
 								</view>
 								<view class="table-body">
 									<view class="table-row" v-for="(item,index) in topList" :key='index'>
 										<view class="table-col" style="flex:2;font-size: 15px;line-height: 16px;">
-											<view>{{item.name}}</view>
-											<view>{{item.ProductSpc}}</view>
+											{{item.name}}
 										</view>
 										<view class="table-col table-col-value" style="flex:1">{{item.num}}</view>
 										<view class="table-col table-col-value" style="flex:1">{{item.percent2}}%</view>
 										<view class='table-col table-col-value' style="flex:1">{{item.percent1}}%</view>
-										<view class="table-col table-col-value" style="flex:1">
-											{{getActualNum(item.num)}}%
-										</view>
 									</view>
 
 									<view class="table-row table-head" style="font-weight: normal;">
@@ -44,14 +39,12 @@
 										<view class="table-col" style="flex:1">{{TotalNum}}</view>
 										<view class="table-col" style="flex:1"></view>
 										<view class='table-col' style="flex:1"></view>
-										<view class="table-col" style="flex:1"></view>
 									</view>
 									<view class="table-row table-head" style="font-weight: normal;">
 										<view class="table-col" style="flex:2;font-size:16px">TOTAL(ALL)</view>
-										<view class="table-col table-col-value" style="flex:1">{{TotalNum}}</view>
+										<view class="table-col table-col-value" style="flex:1">{{TotalAllNum}}</view>
 										<view class="table-col" style="flex:1"></view>
 										<view class='table-col' style="flex:1"></view>
-										<view class="table-col" style="flex:1"></view>
 									</view>
 								</view>
 							</view>
@@ -61,9 +54,10 @@
 							<view class="chart-box" style="margin-right: 0;">
 
 								<view class="chart-header"><text class="title"><i
-											class="scutumfont scutum-zhuzhuangtu"></i>TOP1不良趋势</text></view>
-								<view class="chart-content">
+											class="scutumfont scutum-zhuzhuangtu"></i>近1月良品率趋势</text></view>
+								<view class="chart-content chart-content-yield">
 									<l-echart ref="goodRateChart"></l-echart>
+									<view v-show="yieldRateLoading" class="loading-text" style="z-index: 2;">加载中...</view>
 								</view>
 							</view>
 						</view>
@@ -77,7 +71,7 @@
 									<image :src="chartIcon" style="width:100%;height:4px;"></image>
 								</view>
 								<view class="chart-header">
-									<text class="title"> <i class="scutumfont scutum-zhuzhuangtu"></i> 冲压良率趋势</text>
+									<text class="title"> <i class="scutumfont scutum-zhuzhuangtu"></i> 冲压 - IPQC合格率</text>
 
 								</view>
 								<view class="chart-content">
@@ -90,7 +84,7 @@
 									<image :src="chartIcon" style="width:100%;height:4px;"></image>
 								</view>
 								<view class="chart-header">
-									<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>五金加工良率趋势</text>
+									<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>五金 - IPQC合格率</text>
 
 								</view>
 								<view class="chart-content">
@@ -103,7 +97,7 @@
 									<image :src="chartIcon" style="width:100%;height:4px;"></image>
 								</view>
 								<view class="chart-header">
-									<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>注塑良率趋势</text>
+									<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>注塑 - IPQC合格率</text>
 
 								</view>
 
@@ -116,7 +110,7 @@
 									<image :src="chartIcon" style="width:100%;height:4px;"></image>
 								</view>
 								<view class="chart-header">
-									<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>自动化组装良率趋势</text>
+									<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>组装 - IPQC合格率</text>
 
 								</view>
 
@@ -129,7 +123,7 @@
 									<image :src="chartIcon" style="width:100%;height:4px;"></image>
 								</view>
 								<view class="chart-header">
-									<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>手工线良率趋势</text>
+									<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>手工线 - IPQC合格率</text>
 
 								</view>
 
@@ -142,7 +136,7 @@
 									<image :src="chartIcon" style="width:100%;height:4px;"></image>
 								</view>
 								<view class="chart-header">
-									<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>开关良率趋势</text>
+									<text class="title"><i class="scutumfont scutum-zhuzhuangtu"></i>开关 - IPQC合格率</text>
 
 								</view>
 								<view class="chart-content">
@@ -201,9 +195,10 @@
 		name: 'Dashboard',
 		data() {
 			return {
-				ActualNum: 0,
 				topList: [],
-				TotalNum: [],
+				TotalNum: 0,
+				TotalAllNum: 0,
+				yieldRateLoading: true,
 				charts: {},
 				loadingDevice: true,
 				startIndex: 0,
@@ -249,8 +244,19 @@
 				this.reRenderScaleAndCharts();
 			});
 
-			// 监听屏幕尺寸变化
-			uni.onWindowResize(this.reRenderScaleAndCharts);
+			// 监听屏幕尺寸变化（防抖 + 固定 this）
+			this._onWindowResize = () => {
+				clearTimeout(this._resizeTimer)
+				this._resizeTimer = setTimeout(() => {
+					this.reRenderScaleAndCharts()
+				}, 200)
+			}
+			uni.onWindowResize(this._onWindowResize)
+			// #ifdef H5
+			if (typeof window !== 'undefined') {
+				window.addEventListener('resize', this._onWindowResize)
+			}
+			// #endif
 			uni.$on("changeSkin", e => {
 				this.currentSkin = e
 				this.updateSkin()
@@ -259,13 +265,29 @@
 		beforeUnmount() {
 			uni.$off('changeSkin')
 			this.stopRolling();
+			this.unbindWindowResize()
 		},
 		beforeDestroy() {
-			uni.offWindowResize(this.reRenderScaleAndCharts);
+			this.unbindWindowResize()
+			uni.offWindowResize(this._onWindowResize);
 			Object.values(this.charts).forEach(chart => chart && chart.dispose());
 			this.stopRolling();
 		},
 		methods: {
+			unbindWindowResize() {
+				clearTimeout(this._resizeTimer)
+				this._resizeTimer = null
+				if (this._onWindowResize) {
+					try {
+						uni.offWindowResize(this._onWindowResize)
+					} catch (e) {}
+					// #ifdef H5
+					if (typeof window !== 'undefined') {
+						window.removeEventListener('resize', this._onWindowResize)
+					}
+					// #endif
+				}
+			},
 			stopRolling() {
 				if (timerOutPut) {
 					clearTimeout(timerOutPut)
@@ -281,145 +303,72 @@
 			},
 			updateSkin() {
 				this.initQualityChart()
-				this.initgoodRateChart()
-				this.charts.output.setOption({
-					yAxis: {
-						axisLabel: {
-							color: this.$store.state.getTextColor,
-						}
-					},
-					xAxis: {
-						axisLabel: {
-							color: this.$store.state.getTextColor
-						}
-					},
-					series: [{
-						itemStyle: {
-							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store
-								.state.barBackLight,
-							borderRadius: 0
-						},
-					}, {
-						label:{
-							color:this.$store.state.getTextColor
-						},
-					}]
+				if (this._yieldRateChartData) {
+					this.renderYieldRateChart(this._yieldRateChartData.arrX, this._yieldRateChartData.arrY)
+				} else {
+					this.initgoodRateChart()
+				}
+				;['output', 'timeOee', 'performanceOee', 'ZzOee', 'SGOee', 'KGOee'].forEach(key => {
+					const cached = this._ipqcChartData && this._ipqcChartData[key]
+					if (cached) {
+						this.renderIpqcLineChart(cached.arrX, cached.arrY, cached.name)
+					} else {
+						this.applyIpqcChartSkin(key)
+					}
 				})
-				this.charts.timeOee.setOption({
-					yAxis: {
-						axisLabel: {
-							color: this.$store.state.getTextColor,
-						}
-					},
-					xAxis: {
-						axisLabel: {
-							color: this.$store.state.getTextColor
-						}
-					},
-					series: [{
-						itemStyle: {
-							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store
-								.state.barBackLight,
-							borderRadius: 0
-						},
-					}, 
-					{
-						label:{
-							color:this.$store.state.getTextColor
-						},
-					}]
+			},
+			reapplyCachedCharts() {
+				if (this.topList && this.topList.length && this.charts.quality) {
+					this.renderQualityChart(this.topList)
+				}
+				if (this._yieldRateChartData) {
+					this.renderYieldRateChart(this._yieldRateChartData.arrX, this._yieldRateChartData.arrY)
+				}
+				;['output', 'timeOee', 'performanceOee', 'ZzOee', 'SGOee', 'KGOee'].forEach(key => {
+					const cached = this._ipqcChartData && this._ipqcChartData[key]
+					if (cached) {
+						this.renderIpqcLineChart(cached.arrX, cached.arrY, cached.name)
+					} else {
+						this.applyIpqcChartSkin(key)
+					}
 				})
-				this.charts.performanceOee.setOption({
-					yAxis: {
-						axisLabel: {
-							color: this.$store.state.getTextColor,
-						}
-					},
+			},
+			applyIpqcChartSkin(key) {
+				const chart = this.charts[key]
+				if (!chart || !chart.setOption) {
+					return
+				}
+				const textColor = this.$store.state.getTextColor
+				const lineColor = this.currentSkin == 1 ? '#3b82f6' : '#2563eb'
+				chart.setOption({
 					xAxis: {
 						axisLabel: {
-							color: this.$store.state.getTextColor
+							color: textColor
 						}
 					},
-					series: [{
-						itemStyle: {
-							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store
-								.state.barBackLight,
-							borderRadius: 0
-						},
-					},{
-						label:{
-							color:this.$store.state.getTextColor
-						},
-					} ]
-				})
-				this.charts.ZzOee.setOption({
 					yAxis: {
 						axisLabel: {
-							color: this.$store.state.getTextColor,
-						}
-					},
-					xAxis: {
-						axisLabel: {
-							color: this.$store.state.getTextColor
-						}
+							color: textColor
+						},
+						splitLine: this.getSplitLine()
 					},
 					series: [{
-						itemStyle: {
-							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store
-								.state.barBackLight,
-							borderRadius: 0
+							itemStyle: {
+								color: lineColor
+							},
+							lineStyle: {
+								color: lineColor
+							}
 						},
-					},{
-						label:{
-							color:this.$store.state.getTextColor
-						},
-					} ]
-				})
-				this.charts.SGOee.setOption({
-					yAxis: {
-						axisLabel: {
-							color: this.$store.state.getTextColor,
+						{
+							itemStyle: {
+								color: lineColor
+							},
+							lineStyle: {
+								color: lineColor
+							}
 						}
-					},
-					xAxis: {
-						axisLabel: {
-							color: this.$store.state.getTextColor
-						}
-					},
-					series: [{
-						itemStyle: {
-							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store
-								.state.barBackLight,
-							borderRadius: 0
-						},
-					}, {
-						label:{
-							color:this.$store.state.getTextColor
-						},
-					}]
-				})
-				this.charts.KGOee.setOption({
-					yAxis: {
-						axisLabel: {
-							color: this.$store.state.getTextColor,
-						}
-					},
-					xAxis: {
-						axisLabel: {
-							color: this.$store.state.getTextColor
-						}
-					},
-					series: [{
-						itemStyle: {
-							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store
-								.state.barBackLight,
-							borderRadius: 0
-						},
-					}, {
-						label:{
-							color:this.$store.state.getTextColor
-						},
-					}]
+					]
 				})
 			},
 			// 【核心解决：大屏图表变小/错位问题】
@@ -432,13 +381,18 @@
 					if (Object.keys(this.charts).length === 0) {
 						this.initAllCharts();
 					} else {
-						Object.values(this.charts).forEach(chart => chart && chart.resize());
+						this.resizeAllCharts()
+						this.reapplyCachedCharts()
 					}
 
 					// 3. 绘制完毕后，立刻根据实际屏幕宽高拉伸铺满
 					setTimeout(() => {
 						this.handleScale();
 						this.showPage = true
+						// scale 后再用布局尺寸 resize（offsetWidth 不受 transform 影响）
+						setTimeout(() => {
+							this.resizeAllCharts()
+						}, 50)
 					}, 100);
 				}, 100);
 			},
@@ -454,10 +408,6 @@
 				} catch (e) {
 					console.error('获取系统尺寸失败', e);
 				}
-			},
-			getActualNum(num) {
-				let percent = this.ActualNum > 0 ? parseFloat((num / this.ActualNum * 100).toFixed(2)) : 0
-				return percent <= 100 ? percent : 100
 			},
 			//获取两个日期之间所有的日期
 			getDaysBetween(startDate, endDate) {
@@ -487,10 +437,65 @@
 				const ref = this.$refs[refName];
 				return Array.isArray(ref) ? ref[0] : ref;
 			},
+			/** 取布局尺寸（不受父级 CSS transform scale 影响），避免 canvas 被量成缩小后的视觉尺寸 */
+			getChartLayoutSize(refName) {
+				const node = this.getChartRef(refName)
+				if (!node) {
+					return null
+				}
+				let el = node.$el || null
+				if (el && el.querySelector) {
+					el = el.querySelector('.lime-echart') || el
+				}
+				if (!el || !el.offsetWidth) {
+					return null
+				}
+				const width = Math.max(1, Math.floor(el.offsetWidth))
+				const height = Math.max(1, Math.floor(el.offsetHeight))
+				return {
+					width,
+					height
+				}
+			},
+			resizeChartByLayout(refName, chartKey) {
+				const size = this.getChartLayoutSize(refName)
+				const node = this.getChartRef(refName)
+				const chart = chartKey ? this.charts[chartKey] : null
+				if (size && node && typeof node.resize === 'function') {
+					node.resize(size)
+					return
+				}
+				if (size && chart && chart.resize) {
+					chart.resize(size)
+					return
+				}
+				if (chart && chart.resize) {
+					chart.resize()
+				}
+			},
+			resizeAllCharts() {
+				const pairs = [
+					['qualityChart', 'quality'],
+					['goodRateChart', 'goodRate'],
+					['outputChart', 'output'],
+					['timeOeeChart', 'timeOee'],
+					['performanceChart', 'performanceOee'],
+					['ZzChart', 'ZzOee'],
+					['SGChart', 'SGOee'],
+					['KGChart', 'KGOee']
+				]
+				this.$nextTick(() => {
+					pairs.forEach(([refName, key]) => {
+						if (this.charts[key]) {
+							this.resizeChartByLayout(refName, key)
+						}
+					})
+				})
+			},
 			getCommonGrid() {
 				return {
-					top: '15%',
-					left: '1%',
+					top: '12%',
+					left: '2%',
 					right: '2%',
 					bottom: '2%',
 					containLabel: true
@@ -538,9 +543,14 @@
 					code: '35110000',
 					name: '手工线'
 				}, {
-					code: '35110002-1',
-					name: '开关'
+					code: '35110002',
+					name: '开关',
+					altCodes: ['35110002-1']
 				}]
+			},
+			findPeriodArea(list, def) {
+				const codes = [def.code].concat(def.altCodes || [])
+				return (list || []).find(a => codes.indexOf(a.AreaCode) >= 0)
 			},
 			refreshAllAreaPeriodKpi() {
 				const list = this.AreaList || []
@@ -551,102 +561,20 @@
 					return
 				}
 				const done = (ok) => this._pollPeriod.finish(ok, () => this.refreshAllAreaPeriodKpi())
-				const tasks = []
+				const tasks = [this.refreshDefectPareto(), this.refreshYieldRateChart()]
 				this.periodAreaDefs().forEach(def => {
-					const area = list.find(a => a.AreaCode == def.code)
+					const area = this.findPeriodArea(list, def)
 					if (area) {
-						tasks.push(this.fetchAreaPeriodKpi(area.AreaId, def.name))
+						tasks.push(this.fetchIpqcPatrolRate(area.AreaId, def.name))
 					}
 				})
-				if (!tasks.length) {
-					done(true)
-					return
-				}
 				Promise.all(tasks).then(() => {
 					done(true)
 				}).catch(() => {
 					done(false)
 				})
 			},
-			fetchAreaPeriodKpi(AreaId, name) {
-				let start = this.$moment().add(-6, "days").format("YYYY-MM-DD")
-				let end = this.$moment().format("YYYY-MM-DD")
-				return this.$http.post("/api/PerfAnalysis/GetAreaPeriodKpi?beginDateTime=" + start +
-					"&endDateTime=" + end, JSON.stringify([AreaId])).then(res => {
-					if (!this.$isApiSuccess(res)) {
-						return
-					}
-					let result = this.$getApiData(res) || []
-					if (name == "组装") {
-						let todayData = result.find(a => {
-							return a.StatsDate == this.$moment().format("YYYY-MM-DD")
-						})
-						if (todayData) {
-							this.ActualNum = todayData.GoodQty
-						} else {
-							this.ActualNum = 0
-						}
-					}
-					result.forEach(item => {
-						item.AvailabilityRate = item.AvailabilityRate ? item
-							.AvailabilityRate * 100 : 0
-						item.PerformanceRate = item.PerformanceRate ? item
-							.PerformanceRate * 100 : 0
-						item.QualityRate = item.QualityRate ? item.QualityRate * 100 : 0
-						item.Oee = item.Oee ? item.Oee * 100 : 0
-						item.AttainmentRate = item.AttainmentRate ? item.AttainmentRate *
-							100 : 0
-						item.Ope = item.Ope ? item.Ope * 100 : 0
-					})
-					let dataX = this.$getDaysBetween(start, end)
-					let dataX1 = []
-					let dataY_QualityRate = []
-					dataX.forEach(item0 => {
-						dataX1.push(this.$moment(item0).format("MM/DD"))
-						let obj = result.find(a => {
-							return this.$moment(a.StatsDate).format(
-									"YYYY-MM-DD") ==
-								item0
-						})
-						if (obj) {
-							dataY_QualityRate.push(parseFloat((obj.QualityRate)))
-						} else {
-							dataY_QualityRate.push(0)
-						}
-					})
-					this.getOutputData(dataX1, dataY_QualityRate, name)
-				})
-			},
-
-			//产量趋势
-			getOutputData(arrX, arrY, name) {
-				let maxY = 100
-				let maxArr = []
-				arrY.forEach(a => {
-					maxArr.push(maxY)
-				})
-				let symbolY = []
-				arrY.forEach(a => {
-					if (a > 0) {
-						symbolY.push({
-							value: a,
-							symbol: 'rect',
-							symbolSize: [15, 3],
-							symbolOffset: [0, -5],
-							symbolPosition: 'end',
-
-						})
-					} else {
-						symbolY.push({
-							value: a,
-							symbol: 'rect',
-							symbolSize: [15, 3],
-							symbolOffset: [0, -1],
-							symbolPosition: 'end',
-
-						})
-					}
-				})
+			ipqcChartKey(name) {
 				const chartKeyMap = {
 					'冲压': 'output',
 					'五金': 'timeOee',
@@ -655,354 +583,484 @@
 					'手工线': 'SGOee',
 					'开关': 'KGOee'
 				}
-				const chartKey = chartKeyMap[name]
-				const chart = chartKey ? this.charts[chartKey] : null
+				return chartKeyMap[name]
+			},
+			fetchPatrolInspList(areaId, start, end, orderStatus) {
+				const qs = 'areaId=' + encodeURIComponent(areaId) +
+					'&startDate=' + encodeURIComponent(start) +
+					'&endDate=' + encodeURIComponent(end) +
+					'&orderStatus=' + encodeURIComponent(orderStatus)
+				return this.$http.post('/api/QualityMgmt/GetPatrolInspOrderList?' + qs, '{}').then(res => {
+					if (!this.$isApiSuccess(res)) {
+						return []
+					}
+					const raw = this.$getApiData(res)
+					if (Array.isArray(raw)) {
+						return raw
+					}
+					return (raw && (raw.Collection || raw.Items || raw.List)) || []
+				}).catch(() => [])
+			},
+			fetchIpqcPatrolRate(areaId, name) {
+				const start = this.$moment().add(-6, 'days').format('YYYY-MM-DD')
+				const end = this.$moment().format('YYYY-MM-DD')
+				return Promise.all([
+					this.fetchPatrolInspList(areaId, start, end, 110),
+					this.fetchPatrolInspList(areaId, start, end, 200)
+				]).then(([listJudge, listReview]) => {
+					const list = (listJudge || []).concat(listReview || [])
+					const dateArr = this.$getDaysBetween(start, end)
+					const dayMap = {}
+					dateArr.forEach(d => {
+						dayMap[d] = {
+							qty: 0,
+							qualified: 0
+						}
+					})
+					list.forEach(item => {
+						const day = this.$moment(item.InspOrderDate).format('YYYY-MM-DD')
+						if (!dayMap[day]) {
+							return
+						}
+						dayMap[day].qty += Number(item.Qty) || 0
+						dayMap[day].qualified += Number(item.QualifiedQty) || 0
+					})
+					const arrX = []
+					const arrY = []
+					dateArr.forEach(d => {
+						arrX.push(this.$moment(d).format('MM/DD'))
+						const row = dayMap[d]
+						if (!row || row.qty <= 0) {
+							arrY.push(0)
+						} else {
+							arrY.push(parseFloat(((row.qualified / row.qty) * 100).toFixed(2)))
+						}
+					})
+					this.renderIpqcLineChart(arrX, arrY, name)
+				})
+			},
+			buildIpqcGapSeries(arrY) {
+				const solid = (arrY || []).map(v => (v > 0 ? v : null))
+				const dashed = (arrY || []).map(() => null)
+				let prevIdx = -1
+				for (let i = 0; i < arrY.length; i++) {
+					if (arrY[i] > 0) {
+						if (prevIdx >= 0 && i - prevIdx > 1) {
+							dashed[prevIdx] = arrY[prevIdx]
+							dashed[i] = arrY[i]
+						}
+						prevIdx = i
+					}
+				}
+				return {
+					solid,
+					dashed
+				}
+			},
+			renderIpqcLineChart(arrX, arrY, name) {
+				const chartKey = this.ipqcChartKey(name)
+				if (!chartKey) {
+					return
+				}
+				if (!this._ipqcChartData) {
+					this._ipqcChartData = {}
+				}
+				this._ipqcChartData[chartKey] = {
+					arrX,
+					arrY,
+					name
+				}
+				const chart = this.charts[chartKey]
 				if (!chart) {
 					return
 				}
+				const textColor = this.$store.state.getTextColor
+				const lineColor = this.currentSkin == 1 ? '#3b82f6' : '#2563eb'
+				const seriesData = this.buildIpqcGapSeries(arrY)
 				chart.setOption({
 					animation: false,
-					xAxis: {
-						data: arrX,
-					},
-					series: [{
-							data: maxArr
-						},
-						{
-							data: arrY
-						},
-						{
-							data: symbolY,
-						},
-					]
-				}, {
-					lazyUpdate: true
-				})
-			},
-			initgoodRateChart() {
-				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
-				let end = moment().format("YYYY-MM-DD")
-				let dateArr = this.$getDaysBetween(start, end)
-				let arrX = []
-				dateArr.forEach(item => {
-					arrX.push(moment(item).format("MM/DD"))
-
-				})
-				const chartNodeGoodRate = this.getChartRef('goodRateChart');
-				if (!chartNodeGoodRate || !chartNodeGoodRate.init) return;
-
-
-				let options = {
-
-					grid: {
-						top: '2%',
-						left: '1%',
-						right: '2%',
-						bottom: '20%',
-						containLabel: true
-					},
-					legend: {
-						left: "center",
-						bottom: 10,
-						textStyle: {
-							fontSize: 16,
-							color: this.$store.state.getTextColor
-						}
-					},
-					animation: false,
-
-					xAxis: [{
-							type: 'category',
-							axisTick: {
-								alignWithLabel: true
-							},
-							axisLine: {
-								onZero: false,
-								lineStyle: {
-									color: this.$store.state.getTextColor
-								}
-							},
-							axisPointer: {
-								label: {
-									formatter: function(params) {
-										return (
-											'Precipitation  ' +
-											params.value +
-											(params.seriesData.length ? '：' + params.seriesData[0].data :
-												'')
-										);
-									}
-								}
-							},
-							// prettier-ignore
-							data: ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00'],
-							axisLabel: {
-								fontSize: this.$store.state.xAxisLabelSize
-							}
-						},
-						{
-							type: 'category',
-							axisTick: {
-								alignWithLabel: true
-							},
-							axisLine: {
-								onZero: false,
-								lineStyle: {
-									color: this.$store.state.getTextColor
-								}
-							},
-							axisLabel: {
-								fontSize: this.$store.state.xAxisLabelSize
-							},
-							axisPointer: {
-								label: {
-									formatter: function(params) {
-										return (
-											'Precipitation  ' +
-											params.value +
-											(params.seriesData.length ? '：' + params.seriesData[0].data :
-												'')
-										);
-									}
-								}
-							},
-							// prettier-ignore
-							data: ['20:00', '22:00', '00:00', '02:00', '04:00', '06:00', '08:00']
-						},
-					],
-					yAxis: [{
-						type: 'value',
-						splitLine: this.getSplitLine(),
-						axisLabel: {
-							color: this.$store.state.getTextColor,
-							fontSize: this.$store.state.yAxisLabelSize
-						}
-					}],
-					series: [{
-							name: 'Previous Shift',
-							type: 'line',
-							xAxisIndex: 1,
-							smooth: false,
-							itemStyle: {
-								color: 'rgba(255, 198, 24, 1.0)'
-							},
-							emphasis: {
-								focus: 'series'
-							},
-							data: [
-								0, 0, 0, 0, 0, 0, 0
-							]
-						},
-						{
-							name: 'Current Shift',
-							type: 'line',
-							itemStyle: {
-								color: 'rgba(12, 231, 255, 1.0)'
-							},
-							smooth: false,
-							emphasis: {
-								focus: 'series'
-							},
-							data: [
-								233.9, 235.9, 11.1, 231.7, 248.3, 248.3, 248.3
-							]
-						}
-					]
-				}
-				if (this.charts.goodRate) {
-					this.charts.goodRate.setOption(options)
-					return
-				}
-				chartNodeGoodRate.init(echarts, chart => {
-					chart.setOption(options)
-					this.charts.goodRate = chart;
-				})
-
-
-			},
-			initOutputChart(dataX, dataY) {
-				// let dataY1 = [350, 360, 300, 380, 340, 350, 400]
-				let dataY1 = [0, 0, 0, 0, 0, 0, 0]
-				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
-				let end = moment().format("YYYY-MM-DD")
-				let dateArr = this.$getDaysBetween(start, end)
-				let arrX = []
-				dateArr.forEach(item => {
-					arrX.push(moment(item).format("MM/DD"))
-				})
-				dataX = arrX
-				let option = {
 					grid: this.getCommonGrid(),
-					animation: false,
 					xAxis: {
 						type: 'category',
-						data: dataX,
+						data: arrX,
 						axisLabel: {
-							color: this.$store.state.getTextColor,
+							color: textColor,
 							fontSize: this.$store.state.xAxisLabelSize
 						}
 					},
 					yAxis: {
 						type: 'value',
+						min: 0,
+						max: 100,
+						minInterval: 20,
 						axisLabel: {
-							color: this.$store.state.getTextColor,
+							color: textColor,
 							fontSize: this.$store.state.yAxisLabelSize,
 							formatter: '{value}%'
 						},
-						splitLine: false
+						splitLine: this.getSplitLine()
 					},
 					series: [{
-							// data: [800, 800, 800, 800, 800, 800, 800],
-							data: [0, 0, 0, 0, 0, 0, 0],
-							type: 'bar',
-							barWidth: '45%',
-							barGap: '-100%', // 调整柱形间的距离
+							name: 'IPQC合格率',
+							type: 'line',
+							connectNulls: false,
+							smooth: false,
+							symbol: 'circle',
+							symbolSize: 8,
 							itemStyle: {
-								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this.$store.state
-									.barBackLight,
+								color: lineColor
+							},
+							lineStyle: {
+								color: lineColor,
+								width: 2,
+								type: 'solid'
+							},
+							label: {
+								show: true,
+								position: 'top',
+								color: textColor,
+								fontSize: 12,
+								formatter: function(params) {
+									if (params.value == null || params.value <= 0) {
+										return ''
+									}
+									return parseFloat(Number(params.value).toFixed(2))
+								}
+							},
+							data: seriesData.solid
+						},
+						{
+							name: '断点连接',
+							type: 'line',
+							connectNulls: true,
+							smooth: false,
+							symbol: 'none',
+							itemStyle: {
+								color: lineColor
+							},
+							lineStyle: {
+								color: lineColor,
+								width: 2,
+								type: 'dashed'
+							},
+							data: seriesData.dashed,
+							silent: true,
+							z: 1
+						}
+					]
+				}, true)
+				this.$nextTick(() => {
+					const refMap = {
+						output: 'outputChart',
+						timeOee: 'timeOeeChart',
+						performanceOee: 'performanceChart',
+						ZzOee: 'ZzChart',
+						SGOee: 'SGChart',
+						KGOee: 'KGChart'
+					}
+					this.resizeChartByLayout(refMap[chartKey], chartKey)
+				})
+			},
+			buildIpqcLineOption(arrX) {
+				const textColor = this.$store.state.getTextColor
+				const lineColor = this.currentSkin == 1 ? '#3b82f6' : '#2563eb'
+				const emptyY = (arrX || []).map(() => null)
+				return {
+					grid: this.getCommonGrid(),
+					animation: false,
+					xAxis: {
+						type: 'category',
+						data: arrX,
+						axisLabel: {
+							color: textColor,
+							fontSize: this.$store.state.xAxisLabelSize
+						}
+					},
+					yAxis: {
+						type: 'value',
+						min: 0,
+						max: 100,
+						minInterval: 20,
+						axisLabel: {
+							color: textColor,
+							fontSize: this.$store.state.yAxisLabelSize,
+							formatter: '{value}%'
+						},
+						splitLine: this.getSplitLine()
+					},
+					series: [{
+							name: 'IPQC合格率',
+							type: 'line',
+							connectNulls: false,
+							smooth: false,
+							symbol: 'circle',
+							symbolSize: 8,
+							itemStyle: {
+								color: lineColor
+							},
+							lineStyle: {
+								color: lineColor,
+								width: 2,
+								type: 'solid'
+							},
+							label: {
+								show: true,
+								position: 'top',
+								color: textColor,
+								fontSize: 12
+							},
+							data: emptyY
+						},
+						{
+							name: '断点连接',
+							type: 'line',
+							connectNulls: true,
+							smooth: false,
+							symbol: 'none',
+							itemStyle: {
+								color: lineColor
+							},
+							lineStyle: {
+								color: lineColor,
+								width: 2,
+								type: 'dashed'
+							},
+							data: emptyY,
+							silent: true,
+							z: 1
+						}
+					]
+				}
+			},
+			refreshYieldRateChart() {
+				this.yieldRateLoading = true
+				const start = this.$moment().add(-1, 'months').format('YYYY-MM-DD')
+				const end = this.$moment().format('YYYY-MM-DD')
+				const qs = 'startDate=' + encodeURIComponent(start) +
+					'&endDate=' + encodeURIComponent(end) +
+					'&orderStatus=200'
+				return this.$http.post('/api/QualityMgmt/GetFinalInspOrderList?' + qs, '{}').then(res => {
+					if (!this.$isApiSuccess(res)) {
+						this.renderYieldRateChart([], [])
+						return
+					}
+					const raw = this.$getApiData(res)
+					const list = Array.isArray(raw) ? raw : ((raw && (raw.Collection || raw.Items || raw
+						.List)) || [])
+					const dateArr = this.$getDaysBetween(start, end)
+					const dayMap = {}
+					dateArr.forEach(d => {
+						dayMap[d] = {
+							qty: 0,
+							qualified: 0
+						}
+					})
+					list.forEach(item => {
+						const day = this.$moment(item.InspOrderDate).format('YYYY-MM-DD')
+						if (!dayMap[day]) {
+							return
+						}
+						dayMap[day].qty += Number(item.Qty) || 0
+						dayMap[day].qualified += Number(item.QualifiedQty) || 0
+					})
+					const arrX = []
+					const arrY = []
+					dateArr.forEach(d => {
+						arrX.push(this.$moment(d).format('MM/DD'))
+						const row = dayMap[d]
+						if (!row || row.qty <= 0) {
+							arrY.push(0)
+						} else {
+							arrY.push(parseFloat(((row.qualified / row.qty) * 100).toFixed(2)))
+						}
+					})
+					this.renderYieldRateChart(arrX, arrY)
+				}).catch(() => {
+					this.renderYieldRateChart([], [])
+				}).finally(() => {
+					this.yieldRateLoading = false
+					this.$nextTick(() => {
+						this.resizeChartByLayout('goodRateChart', 'goodRate')
+					})
+				})
+			},
+			initgoodRateChart() {
+				this.refreshYieldRateChart()
+			},
+			resizeYieldRateChart() {
+				this.$nextTick(() => {
+					this.resizeChartByLayout('goodRateChart', 'goodRate')
+				})
+			},
+			renderYieldRateChart(arrX, arrY) {
+				arrX = arrX || []
+				arrY = arrY || []
+				this._yieldRateChartData = {
+					arrX,
+					arrY
+				}
+				const chartNodeGoodRate = this.getChartRef('goodRateChart');
+				if (!chartNodeGoodRate || !chartNodeGoodRate.init) return;
+
+				const maxArr = arrX.map(() => 100)
+				const dense = arrX.length > 14
+				const textColor = this.$store.state.getTextColor
+				const options = {
+					animation: false,
+					grid: {
+						top: '10%',
+						left: '2%',
+						right: '2%',
+						bottom: 0,
+						containLabel: true
+					},
+					xAxis: {
+						type: 'category',
+						data: arrX,
+						axisLabel: {
+							color: textColor,
+							fontSize: dense ? 12 : this.$store.state.xAxisLabelSize,
+							rotate: dense ? 40 : 0,
+							interval: dense ? 'auto' : 0,
+							hideOverlap: true
+						},
+						axisLine: {
+							lineStyle: {
+								color: textColor
+							}
+						}
+					},
+					yAxis: {
+						type: 'value',
+						min: 0,
+						max: 100,
+						axisLabel: {
+							color: textColor,
+							fontSize: this.$store.state.yAxisLabelSize,
+							formatter: '{value}%'
+						},
+						splitLine: this.getSplitLine()
+					},
+					series: [{
+							data: maxArr,
+							type: 'bar',
+							barWidth: dense ? '45%' : '50%',
+							barGap: '-100%',
+							itemStyle: {
+								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this
+									.$store.state.barBackLight,
 								borderRadius: 0
 							},
 							z: 1
 						},
 						{
-							data: dataY1,
+							name: '良品率',
+							data: arrY,
 							type: 'bar',
-							barWidth: '45%',
-
+							barWidth: dense ? '45%' : '50%',
 							itemStyle: {
 								color: function(params) {
-									let val = params.value;
-									// 根据数值大小返回不同颜色
+									const val = params.value;
 									if (val >= 95) {
 										return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-												offset: 0,
-												color: '#00d400'
-											},
-											{
-												offset: 1,
-												color: '#00ad00'
-											} // 底部颜色（
-										])
+											offset: 0,
+											color: '#00d400'
+										}, {
+											offset: 1,
+											color: '#00ad00'
+										}])
 									} else if (val >= 85) {
 										return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-												offset: 0,
-												color: '#f9ea11'
-											},
-											{
-												offset: 1,
-												color: '#ddd60e'
-											} // 底部颜色（
-										])
-									} else {
-										return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-												offset: 0,
-												color: '#ff4c05'
-											},
-											{
-												offset: 1,
-												color: '#da3a0a'
-											} // 底部颜色（
-										])
+											offset: 0,
+											color: '#f9ea11'
+										}, {
+											offset: 1,
+											color: '#ddd60e'
+										}])
 									}
+									return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+										offset: 0,
+										color: '#ff4c05'
+									}, {
+										offset: 1,
+										color: '#da3a0a'
+									}])
 								},
-								// color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-								// 		offset: 0,
-								// 		color: '#B98BFF'
-								// 	},
-								// 	{
-								// 		offset: 1,
-								// 		color: '#9798FF'
-								// 	} // 底部颜色（
-								// ]),
 								borderRadius: 0
 							},
 							label: {
-								color:this.$store.state.getTextColor,
-								show: true, // 开启数值显示
+								show: true,
 								position: 'top',
-								distance: 8,
+								distance: 6,
+								color: textColor,
+								fontSize: dense ? 11 : 14,
 								formatter: function(params) {
-									// params.value 是当前柱子的原始数值
-									// Number() 确保它是数字类型，toFixed(2) 强制保留两位小数
-									if (params.value > 0) {
-										return parseFloat(Number(params.value).toFixed(2)) 
-										// return doc.$safeFormatNumber(params.value,0)
-									} else {
+									if (!params.value || params.value <= 0) {
 										return ''
 									}
+									return parseFloat(Number(params.value).toFixed(2))
 								}
 							},
 							z: 2
-						},
-						{ //顶部的白色横杠
-							type: 'pictorialBar',
-							symbol: 'rect',
-							symbolSize: [15, 0],
-							symbolOffset: [0, -6],
-							symbolPosition: 'end',
-							data: dataY1,
-							itemStyle: {
-								color: function(params) {
-									let val = params.value;
-									// 根据数值大小返回不同颜色
-									if (val >= 95) {
-										return "#00d400"
-									} else if (val >= 85) {
-										return '#f9ea11'
-									} else {
-										return '#ff4c05'
-									}
-								}
-							},
-						},
+						}
 					]
 				}
-				//冲压良率趋势
-				const chartNodeOutput = this.getChartRef('outputChart');
-				if (!chartNodeOutput || !chartNodeOutput.init) return;
-				chartNodeOutput.init(echarts, chart => {
-					chart.setOption(option);
-					this.charts.output = chart;
-					// this.getOutputData()
-				});
-				//五金加工良率趋势
-				const chartNodeTimeOee = this.getChartRef('timeOeeChart');
-				if (!chartNodeTimeOee || !chartNodeTimeOee.init) return;
-				chartNodeTimeOee.init(echarts, chart => {
-					chart.setOption(option);
-					this.charts.timeOee = chart;
-					// this.getTimeOeeData()
-				});
-				//注塑良率趋势
-				const chartNodePerformance = this.getChartRef('performanceChart');
-				if (!chartNodePerformance || !chartNodePerformance.init) return;
-				chartNodePerformance.init(echarts, chart => {
-					chart.setOption(option);
-					this.charts.performanceOee = chart;
-					// this.getPerformanceOeeData()
-				});
-				//组装良率趋势
-				const chartNodeZz = this.getChartRef('ZzChart');
-				if (!chartNodeZz || !chartNodeZz.init) return;
-				chartNodeZz.init(echarts, chart => {
-					chart.setOption(option);
-					this.charts.ZzOee = chart;
-					// this.getZzOeeData()
-				});
-				//手工线良率趋势
-				const chartNodeSG = this.getChartRef('SGChart');
-				if (!chartNodeSG || !chartNodeSG.init) return;
-				chartNodeSG.init(echarts, chart => {
-					chart.setOption(option);
-					this.charts.SGOee = chart;
-				});
-				//开关良率趋势
-				const chartNodeKG = this.getChartRef('KGChart');
-				if (!chartNodeKG || !chartNodeKG.init) return;
-				chartNodeKG.init(echarts, chart => {
-					chart.setOption(option);
-					this.charts.KGOee = chart;
-				});
+				if (this.charts.goodRate) {
+					this.charts.goodRate.setOption(options, true)
+					this.resizeYieldRateChart()
+					return
+				}
+				chartNodeGoodRate.init(echarts, chart => {
+					chart.setOption(options)
+					this.charts.goodRate = chart;
+					// init 时若父级已 CSS scale，boundingClientRect 会偏小，立刻用布局尺寸纠正
+					this.$nextTick(() => {
+						this.resizeChartByLayout('goodRateChart', 'goodRate')
+						setTimeout(() => {
+							this.resizeChartByLayout('goodRateChart', 'goodRate')
+						}, 80)
+					})
+				})
+			},
+			initOutputChart(dataX, dataY) {
+				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
+				let end = moment().format("YYYY-MM-DD")
+				let dateArr = this.$getDaysBetween(start, end)
+				let arrX = []
+				dateArr.forEach(item => {
+					arrX.push(moment(item).format("MM/DD"))
+				})
+				let option = this.buildIpqcLineOption(arrX)
+				const refs = [
+					['outputChart', 'output', '冲压'],
+					['timeOeeChart', 'timeOee', '五金'],
+					['performanceChart', 'performanceOee', '注塑'],
+					['ZzChart', 'ZzOee', '组装'],
+					['SGChart', 'SGOee', '手工线'],
+					['KGChart', 'KGOee', '开关']
+				]
+				if (!this._ipqcChartData) {
+					this._ipqcChartData = {}
+				}
+				const emptyY = arrX.map(() => 0)
+				refs.forEach(([refName, key, name]) => {
+					if (!this._ipqcChartData[key]) {
+						this._ipqcChartData[key] = {
+							arrX,
+							arrY: emptyY.slice(),
+							name
+						}
+					}
+					const node = this.getChartRef(refName)
+					if (!node || !node.init) return
+					node.init(echarts, chart => {
+						chart.setOption(option)
+						this.charts[key] = chart
+						this.$nextTick(() => {
+							this.resizeChartByLayout(refName, key)
+						})
+					})
+				})
 			},
 			// //冲压良率趋势
 			// getOutputData() {
@@ -1334,31 +1392,77 @@
 				// 	}
 				// })
 			},
+			refreshDefectPareto() {
+				const start = this.$moment().add(-1, 'months').format('YYYY-MM-DD')
+				const end = this.$moment().format('YYYY-MM-DD')
+				const sortFilter = {
+					sortConditions: [{
+						FieldName: 'InspOrderDate',
+						Operator: 'DESC'
+					}],
+					pageCondition: {
+						PageIndex: 1,
+						PageSize: 9999
+					},
+					filterConditions: [{
+						FieldName: 'InspOrderDate',
+						FieldValues: [start],
+						Operator: 'IsGreaterThanOrEqaulTo'
+					}, {
+						FieldName: 'InspOrderDate',
+						FieldValues: [this.$moment(end).add(1, 'day').format('YYYY-MM-DD')],
+						Operator: 'IsLessThan'
+					}, {
+						FieldName: 'InspType',
+						FieldValues: [1300],
+						Operator: 'Equals'
+					}]
+				}
+				return this.$http.post('/api/QualityMgmt/GetInspOrderDefectDetails', JSON.stringify(
+					sortFilter)).then(res => {
+					if (!this.$isApiSuccess(res)) {
+						this.TotalAllNum = 0
+						this.renderQualityChart([])
+						return
+					}
+					const raw = this.$getApiData(res)
+					let collection = []
+					if (Array.isArray(raw)) {
+						collection = raw
+					} else if (raw) {
+						collection = raw.Collection || raw.Items || raw.List || []
+					}
+					const map = new Map()
+					collection.forEach(item => {
+						const name = item.DefectName || item.DefectCode || String(item
+							.DefectId != null ? item.DefectId : '-')
+						const key = item.DefectId != null ? item.DefectId : (item.DefectCode ||
+							name)
+						const qty = Number(item.Quantity != null ? item.Quantity : item.Qty) || 0
+						if (!map.has(key)) {
+							map.set(key, {
+								name,
+								num: 0
+							})
+						}
+						map.get(key).num += qty
+					})
+					const list = Array.from(map.values()).sort((a, b) => b.num - a.num)
+					const totalAll = list.reduce((s, i) => s + i.num, 0)
+					const data0 = list.slice(0, 5)
+					this.TotalAllNum = totalAll
+					this.renderQualityChart(data0)
+				}).catch(() => {
+					this.TotalAllNum = 0
+					this.renderQualityChart([])
+				})
+			},
 			initQualityChart() {
-				const chartNode = this.getChartRef('qualityChart');
-				if (!chartNode || !chartNode.init) return;
+				this.refreshDefectPareto()
+			},
+			renderQualityChart(data0) {
+				data0 = data0 || []
 				let maxY = 0
-				let data0 = [{
-					name: "端子脚卡料",
-					ProductSpc: "ODFBS10-6YE",
-					num: 24
-				}, {
-					name: "本体划伤",
-					ProductSpc: "ODFBS10-6BU",
-					num: 22
-				}, {
-					name: "压螺丝故障",
-					ProductSpc: "BS01-A20K13R-A00",
-					num: 18
-				}, {
-					name: "夹片打坏",
-					ProductSpc: "BS01-A20K12R",
-					num: 15
-				}, {
-					name: "螺丝卡料",
-					ProductSpc: "BS01-20LM18-B00",
-					num: 10
-				}]
 				let dataX = []
 				let dataY1 = []
 				let dataY2 = []
@@ -1379,20 +1483,27 @@
 				})
 				this.TotalNum = total
 				data0.forEach((item, index) => {
-					let percent = total == 0 ? 0 : parseFloat(((dataPercent[index] / total) * 100).toFixed(0))
-					let percent1 = total == 0 ? 0 : parseFloat(((dataPercent[index] / total) * 100).toFixed(2))
+					let percent = total == 0 ? 0 : parseFloat(((dataPercent[index] / total) * 100)
+						.toFixed(0))
+					let percent1 = total == 0 ? 0 : parseFloat(((dataPercent[index] / total) * 100)
+						.toFixed(2))
 					let percent2 = total == 0 ? 0 : parseFloat(((item.num / total) * 100).toFixed(2))
 					this.$set(item, 'percent1', percent1)
 					this.$set(item, 'percent2', percent2)
 					dataY2.push(percent)
 				})
 				this.topList = data0
+				if (maxY <= 0) {
+					maxY = 1
+				}
+				const chartNode = this.getChartRef('qualityChart');
+				if (!chartNode || !chartNode.init) return;
 				let options = {
 					animation: false,
 					grid: {
-						top: '20%',
-						left: '5%',
-						right: '12%',
+						top: '18%',
+						left: '3%',
+						right: '4%',
 						bottom: '2%',
 						containLabel: true
 					},
@@ -1400,23 +1511,21 @@
 						type: 'category',
 						axisLabel: {
 							color: this.$store.state.getTextColor,
-							margin: 20,
+							margin: 12,
 							fontSize: this.$store.state.xAxisLabelSize,
-							rotate: 15, // 设置标签旋转45度
-							formatter: function(value, index) {
-								// 将原文本按照 '-' 拆分，然后用 '\n' 重新拼接
-								return value +'\n'+ data0[index].ProductSpc
+							rotate: 15,
+							formatter: function(value) {
+								return value
 							}
 						},
 						data: dataX,
-
 					}],
 					yAxis: [{
-							type: 'value', //百分比，折线图
+							type: 'value',
 							name: '',
 							position: 'right',
 							alignTicks: true,
-							offset: 80,
+							offset: 0,
 							splitLine: false,
 							axisLine: {
 								show: true,
@@ -1431,7 +1540,7 @@
 							}
 						},
 						{
-							type: 'value', //柱状图
+							type: 'value',
 							name: '数量',
 							max: 1.5 * maxY,
 							min: 0,
@@ -1449,11 +1558,9 @@
 								color: this.$store.state.getTextColor,
 								fontSize: this.$store.state.yAxisLabelSize,
 								formatter: function(value) {
-									// 核心逻辑：如果除以 1 没有余数（是整数），就显示；否则不显示
 									return parseInt(value.toFixed(0));
 								}
 							},
-
 						}
 					],
 					series: [{
@@ -1475,7 +1582,7 @@
 						lineStyle: {
 							color: '#0000ff',
 						},
-						data: dataY2 //百分比
+						data: dataY2
 					}, {
 						name: '',
 						type: 'bar',
@@ -1488,34 +1595,40 @@
 						},
 						barWidth: '50%',
 						itemStyle: {
-							borderColor: '#666', // 边框颜色
-							borderWidth: 1, // 边框宽度,
+							borderColor: '#666',
+							borderWidth: 1,
 							color: function(params) {
 								return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
 										offset: 0,
 										color: colorList1[params.dataIndex]
-									}, // 顶部颜色
+									},
 									{
 										offset: 1,
 										color: colorList2[params.dataIndex]
-									} // 底部颜色（
+									}
 								])
 							},
 							borderRadius: [1, 1, 1, 1]
 						},
-						data: dataY1 //数量
+						data: dataY1
 					}, ]
 				}
 				if (this.charts.quality) {
-					this.charts.quality.setOption(options)
+					this.charts.quality.setOption(options, true)
+					this.$nextTick(() => {
+						this.resizeChartByLayout('qualityChart', 'quality')
+					})
 					return
 				}
 				chartNode.init(echarts, chart => {
 					chart.setOption(options)
 					this.charts.quality = chart;
+					this.$nextTick(() => {
+						this.resizeChartByLayout('qualityChart', 'quality')
+					})
 				})
-
 			}
+
 		}
 	};
 </script>
@@ -1669,6 +1782,11 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
+	}
+
+	.chart-content-yield {
+		padding-bottom: 2px !important;
+		padding-top: 4px !important;
 	}
 </style>
 <style lang="less">

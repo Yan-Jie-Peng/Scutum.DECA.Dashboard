@@ -99,6 +99,7 @@
 							<view class="kpi-value" style="margin-top: 50px;height: calc(100% - 50px);display:flex;flex-direction:column;min-height:0;">
 								<view class="table-out">
 									<view class='table-head'>
+										<view class='table-col' style="flex:0.5;">序号</view>
 										<view class='table-col' style="flex:1.2;">ERP工单号</view>
 										<view class='table-col' style="flex:1.2">产品</view>
 										<view class='table-col' style="flex:0.6">状态</view>
@@ -106,11 +107,12 @@
 										<view class='table-col' style="flex:0.9">计划开始</view>
 										<view class='table-col' style="flex:0.9">计划完成</view>
 										<view class='table-col' style="flex:0.9">预计完成</view>
-										<view class='table-col' style="flex:1.3">实际产能 / 理论产能</view>
+										<view class='table-col' style="flex:1.3">实际 / 理论产能</view>
 										<view class='table-col' style="flex:1.8">良品数 / 报工数 / 总产量</view>
 									</view>
 									<view class="table-body" v-show="displayList.length>0">
 										<view class="table-row" v-for="(item,index) in displayList" :key="index">
+											<view class="table-col" style="flex:0.5;">{{ index + 1 }}</view>
 											<view class="table-col table-col-left" style="flex:1.2;display:block;">{{item.MfgOrderNo}}</view>
 											<view class="table-col table-col-left" style="flex:1.2;display:block;">{{item.ProductCode}}</view>
 											<view class="table-col" style="flex:0.6">
@@ -150,12 +152,13 @@
 				</view>
 
 				<view class="left-panel" style="width: 420px;">
-					<view class="kpi-card" style="margin-bottom: 0;flex:1;padding: 0;">
+					<view class="kpi-card" style="margin-bottom: 0;flex:1;padding: 0;min-height:0;overflow:hidden;">
 						<view class="chart-header" style="margin-top: 0;">
-							<text class="title"> <i class="scutumfont scutum-zhuzhuangtu"></i>生产异常TOP</text>
+							<text class="title"> <i class="scutumfont scutum-zhuzhuangtu"></i>TOP5缺陷</text>
 						</view>
-						<view class="chart-content" style="margin-top: 0;padding: 6px;">
+						<view class="chart-content" style="margin-top: 0;padding: 6px;position: relative;flex:1;min-height:0;">
 							<l-echart ref="andonChart"></l-echart>
+							<view v-show="!defectTopHasData" class="no-data-chart">暂无数据</view>
 						</view>
 					</view>
 					<!-- <view class="kpi-card" style="margin-bottom: 0;flex:3;margin-top: 15px;">
@@ -315,6 +318,7 @@
 				// 轮播间隔（毫秒）
 				intervalDevice: 15 * 1000,
 				AlarmList: [],
+				defectTopHasData: false,
 				chartIcon: chartIcon,
 				green0Icon: green0Icon,
 				red0Icon: red0Icon,
@@ -664,12 +668,13 @@
 							this.getAreaPeriodKpi()
 							// this.getDevices()
 							this.getWorkOrders(1)
+							this.refreshDefectTop5()
 						}
 					}
 				})
 			},
 
-			getChangePercent(val0, val1) { //val0本月 ，val1上月
+			getChangePercent(val0, val1) { //val0今日 ，val1本月平均
 				let p = val1 == 0 ? 0 : parseFloat(((val0 - val1) / val1 * 100).toFixed(2))
 				return p
 			},
@@ -685,7 +690,7 @@
 				if (value === undefined || value === null || value === '') {
 					return null
 				}
-				let n = Number(value) * 100
+				let n = Number(value)
 				if (isNaN(n)) {
 					return null
 				}
@@ -734,7 +739,7 @@
 				}
 				return this.$moment(dimDay).format('YYYY-MM-DD')
 			},
-			// cur=当天；avg=本月；trendChange=本月相对上月环比
+			// cur=当天；avg=本月；trendChange=今日相对本月平均
 			applyKpiTrend(field, cur, avg, trendChange, lowerBetter = false) {
 				this.$set(this.KpiObj, field, cur)
 				this.$set(this.KpiObj, field + 'Avg', avg)
@@ -785,7 +790,7 @@
 					EndDate: endDate + ' 23:59:59'
 				})))
 			},
-			// 当天值 + 本月平均；箭头=本月 vs 上月
+			// 当天值 + 本月平均；箭头=今日 vs 本月平均
 			loadLeftKpi(field, code, areaIds, isPercent, lowerBetter = false) {
 				if (!code) {
 					this.applyKpiTrend(field, 0, 0, 0, lowerBetter)
@@ -793,19 +798,15 @@
 				}
 				const today = this.$moment().format('YYYY-MM-DD')
 				const monthStart = this.$moment().startOf('month').format('YYYY-MM-DD')
-				const lastMonthStart = this.$moment().add(-1, 'month').startOf('month').format('YYYY-MM-DD')
-				const lastMonthEnd = this.$moment().add(-1, 'month').endOf('month').format('YYYY-MM-DD')
 				const pick = (list) => isPercent ? this.pickCubePercent(list, field !== 'Ope') : this.pickCubeRaw(list)
 
 				return Promise.all([
 					this.queryCubeAreas(code, 40, areaIds, today, today), // Day 当天
-					this.queryCubeAreas(code, 20, areaIds, monthStart, today), // Month 本月
-					this.queryCubeAreas(code, 20, areaIds, lastMonthStart, lastMonthEnd) // Month 上月
-				]).then(([dayLists, monthLists, lastMonthLists]) => {
+					this.queryCubeAreas(code, 20, areaIds, monthStart, today) // Month 本月
+				]).then(([dayLists, monthLists]) => {
 					const dayVal = this.avgNums(dayLists.map(pick))
 					const monthVal = this.avgNums(monthLists.map(pick))
-					const lastMonthVal = this.avgNums(lastMonthLists.map(pick))
-					const momChange = this.getChangePercent(monthVal, lastMonthVal)
+					const momChange = this.getChangePercent(dayVal, monthVal)
 					this.applyKpiTrend(field, dayVal, monthVal, momChange, lowerBetter)
 				})
 			},
@@ -890,7 +891,7 @@
 					})
 				})
 			},
-			//近30日-曲线图
+			//近7日-曲线图
 			getAreaPeriodKpi() {
 				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : (this.AreaId ? [this.AreaId] : [])
 				if (!areaIds.length) {
@@ -899,7 +900,7 @@
 				if (!this._pollPeriod || !this._pollPeriod.begin()) {
 					return
 				}
-				const start = this.$moment().add(-29, 'days').format('YYYY-MM-DD')
+				const start = this.$moment().add(-6, 'days').format('YYYY-MM-DD')
 				const end = this.$moment().format('YYYY-MM-DD')
 				const map = this.kpiCodeMap || {}
 				const dataX1 = this.$getDaysBetween(start, end).map(d => this.$moment(d).format('MM/DD'))
@@ -1773,42 +1774,14 @@
 				})
 			},
 			initAndonChart() {
-				let color1 = new echarts.graphic.LinearGradient(0, 0, 1, 0, [{
-						offset: 0,
-						color: '#73E5F8'
-					}, // 左颜色
-					{
-						offset: 1,
-						color: '#38B6EE'
-					} // 右颜色
-				])
-				let color2 = new echarts.graphic.LinearGradient(0, 0, 1, 0, [{
-						offset: 0,
-						color: '#57E17C'
-					}, // 左颜色
-					{
-						offset: 1,
-						color: '#16DA70'
-					} // 右颜色
-				])
-				let color3 = new echarts.graphic.LinearGradient(0, 0, 1, 0, [{
-						offset: 0,
-						color: '#FFA0A0'
-					}, // 左颜色
-					{
-						offset: 1,
-						color: '#FF66BA'
-					} // 右颜色
-				])
 				const chartNode = this.getChartRef('andonChart');
 				if (!chartNode || !chartNode.init) return;
 				chartNode.init(echarts, chart => {
 					chart.setOption({
-						// 【调整】压缩安灯呼叫留白
 						grid: {
-							top: '2%',
-							left: '0%',
-							right: '10%',
+							top: '5%',
+							left: '3%',
+							right: '4%',
 							bottom: '2%',
 							containLabel: true
 						},
@@ -1822,7 +1795,7 @@
 						},
 						yAxis: {
 							type: 'category',
-							data: ['设备故障', '物料短缺', '人员操作', '工艺调整', '其他原因'],
+							data: [],
 							axisLine: {
 								show: false
 							},
@@ -1836,9 +1809,9 @@
 						},
 						series: [{
 							type: 'bar',
-							data: [100, 100, 100, 100, 100],
+							data: [],
 							barWidth: '25%',
-							barGap: '-100%', // 调整柱形间的距离
+							barGap: '-100%',
 							itemStyle: {
 								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this
 									.$store.state.barBackLight,
@@ -1849,20 +1822,10 @@
 							}
 						}, {
 							type: 'bar',
-							data: [5, 10, 15, 28, 42],
+							data: [],
 							barWidth: '25%',
 							itemStyle: {
-								color: function(params) {
-									// 5种蓝色由深到浅
-									const colorList = [
-										color1, // 最浅 (对应最后一个数据 5)
-										color1, // 浅色
-										color1, // 中等
-										color2, // 稍浅
-										color3, // 最深 (对应第一个数据 42)
-									];
-									return colorList[params.dataIndex];
-								},
+								color: '#38B6EE',
 								borderRadius: [1, 1, 1, 1]
 							},
 							label: {
@@ -1870,12 +1833,167 @@
 								position: ['100%', -15],
 								offset: [-20, 0],
 								color: this.$store.state.getTextColor,
-								formatter: '{c}%'
+								formatter: '{c}'
 							}
 						}]
 					});
 					this.charts.andon = chart;
+					this.refreshDefectTop5()
 				});
+			},
+			refreshDefectTop5() {
+				const areaIds = Array.isArray(this.AreaId) ? this.AreaId : (this.AreaId ? [this.AreaId] : [])
+				if (!areaIds.length) {
+					return
+				}
+				if (!this.charts.andon) {
+					return
+				}
+				if (!this._pollAlarm || !this._pollAlarm.begin()) {
+					return
+				}
+				const done = (ok) => this._pollAlarm.finish(ok, () => this.refreshDefectTop5())
+				const start = this.$moment().add(-6, 'days').format('YYYY-MM-DD')
+				const end = this.$moment().format('YYYY-MM-DD')
+				const sortFilter = {
+					sortConditions: [{
+						FieldName: 'InspOrderDate',
+						Operator: 'DESC'
+					}],
+					pageCondition: {
+						PageIndex: 1,
+						PageSize: 9999
+					},
+					filterConditions: [{
+						FieldName: 'InspOrderDate',
+						FieldValues: [start],
+						Operator: 'IsGreaterThanOrEqaulTo'
+					}, {
+						FieldName: 'InspOrderDate',
+						FieldValues: [this.$moment(end).add(1, 'day').format('YYYY-MM-DD')],
+						Operator: 'IsLessThan'
+					}, {
+						FieldName: 'InspType',
+						FieldValues: [1300],
+						Operator: 'Equals'
+					}, {
+						FieldName: 'AreaId',
+						FieldValues: areaIds,
+						Operator: 'or'
+					}]
+				}
+				this.$http.post('/api/QualityMgmt/GetInspOrderDefectDetails', JSON.stringify(sortFilter)).then(
+					res => {
+						done(true)
+						if (!this.$isApiSuccess(res)) {
+							this.renderDefectTopChart([])
+							return
+						}
+						const raw = this.$getApiData(res)
+						let collection = []
+						if (Array.isArray(raw)) {
+							collection = raw
+						} else if (raw) {
+							collection = raw.Collection || raw.Items || raw.List || []
+						}
+						const map = new Map()
+						collection.forEach(item => {
+							const name = item.DefectName || item.DefectCode || String(item
+								.DefectId != null ? item.DefectId : '-')
+							const key = item.DefectId != null ? item.DefectId : (item.DefectCode ||
+								name)
+							const qty = Number(item.Quantity != null ? item.Quantity : item.Qty) || 0
+							if (!map.has(key)) {
+								map.set(key, {
+									name,
+									num: 0
+								})
+							}
+							map.get(key).num += qty
+						})
+						const list = Array.from(map.values()).sort((a, b) => b.num - a.num).slice(0, 5)
+						this.renderDefectTopChart(list)
+					}).catch(() => {
+					done(false)
+					this.renderDefectTopChart([])
+				})
+			},
+			renderDefectTopChart(data0) {
+				this.defectTopHasData = !!(data0 && data0.length)
+				if (!this.charts.andon) {
+					return
+				}
+				const list = (data0 || []).slice().reverse()
+				const names = list.map(a => a.name)
+				const vals = list.map(a => a.num)
+				const maxY = vals.length ? Math.max.apply(null, vals) : 0
+				const bg = vals.map(() => maxY || 1)
+				const color1 = new echarts.graphic.LinearGradient(0, 0, 1, 0, [{
+						offset: 0,
+						color: '#73E5F8'
+					},
+					{
+						offset: 1,
+						color: '#38B6EE'
+					}
+				])
+				const color2 = new echarts.graphic.LinearGradient(0, 0, 1, 0, [{
+						offset: 0,
+						color: '#57E17C'
+					},
+					{
+						offset: 1,
+						color: '#16DA70'
+					}
+				])
+				const color3 = new echarts.graphic.LinearGradient(0, 0, 1, 0, [{
+						offset: 0,
+						color: '#FFA0A0'
+					},
+					{
+						offset: 1,
+						color: '#FF66BA'
+					}
+				])
+				const colorList = [color1, color1, color1, color2, color3]
+				this.charts.andon.setOption({
+					animation: false,
+					yAxis: {
+						data: names,
+						axisLabel: {
+							fontSize: this.$store.state.yAxisLabelSize,
+							color: this.$store.state.getTextColor
+						}
+					},
+					series: [{
+						data: bg,
+						itemStyle: {
+							color: this.currentSkin == 1 ? this.$store.state.barBackDark : this
+								.$store.state.barBackLight,
+							borderRadius: [1, 1, 1, 1]
+						}
+					}, {
+						data: vals,
+						itemStyle: {
+							color: function(params) {
+								return colorList[params.dataIndex] || color1
+							},
+							borderRadius: [1, 1, 1, 1]
+						},
+						label: {
+							show: this.defectTopHasData,
+							position: ['100%', -15],
+							offset: [-20, 0],
+							color: this.$store.state.getTextColor,
+							formatter: '{c}'
+						}
+					}]
+				}, {
+					lazyUpdate: true
+				})
+				this.$nextTick(() => {
+					this.charts.andon && this.charts.andon.resize()
+				})
 			},
 
 			fmtShort(dt) {

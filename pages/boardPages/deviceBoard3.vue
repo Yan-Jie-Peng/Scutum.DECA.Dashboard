@@ -868,7 +868,7 @@
 			},
 
 
-			getChangePercent(val0, val1) { //val0本月 ，val1上月
+			getChangePercent(val0, val1) { //val0今日 ，val1本月平均
 				let p = val1 == 0 ? 0 : parseFloat(((val0 - val1) / val1 * 100).toFixed(2))
 				return p
 			},
@@ -908,7 +908,7 @@
 				if (value === undefined || value === null || value === '') {
 					return null
 				}
-				let n = Number(value) * 100
+				let n = Number(value)
 				if (isNaN(n)) {
 					return null
 				}
@@ -951,7 +951,7 @@
 				const sum = vals.reduce((s, v) => s + v, 0)
 				return parseFloat((sum / vals.length).toFixed(2))
 			},
-			// cur=当天；avg=本月；trendChange=本月相对上月环比
+			// cur=当天；avg=本月；trendChange=今日相对本月平均
 			applyKpiTrend(field, cur, avg, trendChange, lowerBetter = false) {
 				this.$set(this.KpiObj, field, cur)
 				this.$set(this.KpiObj, field + 'Avg', avg)
@@ -1002,7 +1002,7 @@
 					EndDate: endDate + ' 23:59:59'
 				})))
 			},
-			// 当天值 + 本月平均；箭头=本月 vs 上月
+			// 当天值 + 本月平均；箭头=今日 vs 本月平均
 			loadLeftKpi(field, code, areaIds, isPercent, lowerBetter = false) {
 				if (!code) {
 					this.applyKpiTrend(field, 0, 0, 0, lowerBetter)
@@ -1010,19 +1010,15 @@
 				}
 				const today = this.$moment().format('YYYY-MM-DD')
 				const monthStart = this.$moment().startOf('month').format('YYYY-MM-DD')
-				const lastMonthStart = this.$moment().add(-1, 'month').startOf('month').format('YYYY-MM-DD')
-				const lastMonthEnd = this.$moment().add(-1, 'month').endOf('month').format('YYYY-MM-DD')
 				const pick = (list) => isPercent ? this.pickCubePercent(list, true) : this.pickCubeRaw(list)
 
 				return Promise.all([
 					this.queryCubeAreas(code, 40, areaIds, today, today), // Day 当天
-					this.queryCubeAreas(code, 20, areaIds, monthStart, today), // Month 本月
-					this.queryCubeAreas(code, 20, areaIds, lastMonthStart, lastMonthEnd) // Month 上月
-				]).then(([dayLists, monthLists, lastMonthLists]) => {
+					this.queryCubeAreas(code, 20, areaIds, monthStart, today) // Month 本月
+				]).then(([dayLists, monthLists]) => {
 					const dayVal = this.avgNums(dayLists.map(pick))
 					const monthVal = this.avgNums(monthLists.map(pick))
-					const lastMonthVal = this.avgNums(lastMonthLists.map(pick))
-					const momChange = this.getChangePercent(monthVal, lastMonthVal)
+					const momChange = this.getChangePercent(dayVal, monthVal)
 					this.applyKpiTrend(field, dayVal, monthVal, momChange, lowerBetter)
 				})
 			},
