@@ -140,7 +140,7 @@
 							</view>
 							<view class="table-body" v-show="displayList.length>0">
 								<view class="table-row" v-for="(item,index) in displayList" :key="index">
-									<view class="table-col" style="flex:0.5">{{ index + 1 }}</view>
+									<view class="table-col" style="flex:0.5">{{ (startIndex + index) % WorkOrderList.length + 1 }}</view>
 									<view class="table-col table-col-left" style="flex:1.4">{{item.MfgOrderNo}}</view>
 									<view class="table-col table-col-left" style="flex:1.1;display:block;">{{item.ProductCode}}</view>
 									<view class="table-col" style="flex:0.6">
@@ -712,38 +712,88 @@
 					return
 				}
 				const gap = this.buildTrendGapSeries(dataY)
+				const opt = this.charts[chartKey].getOption() || {}
+				const base = (opt.series && opt.series[0]) || {}
+				const lineColor = (base.lineStyle && base.lineStyle.color) || (base.itemStyle && base.itemStyle
+					.color) || '#888'
+				const textColor = this.$store.state.getTextColor
+				const solidSeries = {
+					name: base.name || '趋势',
+					type: 'line',
+					smooth: false,
+					connectNulls: false,
+					symbol: 'circle',
+					symbolSize: 6,
+					itemStyle: {
+						color: lineColor
+					},
+					lineStyle: {
+						color: lineColor,
+						width: 2,
+						type: 'solid'
+					},
+					areaStyle: base.areaStyle,
+					label: {
+						show: true,
+						position: 'top',
+						color: textColor,
+						fontSize: 12,
+						formatter: function(params) {
+							if (params.value == null || params.value <= 0) {
+								return ''
+							}
+							return params.value
+						}
+					},
+					data: gap.solid
+				}
+				const dashedSeries = (gap.dashedSegments || []).map(data => ({
+					name: '断点连接',
+					type: 'line',
+					connectNulls: true,
+					smooth: false,
+					symbol: 'none',
+					itemStyle: {
+						color: lineColor
+					},
+					lineStyle: {
+						color: lineColor,
+						width: 2,
+						type: 'dashed'
+					},
+					data,
+					silent: true,
+					z: 1
+				}))
 				this.charts[chartKey].setOption({
 					animation: false,
 					xAxis: {
 						data: dataX
 					},
-					series: [{
-							data: gap.solid
-						},
-						{
-							data: gap.dashed
-						}
-					]
+					series: [solidSeries].concat(dashedSeries)
 				}, {
-					lazyUpdate: true
+					replaceMerge: ['series']
 				})
 			},
 			buildTrendGapSeries(arrY) {
-				const solid = (arrY || []).map(v => (v > 0 ? v : null))
-				const dashed = (arrY || []).map(() => null)
+				const list = arrY || []
+				const solid = list.map(v => (v > 0 ? v : null))
+				const dashedSegments = []
 				let prevIdx = -1
-				for (let i = 0; i < (arrY || []).length; i++) {
-					if (arrY[i] > 0) {
+				for (let i = 0; i < list.length; i++) {
+					if (list[i] > 0) {
 						if (prevIdx >= 0 && i - prevIdx > 1) {
-							dashed[prevIdx] = arrY[prevIdx]
-							dashed[i] = arrY[i]
+							const seg = list.map(() => null)
+							seg[prevIdx] = list[prevIdx]
+							seg[i] = list[i]
+							dashedSegments.push(seg)
 						}
 						prevIdx = i
 					}
 				}
 				return {
 					solid,
-					dashed
+					dashedSegments
 				}
 			},
 			getTrend30() {
@@ -1115,14 +1165,23 @@
 					return
 				}
 				const emptyY = (arrX || []).map(() => null)
+				const topColor = lineColor.replace(', 1)', ', 0.28)')
+				const bottomColor = lineColor.replace(', 1)', ', 0)')
+				const textColor = this.$store.state.getTextColor
 				const option = {
-					grid: this.getCommonGrid(),
+					grid: {
+						top: '10%',
+						left: '1%',
+						right: '2%',
+						bottom: '8%',
+						containLabel: true
+					},
 					animation: false,
 					xAxis: {
 						type: 'category',
 						data: arrX,
 						axisLabel: {
-							color: this.$store.state.getTextColor,
+							color: textColor,
 							fontSize: this.$store.state.xAxisLabelSize,
 						}
 					},
@@ -1131,7 +1190,7 @@
 						splitLine: this.getSplitLine(),
 						name: '',
 						axisLabel: {
-							color: this.$store.state.getTextColor,
+							color: textColor,
 							fontSize: this.$store.state.xAxisLabelSize,
 							formatter: '{value}%'
 						},
@@ -1151,6 +1210,29 @@
 								color: lineColor,
 								width: 2,
 								type: 'solid'
+							},
+							areaStyle: {
+								color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+										offset: 0,
+										color: topColor
+									},
+									{
+										offset: 1,
+										color: bottomColor
+									}
+								])
+							},
+							label: {
+								show: true,
+								position: 'top',
+								color: textColor,
+								fontSize: 12,
+								formatter: function(params) {
+									if (params.value == null || params.value <= 0) {
+										return ''
+									}
+									return params.value
+								}
 							}
 						},
 						{
@@ -2733,6 +2815,10 @@
 		min-height: 0;
 		padding: 15px;
 		box-sizing: border-box;
+	}
+
+	.chart-row-full .chart-content {
+		padding-top: 0;
 	}
 
 	.no-data-chart {

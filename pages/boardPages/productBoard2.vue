@@ -112,7 +112,7 @@
 									</view>
 									<view class="table-body" v-show="displayList.length>0">
 										<view class="table-row" v-for="(item,index) in displayList" :key="index">
-											<view class="table-col" style="flex:0.5;">{{ index + 1 }}</view>
+											<view class="table-col" style="flex:0.5;">{{ (startIndex + index) % WorkOrderList.length + 1 }}</view>
 											<view class="table-col table-col-left" style="flex:1.2;display:block;">{{item.MfgOrderNo}}</view>
 											<view class="table-col table-col-left" style="flex:1.2;display:block;">{{item.ProductCode}}</view>
 											<view class="table-col" style="flex:0.6">
@@ -1098,7 +1098,7 @@
 				option0.yAxis.axisLabel.formatter = '{value}%'
 				option0.series[1].label.formatter= (params=>{
 					if (params.value > 0) {
-						return parseFloat(Number(params.value).toFixed(2))+'%'
+						return parseFloat(Number(params.value).toFixed(2))
 						// return doc.$safeFormatNumber(params.value, 0)
 					} else {
 						return ''
@@ -1168,7 +1168,7 @@
 				option1.yAxis.axisLabel.formatter = '{value}%'
 				option1.series[1].label.formatter= (params=>{
 					if (params.value > 0) {
-						return parseFloat(Number(params.value).toFixed(2))+'%'
+						return parseFloat(Number(params.value).toFixed(2))
 						// return doc.$safeFormatNumber(params.value, 0)
 					} else {
 						return ''
@@ -1239,7 +1239,7 @@
 				option2.yAxis.axisLabel.formatter = '{value}%'
 				option2.series[1].label.formatter= (params=>{
 					if (params.value > 0) {
-						return parseFloat(Number(params.value).toFixed(2))+'%'
+						return parseFloat(Number(params.value).toFixed(2))
 						// return doc.$safeFormatNumber(params.value, 0)
 					} else {
 						return ''

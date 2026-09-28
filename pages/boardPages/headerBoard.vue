@@ -14,21 +14,25 @@
 		</view>
 		<view class='board-name'>{{headName}}</view>
 		<view class="time-display">
-			<view>
-				<text>{{ currentTime0 }}</text>
-				<text style="display: inline-block;margin-left: 5px;width: 96px;">{{currentTime1}}</text>
-				<i class="scutum-qiehuan21 scutumfont" style="font-size: 20px;margin-left: 10px;cursor: pointer;"
-					tabindex="0" @click="changeSkin"></i>
-			</view>
 			<view style="text-align: right;padding-right: 30px;">
-				{{currentTime2}}
+				<text>{{ currentTime0 }}</text>
+				<text style="display: inline-block;margin-left: 2px;width: 90px;">{{currentTime1}}</text>
+				<text style="margin-left: 10px;">{{currentTime2}}</text>
 				<template v-if="currentShiftName">
 					<text style="margin: 0 8px;color: #aaa;">|</text>
 					<text>{{currentShiftName}}</text>
 				</template>
-				<text style="font-size: 14px;color: #999;margin-left: 10px;">{{currentVersion}}</text>
+				<i class="scutum-qiehuan21 scutumfont" style="font-size: 20px;margin-left: 10px;cursor: pointer;"
+					tabindex="0" @click="changeSkin"></i>
 			</view>
-			<view v-if="displayDataUpdatedAt" class="data-updated-at">数据更新 {{ displayDataUpdatedAt }}</view>
+			<view class="data-updated-at header-meta-row">
+				<text v-if="displayDataUpdatedAt">数据更新 {{ displayDataUpdatedAt }}</text>
+				<template v-if="displayDataUpdatedAt && currentVersion">
+					<text class="meta-sep">|</text>
+				</template>
+				<text v-if="currentVersion">{{currentVersion}}</text>
+				<image v-if="hasNewVersion" :src="newImg" class="version-new-img"></image>
+			</view>
 		</view>
 
 	</view>
@@ -37,18 +41,22 @@
 <script>
 	let backImg = require("@/common/images/icon8.png")
 	let logImg = require("@/common/images/JinLian.png")
+	let newImg = require("@/common/images/new.png")
 	let timer0;
+	let timerVersion;
 	export default {
 		data() {
 			return {
 				backImg: backImg,
 				logImg: logImg,
+				newImg: newImg,
 				currentTime0: '',
 				currentTime1: '',
 				currentTime2: "",
 				currentServerTime: "",
 				currentSkin: "", //1 深色 ；2 浅色;默认浅色
 				currentVersion: "",
+				hasNewVersion: false,
 				currentShiftName: "",
 				workShiftList: [],
 				displayDataUpdatedAt: "",
@@ -166,17 +174,67 @@
 			})
 			this.loadWorkShiftList()
 			this.currentSkin = uni.getStorageSync('currentSkin') ? uni.getStorageSync('currentSkin') : 2
-				//#ifdef APP-PLUS
+			//#ifdef APP-PLUS
 			plus.runtime.getProperty(plus.runtime.appid, (wgtinfo) => {
-					let currentVersion=wgtinfo.version
-					this.currentVersion=currentVersion
+				this.currentVersion = wgtinfo.version
 			})
 			// #endif
 			//#ifndef APP-PLUS
-			this.currentVersion=this.$store.state.currentVersion
+			this.currentVersion = this.$store.state.currentVersion
 			// #endif
+			this.startVersionCheck()
+		},
+		beforeDestroy() {
+			if (timer0) {
+				clearInterval(timer0)
+				timer0 = null
+			}
+			if (timerVersion) {
+				clearInterval(timerVersion)
+				timerVersion = null
+			}
 		},
 		methods: {
+			startVersionCheck() {
+				this.checkVersionUpdate()
+				if (timerVersion) {
+					clearInterval(timerVersion)
+				}
+				timerVersion = setInterval(() => {
+					this.checkVersionUpdate()
+				}, 10000)
+			},
+			checkVersionUpdate() {
+				const configIp = uni.getStorageSync("ConfigHttpIP")
+				if (!configIp) {
+					return
+				}
+				const url = configIp + '/Pad/version_TV.json'
+				uni.request({
+					url: url + '?t_=' + Date.now(),
+					method: 'GET',
+					success: (res) => {
+						const data = res && res.data
+						if (!data || typeof data !== 'object') {
+							return
+						}
+						const hotVersion = data.HotVersionNumber
+						//#ifdef APP-PLUS
+						plus.runtime.getProperty(plus.runtime.appid, (wgtinfo) => {
+							this.currentVersion = wgtinfo.version
+							const currentVersionCode = parseInt(String(wgtinfo.version || '').replace(/\./g, ''), 10) || 0
+							this.hasNewVersion = hotVersion > currentVersionCode
+						})
+						// #endif
+						//#ifndef APP-PLUS
+						const localVersion = this.currentVersion || this.$store.state.currentVersion || ''
+						this.currentVersion = localVersion
+						const currentVersionCode = parseInt(String(localVersion).replace(/\./g, ''), 10) || 0
+						this.hasNewVersion = hotVersion > currentVersionCode
+						// #endif
+					}
+				})
+			},
 			loadWorkShiftList() {
 				const sortFilter = {
 					FilterConditions: [],
@@ -277,10 +335,29 @@
 	.data-updated-at {
 		text-align: right;
 		padding-right: 30px;
-		margin-top: 2px;
-		font-size: 12px;
+		margin-top: 6px;
+		font-size: 14px;
 		color: #999;
 		line-height: 1.2;
+	}
+
+	.header-meta-row {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+	}
+
+	.meta-sep {
+		margin: 0 8px;
+		color: #aaa;
+	}
+
+	.version-new-img {
+		width: 28px;
+		height: 28px;
+		margin-left: 6px;
+		vertical-align: middle;
+		display: inline-block;
 	}
 
 	.screen-wrapper-1 .board-name {

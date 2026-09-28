@@ -585,12 +585,12 @@
 				}
 				return chartKeyMap[name]
 			},
-			fetchPatrolInspList(areaId, start, end, orderStatus) {
+			fetchIpqcInspList(apiPath, areaId, start, end, orderStatus) {
 				const qs = 'areaId=' + encodeURIComponent(areaId) +
 					'&startDate=' + encodeURIComponent(start) +
 					'&endDate=' + encodeURIComponent(end) +
 					'&orderStatus=' + encodeURIComponent(orderStatus)
-				return this.$http.post('/api/QualityMgmt/GetPatrolInspOrderList?' + qs, '{}').then(res => {
+				return this.$http.post(apiPath + '?' + qs, '{}').then(res => {
 					if (!this.$isApiSuccess(res)) {
 						return []
 					}
@@ -601,20 +601,47 @@
 					return (raw && (raw.Collection || raw.Items || raw.List)) || []
 				}).catch(() => [])
 			},
+			fetchPatrolInspList(areaId, start, end, orderStatus) {
+				return this.fetchIpqcInspList('/api/QualityMgmt/GetPatrolInspOrderList', areaId, start, end,
+					orderStatus)
+			},
+			fetchFirstArticleInspList(areaId, start, end, orderStatus) {
+				return this.fetchIpqcInspList('/api/QualityMgmt/GetFirstArticleInspOrderList', areaId, start, end,
+					orderStatus)
+			},
+			mergeIpqcInspLists(lists) {
+				const merged = []
+				const seen = new Set()
+				;(lists || []).forEach(arr => {
+					;(arr || []).forEach(row => {
+						const id = row.InspOrderId
+						if (id != null) {
+							if (seen.has(id)) {
+								return
+							}
+							seen.add(id)
+						}
+						merged.push(row)
+					})
+				})
+				return merged
+			},
 			fetchIpqcPatrolRate(areaId, name) {
 				const start = this.$moment().add(-6, 'days').format('YYYY-MM-DD')
 				const end = this.$moment().format('YYYY-MM-DD')
 				return Promise.all([
 					this.fetchPatrolInspList(areaId, start, end, 110),
-					this.fetchPatrolInspList(areaId, start, end, 200)
-				]).then(([listJudge, listReview]) => {
-					const list = (listJudge || []).concat(listReview || [])
+					this.fetchPatrolInspList(areaId, start, end, 200),
+					this.fetchFirstArticleInspList(areaId, start, end, 110),
+					this.fetchFirstArticleInspList(areaId, start, end, 200)
+				]).then((groups) => {
+					const list = this.mergeIpqcInspLists(groups)
 					const dateArr = this.$getDaysBetween(start, end)
 					const dayMap = {}
 					dateArr.forEach(d => {
 						dayMap[d] = {
-							qty: 0,
-							qualified: 0
+							total: 0,
+							pass: 0
 						}
 					})
 					list.forEach(item => {
@@ -622,40 +649,66 @@
 						if (!dayMap[day]) {
 							return
 						}
-						dayMap[day].qty += Number(item.Qty) || 0
-						dayMap[day].qualified += Number(item.QualifiedQty) || 0
+						dayMap[day].total += 1
+						if (Number(item.InspResult) === 1) {
+							dayMap[day].pass += 1
+						}
 					})
 					const arrX = []
 					const arrY = []
 					dateArr.forEach(d => {
 						arrX.push(this.$moment(d).format('MM/DD'))
 						const row = dayMap[d]
-						if (!row || row.qty <= 0) {
+						if (!row || row.total <= 0) {
 							arrY.push(0)
 						} else {
-							arrY.push(parseFloat(((row.qualified / row.qty) * 100).toFixed(2)))
+							arrY.push(parseFloat(((row.pass / row.total) * 100).toFixed(2)))
 						}
 					})
 					this.renderIpqcLineChart(arrX, arrY, name)
 				})
 			},
 			buildIpqcGapSeries(arrY) {
-				const solid = (arrY || []).map(v => (v > 0 ? v : null))
-				const dashed = (arrY || []).map(() => null)
+				const list = arrY || []
+				const solid = list.map(v => (v > 0 ? v : null))
+				// 每个断点间隙单独一段虚线，避免一条 series + connectNulls 串起所有端点
+				const dashedSegments = []
 				let prevIdx = -1
-				for (let i = 0; i < arrY.length; i++) {
-					if (arrY[i] > 0) {
+				for (let i = 0; i < list.length; i++) {
+					if (list[i] > 0) {
 						if (prevIdx >= 0 && i - prevIdx > 1) {
-							dashed[prevIdx] = arrY[prevIdx]
-							dashed[i] = arrY[i]
+							const seg = list.map(() => null)
+							seg[prevIdx] = list[prevIdx]
+							seg[i] = list[i]
+							dashedSegments.push(seg)
 						}
 						prevIdx = i
 					}
 				}
 				return {
 					solid,
-					dashed
+					dashedSegments
 				}
+			},
+			buildIpqcDashedSeriesList(lineColor, dashedSegments) {
+				return (dashedSegments || []).map(data => ({
+					name: '断点连接',
+					type: 'line',
+					connectNulls: true,
+					smooth: false,
+					symbol: 'none',
+					itemStyle: {
+						color: lineColor
+					},
+					lineStyle: {
+						color: lineColor,
+						width: 2,
+						type: 'dashed'
+					},
+					data,
+					silent: true,
+					z: 1
+				}))
 			},
 			renderIpqcLineChart(arrX, arrY, name) {
 				const chartKey = this.ipqcChartKey(name)
@@ -715,6 +768,19 @@
 								width: 2,
 								type: 'solid'
 							},
+							areaStyle: {
+								color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+										offset: 0,
+										color: this.currentSkin == 1 ? 'rgba(59, 130, 246, 0.28)' :
+											'rgba(37, 99, 235, 0.22)'
+									},
+									{
+										offset: 1,
+										color: this.currentSkin == 1 ? 'rgba(59, 130, 246, 0)' :
+											'rgba(37, 99, 235, 0)'
+									}
+								])
+							},
 							label: {
 								show: true,
 								position: 'top',
@@ -729,24 +795,7 @@
 							},
 							data: seriesData.solid
 						},
-						{
-							name: '断点连接',
-							type: 'line',
-							connectNulls: true,
-							smooth: false,
-							symbol: 'none',
-							itemStyle: {
-								color: lineColor
-							},
-							lineStyle: {
-								color: lineColor,
-								width: 2,
-								type: 'dashed'
-							},
-							data: seriesData.dashed,
-							silent: true,
-							z: 1
-						}
+						...this.buildIpqcDashedSeriesList(lineColor, seriesData.dashedSegments)
 					]
 				}, true)
 				this.$nextTick(() => {
@@ -803,6 +852,19 @@
 								width: 2,
 								type: 'solid'
 							},
+							areaStyle: {
+								color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+										offset: 0,
+										color: this.currentSkin == 1 ? 'rgba(59, 130, 246, 0.28)' :
+											'rgba(37, 99, 235, 0.22)'
+									},
+									{
+										offset: 1,
+										color: this.currentSkin == 1 ? 'rgba(59, 130, 246, 0)' :
+											'rgba(37, 99, 235, 0)'
+									}
+								])
+							},
 							label: {
 								show: true,
 								position: 'top',
@@ -810,30 +872,11 @@
 								fontSize: 12
 							},
 							data: emptyY
-						},
-						{
-							name: '断点连接',
-							type: 'line',
-							connectNulls: true,
-							smooth: false,
-							symbol: 'none',
-							itemStyle: {
-								color: lineColor
-							},
-							lineStyle: {
-								color: lineColor,
-								width: 2,
-								type: 'dashed'
-							},
-							data: emptyY,
-							silent: true,
-							z: 1
 						}
 					]
 				}
 			},
 			refreshYieldRateChart() {
-				this.yieldRateLoading = true
 				const start = this.$moment().add(-1, 'months').format('YYYY-MM-DD')
 				const end = this.$moment().format('YYYY-MM-DD')
 				const qs = 'startDate=' + encodeURIComponent(start) +
@@ -847,6 +890,11 @@
 					const raw = this.$getApiData(res)
 					const list = Array.isArray(raw) ? raw : ((raw && (raw.Collection || raw.Items || raw
 						.List)) || [])
+					// 排除冲压、五金车间后再算良品率
+					const excludeCodes = ['35110100', '35110300']
+					const excludeIds = (this.AreaList || [])
+						.filter(a => excludeCodes.indexOf(a.AreaCode) >= 0)
+						.map(a => a.AreaId)
 					const dateArr = this.$getDaysBetween(start, end)
 					const dayMap = {}
 					dateArr.forEach(d => {
@@ -856,6 +904,12 @@
 						}
 					})
 					list.forEach(item => {
+						const areaId = item.AreaId
+						const areaCode = item.AreaCode
+						if ((areaId != null && excludeIds.indexOf(areaId) >= 0) ||
+							(areaCode && excludeCodes.indexOf(areaCode) >= 0)) {
+							return
+						}
 						const day = this.$moment(item.InspOrderDate).format('YYYY-MM-DD')
 						if (!dayMap[day]) {
 							return
@@ -902,13 +956,14 @@
 				const chartNodeGoodRate = this.getChartRef('goodRateChart');
 				if (!chartNodeGoodRate || !chartNodeGoodRate.init) return;
 
-				const maxArr = arrX.map(() => 100)
 				const dense = arrX.length > 14
 				const textColor = this.$store.state.getTextColor
+				const lineColor = this.currentSkin == 1 ? '#34d399' : '#10b981'
+				const seriesData = this.buildIpqcGapSeries(arrY)
 				const options = {
 					animation: false,
 					grid: {
-						top: '10%',
+						top: '12%',
 						left: '2%',
 						right: '2%',
 						bottom: 0,
@@ -942,51 +997,32 @@
 						splitLine: this.getSplitLine()
 					},
 					series: [{
-							data: maxArr,
-							type: 'bar',
-							barWidth: dense ? '45%' : '50%',
-							barGap: '-100%',
-							itemStyle: {
-								color: this.currentSkin == 1 ? this.$store.state.barBackDark : this
-									.$store.state.barBackLight,
-								borderRadius: 0
-							},
-							z: 1
-						},
-						{
 							name: '良品率',
-							data: arrY,
-							type: 'bar',
-							barWidth: dense ? '45%' : '50%',
+							type: 'line',
+							connectNulls: false,
+							smooth: false,
+							symbol: 'circle',
+							symbolSize: 6,
 							itemStyle: {
-								color: function(params) {
-									const val = params.value;
-									if (val >= 95) {
-										return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-											offset: 0,
-											color: '#00d400'
-										}, {
-											offset: 1,
-											color: '#00ad00'
-										}])
-									} else if (val >= 85) {
-										return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-											offset: 0,
-											color: '#f9ea11'
-										}, {
-											offset: 1,
-											color: '#ddd60e'
-										}])
-									}
-									return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+								color: lineColor
+							},
+							lineStyle: {
+								color: lineColor,
+								width: 2,
+								type: 'solid'
+							},
+							areaStyle: {
+								color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
 										offset: 0,
-										color: '#ff4c05'
-									}, {
+										color: this.currentSkin == 1 ? 'rgba(52, 211, 153, 0.32)' :
+											'rgba(16, 185, 129, 0.26)'
+									},
+									{
 										offset: 1,
-										color: '#da3a0a'
-									}])
-								},
-								borderRadius: 0
+										color: this.currentSkin == 1 ? 'rgba(52, 211, 153, 0)' :
+											'rgba(16, 185, 129, 0)'
+									}
+								])
 							},
 							label: {
 								show: true,
@@ -995,14 +1031,16 @@
 								color: textColor,
 								fontSize: dense ? 11 : 14,
 								formatter: function(params) {
-									if (!params.value || params.value <= 0) {
+									if (params.value == null || params.value <= 0) {
 										return ''
 									}
 									return parseFloat(Number(params.value).toFixed(2))
 								}
 							},
+							data: seriesData.solid,
 							z: 2
-						}
+						},
+						...this.buildIpqcDashedSeriesList(lineColor, seriesData.dashedSegments)
 					]
 				}
 				if (this.charts.goodRate) {
@@ -1570,7 +1608,12 @@
 						label: {
 							show: true,
 							fontSize: 19,
-							position: 'top'
+							position: 'top',
+							color: this.currentSkin == 1 ? '#ffffff' : '#000000',
+							textBorderWidth: 0,
+							textBorderColor: 'transparent',
+							textShadowBlur: 0,
+							textShadowColor: 'transparent'
 						},
 						symbol: 'rect',
 						symbolSize: 6,
@@ -1792,6 +1835,10 @@
 <style lang="less">
 	// 深色模式
 	.screen-wrapper-1 {
+		.main-content {
+			padding-top: 12px !important;
+		}
+
 		.list-item {
 			background-color: #47476b;
 		}

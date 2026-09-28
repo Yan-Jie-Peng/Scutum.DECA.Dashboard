@@ -104,7 +104,7 @@
 						</view>
 						<view class="table-body" v-show="displayList.length>0">
 							<view class="table-row" v-for="item,index in displayList" :key="index">
-								<view class="table-col" style="flex:0.5">{{ index + 1 }}</view>
+								<view class="table-col" style="flex:0.5">{{ (startIndex + index) % WorkOrderList.length + 1 }}</view>
 								<view class="table-col" style="flex:1.5">{{item.MfgOrderNo}}</view>
 								<view class="table-col table-col-left" style="flex:1.7;display: block;">{{item.ProductCode}}</view>
 								<view class="table-col" style="flex:0.8">
