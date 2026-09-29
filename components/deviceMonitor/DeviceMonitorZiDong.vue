@@ -285,7 +285,7 @@
 	.device-monitor-zidong .zidong-row {
 		display: flex;
 		align-items: stretch;
-		margin-bottom: 6px;
+		margin-bottom: 10px;
 		flex: 1.1;
 		min-height: 0;
 	}
@@ -296,14 +296,14 @@
 		flex: 1;
 		display: flex;
 		align-items: stretch;
-		gap: 4px;
+		gap: 8px;
 		min-width: 0;
 		min-height: 0;
 	}
 
 	.device-monitor-zidong .zidong-slot {
-		flex: 0 0 calc((100% - 60px) / 16);
-		max-width: calc((100% - 60px) / 16);
+		flex: 0 0 calc((100% - 120px) / 16);
+		max-width: calc((100% - 120px) / 16);
 		min-width: 0;
 		min-height: 0;
 		display: flex;

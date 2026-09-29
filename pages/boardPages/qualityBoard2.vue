@@ -10,14 +10,16 @@
 			<view class="main-content" style="flex: 1;padding: 0 10px;">
 				<view class="right-panel">
 					<view style="height: 60%;display: flex;">
-						<view class="left-panel" style="width: 40%;">
+						<view class="left-panel" style="width: 40%;height: 100%;">
 
 							<view class="chart-header"><text class="title"><i
 										class="scutumfont scutum-zhuzhuangtu"></i>近1月TOP缺陷柏拉图</text></view>
-							<view class="chart-content" style="padding-bottom: 0;">
-								<l-echart ref="qualityChart"></l-echart>
+							<view class="chart-content quality-chart-content">
+								<view class="chart-canvas-wrap" :style="{opacity: chartVisible.quality ? 1 : 0}">
+									<l-echart ref="qualityChart"></l-echart>
+								</view>
 							</view>
-							<view class="table-out" style="padding-top: 0;height: calc(45%);overflow: hidden;">
+							<view class="table-out quality-table-out">
 								<view class='table-head'>
 									<view class='table-col' style="flex:2">Defect Symptom</view>
 									<view class='table-col' style="flex:1;white-space: nowrap;">Qty of defect</view>
@@ -50,13 +52,15 @@
 							</view>
 
 						</view>
-						<view class="right-panel">
-							<view class="chart-box" style="margin-right: 0;">
+						<view class="right-panel" style="height: 100%;">
+							<view class="chart-box" style="margin-right: 0;height: 100%;">
 
 								<view class="chart-header"><text class="title"><i
 											class="scutumfont scutum-zhuzhuangtu"></i>近1月良品率趋势</text></view>
-								<view class="chart-content chart-content-yield">
-									<l-echart ref="goodRateChart"></l-echart>
+								<view class="chart-content chart-content-yield goodrate-chart-content">
+									<view class="chart-canvas-wrap" :style="{opacity: chartVisible.goodRate ? 1 : 0}">
+										<l-echart ref="goodRateChart"></l-echart>
+									</view>
 									<view v-show="yieldRateLoading" class="loading-text" style="z-index: 2;">加载中...</view>
 								</view>
 							</view>
@@ -229,7 +233,11 @@
 				showSubtitle: false,
 				AreaList: [],
 				AreaId: [],
-				dataUpdatedAt: ''
+				dataUpdatedAt: '',
+				chartVisible: {
+					quality: false,
+					goodRate: false
+				}
 			};
 		},
 		computed: {},
@@ -371,13 +379,11 @@
 					]
 				})
 			},
-			// 【核心解决：大屏图表变小/错位问题】
+			// 【核心解决：大屏图表变小/错位问题】（对齐 OverviewBoard3 / productBoard2）
 			reRenderScaleAndCharts() {
-				// 1. 瞬间将画布比例恢复到原始 1920*1080
 				this.scaleStyle = `transform: translate(-50%, -50%) scale(1, 1);`;
 
 				setTimeout(() => {
-					// 2. 此时让图表初始化或重绘，它们会获取到完美的真实分辨率
 					if (Object.keys(this.charts).length === 0) {
 						this.initAllCharts();
 					} else {
@@ -385,14 +391,12 @@
 						this.reapplyCachedCharts()
 					}
 
-					// 3. 绘制完毕后，立刻根据实际屏幕宽高拉伸铺满
 					setTimeout(() => {
 						this.handleScale();
 						this.showPage = true
-						// scale 后再用布局尺寸 resize（offsetWidth 不受 transform 影响）
 						setTimeout(() => {
 							this.resizeAllCharts()
-						}, 50)
+						}, 80)
 					}, 100);
 				}, 100);
 			},
@@ -401,7 +405,6 @@
 					const info = uni.getSystemInfoSync();
 					const ww = info.windowWidth;
 					const wh = info.windowHeight;
-					// 分别计算 X 和 Y 轴的缩放比例（独立拉伸铺满）
 					const scaleX = ww / 1920;
 					const scaleY = wh / 1080;
 					this.scaleStyle = `transform: translate(-50%, -50%) scale(${scaleX}, ${scaleY});`;
@@ -437,41 +440,165 @@
 				const ref = this.$refs[refName];
 				return Array.isArray(ref) ? ref[0] : ref;
 			},
-			/** 取布局尺寸（不受父级 CSS transform scale 影响），避免 canvas 被量成缩小后的视觉尺寸 */
-			getChartLayoutSize(refName) {
-				const node = this.getChartRef(refName)
-				if (!node) {
-					return null
-				}
-				let el = node.$el || null
-				if (el && el.querySelector) {
-					el = el.querySelector('.lime-echart') || el
-				}
-				if (!el || !el.offsetWidth) {
-					return null
-				}
-				const width = Math.max(1, Math.floor(el.offsetWidth))
-				const height = Math.max(1, Math.floor(el.offsetHeight))
-				return {
-					width,
-					height
+			/** 屏幕相对 1920×1080 的缩放（只读系统尺寸，不读 scaleStyle，避免临时 scale=1 干扰） */
+			getScreenScale() {
+				try {
+					const info = uni.getSystemInfoSync()
+					const sx = (info.windowWidth || 1920) / 1920
+					const sy = (info.windowHeight || 1080) / 1080
+					return {
+						sx: sx > 0 ? sx : 1,
+						sy: sy > 0 ? sy : 1
+					}
+				} catch (e) {
+					return {
+						sx: 1,
+						sy: 1
+					}
 				}
 			},
-			resizeChartByLayout(refName, chartKey) {
-				const size = this.getChartLayoutSize(refName)
+			chartContentSelector(refName) {
+				const map = {
+					qualityChart: '.quality-chart-content',
+					goodRateChart: '.goodrate-chart-content',
+					outputChart: '.chart-row > .chart-box:nth-child(1) .chart-content',
+					timeOeeChart: '.chart-row > .chart-box:nth-child(2) .chart-content',
+					performanceChart: '.chart-row > .chart-box:nth-child(3) .chart-content',
+					ZzChart: '.chart-row > .chart-box:nth-child(4) .chart-content',
+					SGChart: '.chart-row > .chart-box:nth-child(5) .chart-content',
+					KGChart: '.chart-row > .chart-box:nth-child(6) .chart-content'
+				}
+				return map[refName] || null
+			},
+			/** 设计稿兜底尺寸（1920×1080 布局坐标） */
+			getDesignFallbackSize(refName) {
+				const map = {
+					qualityChart: {
+						width: 720,
+						height: 280
+					},
+					goodRateChart: {
+						width: 1100,
+						height: 500
+					},
+					outputChart: {
+						width: 300,
+						height: 280
+					},
+					timeOeeChart: {
+						width: 300,
+						height: 280
+					},
+					performanceChart: {
+						width: 300,
+						height: 280
+					},
+					ZzChart: {
+						width: 300,
+						height: 280
+					},
+					SGChart: {
+						width: 300,
+						height: 280
+					},
+					KGChart: {
+						width: 300,
+						height: 280
+					}
+				}
+				return map[refName] || null
+			},
+			/**
+			 * H5 同步量父级布局尺寸（offsetWidth 不受 CSS transform scale 影响）
+			 * App 无 DOM 时返回 null，走设计稿兜底
+			 */
+			getSyncContentSize(refName) {
+				const selector = this.chartContentSelector(refName)
+				if (!selector) {
+					return null
+				}
+				try {
+					// #ifdef H5
+					const root = this.$el
+					const el = root && root.querySelector ? root.querySelector(selector) : null
+					if (el && el.offsetWidth > 40 && el.offsetHeight > 40) {
+						const style = window.getComputedStyle ? window.getComputedStyle(el) : null
+						const padX = style ? (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0) : 30
+						const padY = style ? (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0) : 30
+						return {
+							width: Math.max(1, Math.floor(el.offsetWidth - padX)),
+							height: Math.max(1, Math.floor(el.offsetHeight - padY))
+						}
+					}
+					// #endif
+				} catch (e) {}
+				return null
+			},
+			/** init 前一次性定尺寸：同步量 > 设计稿 */
+			resolveChartSizeSync(refName) {
+				return this.getSyncContentSize(refName) || this.getDesignFallbackSize(refName)
+			},
+			applyChartSize(refName, chartKey, size) {
+				if (!size || !(size.width > 0) || !(size.height > 0)) {
+					return false
+				}
 				const node = this.getChartRef(refName)
 				const chart = chartKey ? this.charts[chartKey] : null
-				if (size && node && typeof node.resize === 'function') {
+				if (node && typeof node.resize === 'function') {
 					node.resize(size)
-					return
-				}
-				if (size && chart && chart.resize) {
-					chart.resize(size)
-					return
+					return true
 				}
 				if (chart && chart.resize) {
-					chart.resize()
+					chart.resize(size)
+					return true
 				}
+				return false
+			},
+			/**
+			 * 顶部图专用：定尺寸 → init → resize → setOption → 再显示，避免中间帧闪烁
+			 */
+			initSizedChart(refName, chartKey, options) {
+				const node = this.getChartRef(refName)
+				if (!node || !node.init) {
+					return
+				}
+				const size = this.resolveChartSizeSync(refName) || {
+					width: 600,
+					height: 300
+				}
+				if (this.chartVisible[chartKey] !== undefined) {
+					this.$set(this.chartVisible, chartKey, false)
+				}
+				node.init(echarts, size, chart => {
+					this.applyChartSize(refName, chartKey, size)
+					chart.setOption(options, true)
+					this.charts[chartKey] = chart
+					this.$nextTick(() => {
+						this.applyChartSize(refName, chartKey, size)
+						if (this.chartVisible[chartKey] !== undefined) {
+							this.$set(this.chartVisible, chartKey, true)
+						}
+					})
+				})
+			},
+			updateSizedChart(refName, chartKey, options) {
+				const chart = this.charts[chartKey]
+				if (!chart) {
+					return false
+				}
+				const size = this.resolveChartSizeSync(refName)
+				chart.setOption(options, true)
+				if (size) {
+					this.applyChartSize(refName, chartKey, size)
+				}
+				if (this.chartVisible[chartKey] !== undefined) {
+					this.$set(this.chartVisible, chartKey, true)
+				}
+				return true
+			},
+			scheduleChartResize(refName, chartKey) {
+				const size = this.resolveChartSizeSync(refName)
+				this.applyChartSize(refName, chartKey, size)
 			},
 			resizeAllCharts() {
 				const pairs = [
@@ -487,7 +614,7 @@
 				this.$nextTick(() => {
 					pairs.forEach(([refName, key]) => {
 						if (this.charts[key]) {
-							this.resizeChartByLayout(refName, key)
+							this.scheduleChartResize(refName, key)
 						}
 					})
 				})
@@ -807,7 +934,7 @@
 						SGOee: 'SGChart',
 						KGOee: 'KGChart'
 					}
-					this.resizeChartByLayout(refMap[chartKey], chartKey)
+					this.scheduleChartResize(refMap[chartKey], chartKey)
 				})
 			},
 			buildIpqcLineOption(arrX) {
@@ -933,18 +1060,14 @@
 					this.renderYieldRateChart([], [])
 				}).finally(() => {
 					this.yieldRateLoading = false
-					this.$nextTick(() => {
-						this.resizeChartByLayout('goodRateChart', 'goodRate')
-					})
+					this.scheduleChartResize('goodRateChart', 'goodRate')
 				})
 			},
 			initgoodRateChart() {
 				this.refreshYieldRateChart()
 			},
 			resizeYieldRateChart() {
-				this.$nextTick(() => {
-					this.resizeChartByLayout('goodRateChart', 'goodRate')
-				})
+				this.scheduleChartResize('goodRateChart', 'goodRate')
 			},
 			renderYieldRateChart(arrX, arrY) {
 				arrX = arrX || []
@@ -1043,22 +1166,10 @@
 						...this.buildIpqcDashedSeriesList(lineColor, seriesData.dashedSegments)
 					]
 				}
-				if (this.charts.goodRate) {
-					this.charts.goodRate.setOption(options, true)
-					this.resizeYieldRateChart()
+				if (this.updateSizedChart('goodRateChart', 'goodRate', options)) {
 					return
 				}
-				chartNodeGoodRate.init(echarts, chart => {
-					chart.setOption(options)
-					this.charts.goodRate = chart;
-					// init 时若父级已 CSS scale，boundingClientRect 会偏小，立刻用布局尺寸纠正
-					this.$nextTick(() => {
-						this.resizeChartByLayout('goodRateChart', 'goodRate')
-						setTimeout(() => {
-							this.resizeChartByLayout('goodRateChart', 'goodRate')
-						}, 80)
-					})
-				})
+				this.initSizedChart('goodRateChart', 'goodRate', options)
 			},
 			initOutputChart(dataX, dataY) {
 				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
@@ -1094,9 +1205,7 @@
 					node.init(echarts, chart => {
 						chart.setOption(option)
 						this.charts[key] = chart
-						this.$nextTick(() => {
-							this.resizeChartByLayout(refName, key)
-						})
+						this.scheduleChartResize(refName, key)
 					})
 				})
 			},
@@ -1656,20 +1765,10 @@
 						data: dataY1
 					}, ]
 				}
-				if (this.charts.quality) {
-					this.charts.quality.setOption(options, true)
-					this.$nextTick(() => {
-						this.resizeChartByLayout('qualityChart', 'quality')
-					})
+				if (this.updateSizedChart('qualityChart', 'quality', options)) {
 					return
 				}
-				chartNode.init(echarts, chart => {
-					chart.setOption(options)
-					this.charts.quality = chart;
-					this.$nextTick(() => {
-						this.resizeChartByLayout('qualityChart', 'quality')
-					})
-				})
+				this.initSizedChart('qualityChart', 'quality', options)
 			}
 
 		}
@@ -1830,6 +1929,47 @@
 	.chart-content-yield {
 		padding-bottom: 2px !important;
 		padding-top: 4px !important;
+	}
+
+	/* flex:1 + height:0 强制占满剩余高度，避免绝对定位子图把父级撑成内容高度 */
+	.quality-chart-content {
+		flex: 1;
+		height: 0;
+		min-height: 0;
+		padding-bottom: 0 !important;
+	}
+
+	.quality-table-out {
+		padding-top: 0;
+		height: 45%;
+		flex-shrink: 0;
+		overflow: hidden;
+	}
+
+	.goodrate-chart-content {
+		flex: 1;
+		height: 0;
+		min-height: 0;
+	}
+
+	.chart-canvas-wrap {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.chart-content ::v-deep .lime-echart {
+		position: absolute !important;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		width: 100% !important;
+		height: 100% !important;
 	}
 </style>
 <style lang="less">

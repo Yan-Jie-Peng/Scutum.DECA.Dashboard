@@ -164,8 +164,8 @@
 		display: grid;
 		/* 第2列为11/10与12/9之间的留白，明显窄于设备列 */
 		grid-template-columns: 1fr 56px 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
-		gap: 6px;
-		margin-bottom: 6px;
+		gap: 10px;
+		margin-bottom: 10px;
 		flex: none;
 		min-height: 0;
 	}

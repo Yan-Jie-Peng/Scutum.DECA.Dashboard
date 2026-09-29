@@ -67,19 +67,20 @@
 		box-sizing: border-box;
 	}
 
-	/* uni-app 组件外层也占满格子，避免电视 WebView 按内容撑高 */
+	/* uni-app 组件外层也占满格子，避免电视 WebView 按内容撑高；margin 4px 保持一行 6 个 */
 	.device-monitor-grid > view,
 	.device-monitor-grid > * {
-		width: 16.666%;
-		height: 25%;
+		width: calc((100% - 48px) / 6);
+		height: calc((100% - 32px) / 4);
 		box-sizing: border-box;
-		padding: 4px 6px;
+		padding: 0;
+		margin: 4px;
 		min-height: 0;
 		overflow: hidden;
 	}
 
 	.device-monitor-default .device-card {
-		margin: 0 !important;
+		margin: 4px !important;
 		min-height: 0 !important;
 		padding: 8px 10px 6px 14px;
 		box-sizing: border-box;
@@ -91,11 +92,13 @@
 	.device-monitor-grid > * .device-card {
 		width: 100% !important;
 		height: 100% !important;
+		margin: 0 !important;
 	}
 
 	.device-monitor-grid > .device-card {
-		width: 16.666% !important;
-		height: 25% !important;
+		width: calc((100% - 48px) / 6) !important;
+		height: calc((100% - 32px) / 4) !important;
+		margin: 4px !important;
 	}
 
 	.device-monitor-default .device-card-body {

@@ -2,8 +2,8 @@
     "name" : "数腾TV",
     "appid" : "__UNI__4D66137",
     "description" : "数腾2看板",
-    "versionName" : "1.2.0921",
-    "versionCode" : 120921,
+    "versionName" : "1.2.0929",
+    "versionCode" : 120929,
     "transformPx" : false,
     /* 5+App特有相关 */
     "app-plus" : {
