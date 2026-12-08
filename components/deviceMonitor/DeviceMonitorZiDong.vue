@@ -36,32 +36,9 @@
 							v-for="(slot, si) in block.slots"
 							:key="block.key + '-' + si"
 							class="zidong-slot"
-							:class="{
-								gap: slot == null,
-								stack: isStack(slot)
-							}"
+							:class="{ gap: slot == null }"
 						>
-							<!-- 叠机：上 _2 / 下 _1 -->
-							<view v-if="isStack(slot)" class="zidong-stack">
-								<view
-									v-for="(sub, subi) in slot"
-									:key="block.key + '-' + si + '-' + sub"
-									class="zidong-stack-item"
-								>
-									<DeviceCard
-										v-if="deviceMap[sub]"
-										:device="deviceMap[sub]"
-										:chongya="true"
-										:zidong="true"
-										:zidong-stack="true"
-									/>
-									<view v-else class="zidong-slot-placeholder">
-										<text>{{ formatApLabel(sub) }}</text>
-									</view>
-								</view>
-							</view>
-							<!-- 单机 -->
-							<template v-else-if="slot != null">
+							<template v-if="slot != null">
 								<DeviceCard
 									v-if="deviceMap[slot]"
 									:device="deviceMap[slot]"
@@ -85,18 +62,18 @@
 	import DeviceCard from './DeviceCard.vue'
 	import deviceMonitorMixin from './deviceMonitorMixin.js'
 
-	// null = 留白；字符串 = 单机 key；数组 = 叠机 [上, 下]
+	// null = 留白；字符串 = 机号（原 _1/_2 叠机已合并为主号）
 	// 统一 16 列，保证每行卡片宽度一致
 	const FLOOR_BLOCKS = [
 		{
 			key: 'A',
-			// 55 对齐 B 行 66；29 对齐 B 行 50_2
+			// 55 对齐 B 行 66；29 对齐 B 行 50
 			slots: [null, null, null, null, null, null, '55', null, null, '29', '11', '19', '20', '08', '10', '01']
 		},
 		{ type: 'aisle' },
 		{
 			key: 'B',
-			// 68 与 C 行 41 同列
+			// 68 与 C 行 41 同列；原叠机合并为单卡
 			slots: [
 				null,
 				null,
@@ -106,14 +83,14 @@
 				'67',
 				'66',
 				null,
-				['37_2', '37_1'],
-				['50_2', '50_1'],
-				['28_2', '28_1'],
-				['23_2', '23_1'],
-				['65_2', '65_1'],
-				['22_2', '22_1'],
-				['33_2', '33_1'],
-				['27_2', '27_1']
+				'37',
+				'50',
+				'28',
+				'23',
+				'65',
+				'22',
+				'33',
+				'27'
 			]
 		},
 		{
@@ -132,7 +109,7 @@
 				'32',
 				'63',
 				'61',
-				['69_2', '69_1'],
+				'69',
 				null,
 				null
 			]
@@ -151,8 +128,8 @@
 				'60',
 				'64',
 				'42',
-				['51_2', '51_1'],
-				['31_2', '31_1'],
+				'51',
+				'31',
 				'43',
 				'44',
 				'09',
@@ -172,9 +149,7 @@
 				return
 			}
 			block.slots.forEach(s => {
-				if (Array.isArray(s)) {
-					s.forEach(sub => keys.push(sub))
-				} else if (s != null) {
+				if (s != null) {
 					keys.push(s)
 				}
 			})
@@ -184,53 +159,75 @@
 
 	const STATION_KEYS = collectStationKeys(FLOOR_BLOCKS)
 
-	/** 布局 key 规范化：8/'8'/'08'/'059' → '08'/'59'；'51_2' → '51_2' */
+	/** 布局 key 规范化：8/'08' → '08'；叠机后缀忽略，'37_1' → '37' */
 	function normalizeSlotKey(slot) {
 		if (slot == null) {
 			return null
 		}
-		const s = String(slot)
-		if (s.indexOf('_') > -1) {
-			const parts = s.split('_')
-			const main = (parts[0].replace(/^0+/, '') || '0').padStart(2, '0')
-			return main + '_' + parts[1]
-		}
+		const s = String(slot).split('_')[0]
 		return (s.replace(/^0+/, '') || '0').padStart(2, '0')
 	}
 
 	/**
-	 * 按 WorkCenterCode 解析机号 key
-	 * AP01 / AP59 / AP22_1 → '01' / '59' / '22_1'
+	 * 解析 AP 机号：AP37 / AP-37_1# / AP22_2 → { full:'37_1'| '37', main:'37' }
 	 */
-	function parseApCodeKey(code) {
-		const text = String(code || '').toUpperCase().trim()
-		const m = text.match(/^AP(\d{1,3}(?:_\d+)?)$/)
+	function parseApParts(raw) {
+		const text = String(raw || '').toUpperCase().trim()
+		if (!text) {
+			return null
+		}
+		const m = text.match(/AP[-_]?(\d{1,3})(?:_(\d+))?/)
 		if (!m) {
 			return null
 		}
-		return normalizeSlotKey(m[1])
+		const main = normalizeSlotKey(m[1])
+		const full = m[2] != null ? main + '_' + m[2] : main
+		return {
+			main,
+			full
+		}
 	}
 
+	function deviceApParts(d) {
+		return (
+			parseApParts(d && (d.WorkCenterCode || d.EqCode)) ||
+			parseApParts(d && d.WorkCenterName)
+		)
+	}
+
+	/** 合并工位：主号优先，其次 _1、_2 */
 	function findDeviceByStation(list, slotKey) {
 		const key = normalizeSlotKey(slotKey)
 		if (!key) {
 			return null
 		}
-		return (
-			list.find(d => {
-				const code = (d && (d.WorkCenterCode || d.EqCode)) || ''
-				return parseApCodeKey(code) === key
-			}) || null
-		)
+		const candidates = (list || [])
+			.map(d => ({
+				d,
+				parts: deviceApParts(d)
+			}))
+			.filter(x => x.parts && x.parts.main === key)
+		if (!candidates.length) {
+			return null
+		}
+		const exact = candidates.find(x => x.parts.full === key)
+		if (exact) {
+			return exact.d
+		}
+		const sub1 = candidates.find(x => x.parts.full === key + '_1')
+		if (sub1) {
+			return sub1.d
+		}
+		const sub2 = candidates.find(x => x.parts.full === key + '_2')
+		if (sub2) {
+			return sub2.d
+		}
+		return candidates[0].d
 	}
 
 	function formatApLabel(slotKey) {
 		const key = normalizeSlotKey(slotKey)
 		return key ? 'AP-' + key + '#' : ''
-	}
-
-	function isStack(slot) {
-		return Array.isArray(slot)
 	}
 
 	export default {
@@ -262,7 +259,6 @@
 			}
 		},
 		methods: {
-			isStack,
 			formatApLabel,
 			normalizeSlotKey
 		}
@@ -286,12 +282,9 @@
 		display: flex;
 		align-items: stretch;
 		margin-bottom: 10px;
-		flex: 1.1;
+		flex: 1;
 		min-height: 0;
 	}
-	.device-monitor-zidong  .zidong-row-A,.device-monitor-zidong  .zidong-row-E{
-		flex: 0.7
-}
 	.device-monitor-zidong .zidong-slots {
 		flex: 1;
 		display: flex;

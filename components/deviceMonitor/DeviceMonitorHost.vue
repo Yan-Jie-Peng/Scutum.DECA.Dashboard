@@ -12,13 +12,15 @@
 	import DeviceMonitorDefault from './DeviceMonitorDefault.vue'
 	import DeviceMonitorChongYa from './DeviceMonitorChongYa.vue'
 	import DeviceMonitorZiDong from './DeviceMonitorZiDong.vue'
+	import DeviceMonitorZhuSu from './DeviceMonitorZhuSu.vue'
 
 	export default {
 		name: 'DeviceMonitorHost',
 		components: {
 			DeviceMonitorDefault,
 			DeviceMonitorChongYa,
-			DeviceMonitorZiDong
+			DeviceMonitorZiDong,
+			DeviceMonitorZhuSu
 		},
 		props: {
 			areaCode: {
@@ -45,6 +47,9 @@
 				}
 				if (this.boardName === 'ZiDongDevice') {
 					return 'DeviceMonitorZiDong'
+				}
+				if (this.boardName === 'ZhuSuDevice') {
+					return 'DeviceMonitorZhuSu'
 				}
 				return 'DeviceMonitorDefault'
 			}

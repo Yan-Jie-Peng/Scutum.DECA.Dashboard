@@ -1,5 +1,5 @@
 <template>
-	<view class="device-card" :class="{ 'device-card--wide': wide, 'device-card--chongya': chongya, 'device-card--zidong': zidong, 'device-card--zidong-stack': zidongStack }" :state="device.EqStatus">
+	<view class="device-card" :class="{ 'device-card--wide': wide, 'device-card--chongya': chongya, 'device-card--zidong': zidong, 'device-card--zidong-stack': zidongStack, 'device-card--zhusu': zhusu }" :state="device.EqStatus">
 		<image class="device-card-bg" :src="img1" mode="aspectFill"></image>
 		<view class="device-card-head">
 			<view class="device-card-code">{{ formatEqCode(device) }}</view>
@@ -23,7 +23,15 @@
 				<view class="detail-item-text1">产品：</view>
 				<view class="detail-item-text2 detail-item-ellipsis">{{ device.ProductCode || '-' }}</view>
 			</view>
-			<view class="detail-item">
+			<!-- 自动机/注塑：产量分两行，避免大数字被截断 -->
+			<view v-if="zidong || zhusu" class="detail-item detail-item--qty-block">
+				<view class="detail-item-text1">产量：</view>
+				<view class="detail-item-text2 detail-item-qty-lines">
+					<view>{{ formatQtyDone(device) }}</view>
+					<view>{{ formatQtyPlan(device) }}</view>
+				</view>
+			</view>
+			<view v-else class="detail-item">
 				<view class="detail-item-text1">产量：</view>
 				<view class="detail-item-text2 detail-item-ellipsis">{{ formatQtyPair(device) }}</view>
 			</view>
@@ -32,63 +40,77 @@
 </template>
 
 <script>
-	const img1 = require('@/common/images/eq1.png')
-	export default {
-		name: 'DeviceCard',
-		props: {
-			device: {
-				type: Object,
-				default: () => ({})
-			},
-			wide: {
-				type: Boolean,
-				default: false
-			},
-			chongya: {
-				type: Boolean,
-				default: false
-			},
-			zidong: {
-				type: Boolean,
-				default: false
-			},
-			zidongStack: {
-				type: Boolean,
-				default: false
-			}
-		},
-		data() {
-			return {
-				img1
-			}
-		},
-		methods: {
-			formatOee(item) {
-				const qty = Number(item.CpltQty || 0)
-				const oee = Number(item.Oee || 0)
-				if (qty == 0) {
-					return 0
-				}
-				return parseFloat((oee * 100).toFixed(2))
-			},
-			getOeeColor(item) {
-				const v = this.formatOee(item)
-				if (v >= 85) return '#07a16e'
-				if (v >= 60) return '#e6be38'
-				return '#ff4b54'
-			},
-			formatEqCode(item) {
-				const code = item.WorkCenterName || item.EqCode || item.WorkCenterCode || '-'
-				if (!code || code === '-') {
-					return '-'
-				}
-				return code
-			},
-			formatQtyPair(item) {
-				return this.$safeFormatNumber(item.CpltQty, 0) + ' / ' + this.$safeFormatNumber(item.Qty, 0)
-			}
-		}
-	}
+const img1 = require('@/common/images/eq1.png')
+export default {
+  name: 'DeviceCard',
+  props: {
+    device: {
+      type: Object,
+      default: () => ({})
+    },
+    wide: {
+      type: Boolean,
+      default: false
+    },
+    chongya: {
+      type: Boolean,
+      default: false
+    },
+    zidong: {
+      type: Boolean,
+      default: false
+    },
+    zidongStack: {
+      type: Boolean,
+      default: false
+    },
+    zhusu: {
+      type: Boolean,
+      default: false
+    }
+  },
+  data() {
+    return {
+      img1
+    }
+  },
+  methods: {
+    formatOee(item) {
+      const qty = Number(item.CpltQty || 0)
+      const oee = Number(item.Oee || 0)
+      if (qty == 0) {
+        return 0
+      }
+      return parseFloat((oee * 100).toFixed(2))
+    },
+    getOeeColor(item) {
+      const v = this.formatOee(item)
+      if (v >= 85) return '#07a16e'
+      if (v >= 60) return '#e6be38'
+      return '#ff4b54'
+    },
+    formatEqCode(item) {
+      let code = item.WorkCenterName || item.EqCode || item.WorkCenterCode || '-'
+      if (!code || code === '-') {
+        return '-'
+      }
+      // 叠机合并后展示主号：AP-37_1# → AP-37#
+      if (this.zidong) {
+        code = String(code).replace(/(_[12])(?=#|\b|$)/i, '')
+      }
+      return code
+    },
+    formatQtyDone(item) {
+      return this.$safeFormatNumber(item.CpltQty, 0)
+    },
+    formatQtyPlan(item) {
+      return this.$safeFormatNumber(item.Qty, 0)
+    },
+    formatQtyPair(item) {
+      return this.formatQtyDone(item) + ' / ' + this.formatQtyPlan(item)
+    }
+  }
+}
 </script>
 
 <style>
@@ -270,16 +292,68 @@
 		min-height: 0;
 	}
 
-	.device-card--zidong .device-card-body .detail-item {
-		line-height: 20px;
-	}
-
-	/* 非叠机 */
-	.device-card--zidong:not(.device-card--zidong-stack) .device-card-head {
+	.device-card--zidong .device-card-head {
 		margin-bottom: 8px;
 	}
 
-	.device-card--zidong:not(.device-card--zidong-stack) .device-card-body .detail-item {
+	.device-card--zidong .device-card-body .detail-item {
+		line-height: 22px;
+	}
+
+	.device-card--zidong .detail-item--qty-block {
+		align-items: flex-start;
+		line-height: 18px;
+	}
+
+	.device-card--zidong .detail-item-qty-lines {
+		display: flex;
+		flex-direction: column;
+		white-space: nowrap;
+		overflow: visible;
+		text-overflow: clip;
+		word-break: normal;
+	}
+
+	/* 注塑：在默认(标题18/正文16/行高28)上略收；标题仍大于正文；状态条 5px */
+	.device-card--zhusu .device-card-code {
+		font-size: 14px;
+	}
+
+	.device-card--zhusu .device-card-oee,
+	.device-card--zhusu .detail-item-text1,
+	.device-card--zhusu .detail-item-text2 {
+		font-size: 14px;
+	}
+
+	.device-card--zhusu {
+		padding-left: 8px;
+	}
+
+	.device-card--zhusu .device-card-head {
+		margin-bottom: 4px;
+	}
+
+	.device-card--zhusu .device-card-body .detail-item,
+	.device-card--zhusu.device-card--chongya .device-card-body .detail-item {
 		line-height: 28px;
+	}
+
+	.device-card--zhusu .detail-item--qty-block {
+		align-items: flex-start;
+		line-height: 16px;
+	}
+
+	.device-card--zhusu .detail-item-qty-lines {
+		display: flex;
+		flex-direction: column;
+		white-space: nowrap;
+		overflow: visible;
+		text-overflow: clip;
+		word-break: normal;
+	}
+
+	.screen-wrapper-2 .device-card.device-card--zhusu:before,
+	.screen-wrapper-1 .device-card.device-card--zhusu:before {
+		width: 5px;
 	}
 </style>

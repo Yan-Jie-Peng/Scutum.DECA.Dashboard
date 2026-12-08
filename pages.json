@@ -86,6 +86,13 @@
 				}
 			}
 		},{
+			"path": "pages/boardPages/OverviewBoard4", //总览概览-新版布局
+			"style": {
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},{
 			"path": "pages/reportForm/home", //首页
 			"style": {
 				// "enablePullDownRefresh": true,

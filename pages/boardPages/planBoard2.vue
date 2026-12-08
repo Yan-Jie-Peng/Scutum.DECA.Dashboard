@@ -312,6 +312,8 @@
 				RunningNum: 0,
 				SuspendNum: 0,
 				dataUpdatedAt: '',
+				todayStr: '',
+				serverNow: '',
 				currentSkin: uni.getStorageSync('currentSkin') ? uni.getStorageSync('currentSkin') : 2, //1 深色 ；2 浅色
 				showSubtitle: false,
 				todayNum1: 0,
@@ -399,6 +401,13 @@
 			touchDataUpdatedAt() {
 				// 仅作刷新信号；展示时刻由 headerBoard 按服务器时间快照
 				this.dataUpdatedAt = Date.now()
+			},
+			ensureServerToday() {
+				return this.$fetchServerNow().then(serverNow => {
+					this.serverNow = serverNow
+					this.todayStr = this.$moment(serverNow).format('YYYY-MM-DD')
+					return this.todayStr
+				})
 			},
 			updateSkin() {
 				this.initTopChart()
@@ -490,9 +499,11 @@
 				return parseFloat(hoursDiff.toFixed(1))
 			},
 			initAllCharts() {
-				this.initTopChart()
-				this.initTrendCharts()
-				this.getArea()
+				this.ensureServerToday().then(() => {
+					this.initTopChart()
+					this.initTrendCharts()
+					this.getArea()
+				})
 			},
 			buildPercentBarOption(arrX) {
 				const dataY1 = (arrX || []).map(() => 0)
@@ -597,8 +608,8 @@
 				}
 			},
 			initTrendCharts() {
-				const start = this.$moment().add(-6, 'days').format('YYYY-MM-DD')
-				const end = this.$moment().format('YYYY-MM-DD')
+				const end = this.todayStr
+				const start = this.$moment(end).add(-6, 'days').format('YYYY-MM-DD')
 				const arrX = this.$getDaysBetween(start, end).map(d => this.$moment(d).format('MM/DD'))
 				const list = [{
 					ref: 'planAchvChart',
@@ -807,7 +818,7 @@
 				if (!code) {
 					return Promise.resolve(0)
 				}
-				const today = this.$moment().format('YYYY-MM-DD')
+				const today = this.todayStr
 				return this.queryCubeAreas(code, 40, areaIds, today, today).then(lists => {
 					return this.avgNums(lists.map(list => this.pickCubePercent(list, true)))
 				})
@@ -847,12 +858,12 @@
 					done(true)
 					return
 				}
-				Promise.all([
+				this.ensureServerToday().then(() => Promise.all([
 					this.loadDayPercent(map.PlanAchvRate, areaIds),
 					this.loadDayPercent(map.OnTimeDeliveryRate, areaIds),
 					this.loadDayPercent(map.Iqclpr, areaIds),
 					this.loadDayPercent(map.Oqclpr, areaIds)
-				]).then(([planAchv, onTime, iqclpr, oqclpr]) => {
+				])).then(([planAchv, onTime, iqclpr, oqclpr]) => {
 					this.$set(this.KpiObj, 'PlanAchvRate', planAchv)
 					this.$set(this.KpiObj, 'OnTimeDeliveryRate', onTime)
 					this.$set(this.KpiObj, 'Iqclpr', iqclpr)
@@ -901,22 +912,24 @@
 				if (!this._pollPeriod || !this._pollPeriod.begin()) {
 					return
 				}
-				const start = this.$moment().add(-6, 'days').format('YYYY-MM-DD')
-				const end = this.$moment().format('YYYY-MM-DD')
-				const map = this.kpiCodeMap || {}
-				const dataX = this.$getDaysBetween(start, end).map(d => this.$moment(d).format('MM/DD'))
 				const done = (ok) => this._pollPeriod.finish(ok, () => this.getAreaPeriodKpi())
-				Promise.all([
-					this.loadTrendByCode(map.PlanAchvRate, areaIds, start, end),
-					this.loadTrendByCode(map.OnTimeDeliveryRate, areaIds, start, end),
-					this.loadTrendByCode(map.Iqclpr, areaIds, start, end),
-					this.loadTrendByCode(map.Oqclpr, areaIds, start, end)
-				]).then(([yPlan, yOnTime, yIqclpr, yOqclpr]) => {
-					this.updatePercentTrend('PlanAchvRate', dataX, yPlan)
-					this.updatePercentTrend('OnTimeDeliveryRate', dataX, yOnTime)
-					this.updatePercentTrend('Iqclpr', dataX, yIqclpr)
-					this.updatePercentTrend('Oqclpr', dataX, yOqclpr)
-					done(true)
+				this.ensureServerToday().then(() => {
+					const end = this.todayStr
+					const start = this.$moment(end).add(-6, 'days').format('YYYY-MM-DD')
+					const map = this.kpiCodeMap || {}
+					const dataX = this.$getDaysBetween(start, end).map(d => this.$moment(d).format('MM/DD'))
+					return Promise.all([
+						this.loadTrendByCode(map.PlanAchvRate, areaIds, start, end),
+						this.loadTrendByCode(map.OnTimeDeliveryRate, areaIds, start, end),
+						this.loadTrendByCode(map.Iqclpr, areaIds, start, end),
+						this.loadTrendByCode(map.Oqclpr, areaIds, start, end)
+					]).then(([yPlan, yOnTime, yIqclpr, yOqclpr]) => {
+						this.updatePercentTrend('PlanAchvRate', dataX, yPlan)
+						this.updatePercentTrend('OnTimeDeliveryRate', dataX, yOnTime)
+						this.updatePercentTrend('Iqclpr', dataX, yIqclpr)
+						this.updatePercentTrend('Oqclpr', dataX, yOqclpr)
+						done(true)
+					})
 				}).catch(() => {
 					done(false)
 				})
@@ -1049,16 +1062,16 @@
 					}]
 				}
 				const done = (ok) => this._pollAllWorkOrder.finish(ok, () => this.getAllWorkOrders())
-				this.$http
+				this.ensureServerToday().then(() => this.$http
 					.post('/api/DataViz/GetAreaWorkOrderOverview?areaIds=' + areaIds.join(','), JSON.stringify(
-						sortFilter))
+						sortFilter)))
 					.then(res => {
 						done(true)
 						if (!this.$isApiSuccess(res)) {
 							return
 						}
 						const result = this.$getApiData(res).Collection || []
-						const todayStr = this.$moment().format('YYYY-MM-DD')
+						const today = this.todayStr
 						const inToday = (item) => {
 							const start = item.PlanStartAt || item.StartDateTime
 							const end = item.PlanEndAt || item.EndDateTime
@@ -1067,7 +1080,7 @@
 							}
 							const startStr = this.$moment(start).format('YYYY-MM-DD')
 							const endStr = this.$moment(end).format('YYYY-MM-DD')
-							return todayStr >= startStr && todayStr <= endStr
+							return today >= startStr && today <= endStr
 						}
 						// 今日在制：计划落在今日且状态为待生产/进行中/已挂起/已关闭
 						const arr1 = result.filter(a => inToday(a) && [200, 210, 220, 300].indexOf(a
@@ -1127,8 +1140,8 @@
 				timerOee = setTimeout(() => {
 					this.getOeeData()
 				}, durationTime0)
-				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
-				let end = moment().format("YYYY-MM-DD")
+				let end = this.todayStr
+				let start = moment(end).add(-6, 'days').format("YYYY-MM-DD")
 				let dateArr = this.$getDaysBetween(start, end)
 				// let url = "/api/PerfAnalysis/getEqOeeStatistic?beginDateTime=" + start + "&endDateTime=" +
 				// 	end + "&eqId=0"

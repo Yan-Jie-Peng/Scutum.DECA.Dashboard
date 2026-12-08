@@ -341,6 +341,8 @@
 				boardName: "",
 				showSubtitle: false,
 				dataUpdatedAt: '',
+				todayStr: '',
+				serverNow: '',
 				AreaList: [],
 				AreaCode: '',
 				AreaId: "",
@@ -434,6 +436,13 @@
 			touchDataUpdatedAt() {
 				// 仅作刷新信号；展示时刻由 headerBoard 按服务器时间快照
 				this.dataUpdatedAt = Date.now()
+			},
+			ensureServerToday() {
+				return this.$fetchServerNow().then(serverNow => {
+					this.serverNow = serverNow
+					this.todayStr = this.$moment(serverNow).format('YYYY-MM-DD')
+					return this.todayStr
+				})
 			},
 			updateSkin() {
 				this.initOeeChart()
@@ -569,17 +578,19 @@
 				};
 			},
 			initAllCharts() {
-				this.initOeeChart();
-				this.initAndonChart();
-				this.getArea()
-				let start = moment().add(-6, 'days').format("YYYY-MM-DD")
-				let end = moment().format("YYYY-MM-DD")
-				let dateArr = this.$getDaysBetween(start, end)
-				let arrX = []
-				dateArr.forEach(item => {
-					arrX.push(moment(item).format("MM/DD"))
+				this.ensureServerToday().then(() => {
+					this.initOeeChart();
+					this.initAndonChart();
+					this.getArea()
+					let end = this.todayStr
+					let start = moment(end).add(-6, 'days').format("YYYY-MM-DD")
+					let dateArr = this.$getDaysBetween(start, end)
+					let arrX = []
+					dateArr.forEach(item => {
+						arrX.push(moment(item).format("MM/DD"))
+					})
+					this.initOutputChart(arrX, []);
 				})
-				this.initOutputChart(arrX, []);
 			},
 			getImg(item) {
 				let EqImage = this.$getPathByServerPath(item)
@@ -796,8 +807,8 @@
 					this.applyKpiTrend(field, 0, 0, 0, lowerBetter)
 					return Promise.resolve()
 				}
-				const today = this.$moment().format('YYYY-MM-DD')
-				const monthStart = this.$moment().startOf('month').format('YYYY-MM-DD')
+				const today = this.todayStr
+				const monthStart = this.$moment(today).startOf('month').format('YYYY-MM-DD')
 				const pick = (list) => isPercent ? this.pickCubePercent(list, field !== 'Ope') : this.pickCubeRaw(list)
 
 				return Promise.all([
@@ -834,30 +845,32 @@
 				const done = (ok) => this._pollDaily.finish(ok, () => this.getAreaDailyKpi())
 				const map = this.kpiCodeMap || {}
 
-				if (this.useKpiMockData) {
-					this.applyKpiTrend('Ope', 96.5, 95.8, 0.7)
-					this.applyKpiTrend('ProdAchvRate', 95.6, 94.2, 1.5)
-					this.applyKpiTrend('Ppr', 98.2, 97.5, 0.7)
-					this.applyKpiTrend('Upph', 85, 80, 6.3)
-					this.applyKpiTrend('Pph', 120, 110, 9.1)
-					this.updateGauge('achievement', this.KpiObj.Ope)
-					this.updateGauge('total', this.KpiObj.ProdAchvRate)
-					this.updateGauge('chartOee', this.KpiObj.Ppr)
-					done(true)
-					return
-				}
+				this.ensureServerToday().then(() => {
+					if (this.useKpiMockData) {
+						this.applyKpiTrend('Ope', 96.5, 95.8, 0.7)
+						this.applyKpiTrend('ProdAchvRate', 95.6, 94.2, 1.5)
+						this.applyKpiTrend('Ppr', 98.2, 97.5, 0.7)
+						this.applyKpiTrend('Upph', 85, 80, 6.3)
+						this.applyKpiTrend('Pph', 120, 110, 9.1)
+						this.updateGauge('achievement', this.KpiObj.Ope)
+						this.updateGauge('total', this.KpiObj.ProdAchvRate)
+						this.updateGauge('chartOee', this.KpiObj.Ppr)
+						done(true)
+						return
+					}
 
-				Promise.all([
-					this.loadLeftKpi('Ope', map.Ope, areaIds, true, false),
-					this.loadLeftKpi('ProdAchvRate', map.ProdAchvRate, areaIds, true, false),
-					this.loadLeftKpi('Ppr', map.Ppr, areaIds, true, false),
-					this.loadLeftKpi('Upph', map.Upph, areaIds, false, false),
-					this.loadLeftKpi('Pph', map.Pph, areaIds, false, false)
-				]).then(() => {
-					this.updateGauge('achievement', this.KpiObj.Ope)
-					this.updateGauge('total', this.KpiObj.ProdAchvRate)
-					this.updateGauge('chartOee', this.KpiObj.Ppr)
-					done(true)
+					return Promise.all([
+						this.loadLeftKpi('Ope', map.Ope, areaIds, true, false),
+						this.loadLeftKpi('ProdAchvRate', map.ProdAchvRate, areaIds, true, false),
+						this.loadLeftKpi('Ppr', map.Ppr, areaIds, true, false),
+						this.loadLeftKpi('Upph', map.Upph, areaIds, false, false),
+						this.loadLeftKpi('Pph', map.Pph, areaIds, false, false)
+					]).then(() => {
+						this.updateGauge('achievement', this.KpiObj.Ope)
+						this.updateGauge('total', this.KpiObj.ProdAchvRate)
+						this.updateGauge('chartOee', this.KpiObj.Ppr)
+						done(true)
+					})
 				}).catch(() => {
 					done(false)
 				})
@@ -900,21 +913,24 @@
 				if (!this._pollPeriod || !this._pollPeriod.begin()) {
 					return
 				}
-				const start = this.$moment().add(-6, 'days').format('YYYY-MM-DD')
-				const end = this.$moment().format('YYYY-MM-DD')
 				const map = this.kpiCodeMap || {}
-				const dataX1 = this.$getDaysBetween(start, end).map(d => this.$moment(d).format('MM/DD'))
 				const done = (ok) => this._pollPeriod.finish(ok, () => this.getAreaPeriodKpi())
 
-				Promise.all([
-					this.loadTrendByCode(map.Ope, areaIds, start, end, true),
-					this.loadTrendByCode(map.ProdAchvRate, areaIds, start, end, true),
-					this.loadTrendByCode(map.Ppr, areaIds, start, end, true)
-				]).then(([yOpe, yAchv, yPpr]) => {
-					this.getOutputData(dataX1, yOpe)
-					this.getTimeOeeData(dataX1, yAchv)
-					this.getPerformanceOeeData(dataX1, yPpr)
-					done(true)
+				this.ensureServerToday().then(() => {
+					const end = this.todayStr
+					const start = this.$moment(end).add(-6, 'days').format('YYYY-MM-DD')
+					const dataX1 = this.$getDaysBetween(start, end).map(d => this.$moment(d).format('MM/DD'))
+
+					return Promise.all([
+						this.loadTrendByCode(map.Ope, areaIds, start, end, true),
+						this.loadTrendByCode(map.ProdAchvRate, areaIds, start, end, true),
+						this.loadTrendByCode(map.Ppr, areaIds, start, end, true)
+					]).then(([yOpe, yAchv, yPpr]) => {
+						this.getOutputData(dataX1, yOpe)
+						this.getTimeOeeData(dataX1, yAchv)
+						this.getPerformanceOeeData(dataX1, yPpr)
+						done(true)
+					})
 				}).catch(() => {
 					done(false)
 				})
@@ -1417,8 +1433,9 @@
 					return
 				}
 				const done = (ok) => this._pollAlarm.finish(ok, () => this.getAlarmData())
-				let start = moment().add(-6, 'days').format("YYYY-MM-DD 00:00:00")
-				let end = moment().format("YYYY-MM-DD 23:59:59")
+				let endDay = this.todayStr
+				let start = moment(endDay).add(-6, 'days').format("YYYY-MM-DD 00:00:00")
+				let end = moment(endDay).format("YYYY-MM-DD 23:59:59")
 				let dateArr = this.$getDaysBetween(start, end)
 				// let url = "/api/FactoryModel/getEqParamRealTimeData?eqParamTypeId=" + this.$store.state
 				// 	.BaoJingParamTypeId + "&EqId=0"
@@ -1853,37 +1870,38 @@
 					return
 				}
 				const done = (ok) => this._pollAlarm.finish(ok, () => this.refreshDefectTop5())
-				const start = this.$moment().add(-6, 'days').format('YYYY-MM-DD')
-				const end = this.$moment().format('YYYY-MM-DD')
-				const sortFilter = {
-					sortConditions: [{
-						FieldName: 'InspOrderDate',
-						Operator: 'DESC'
-					}],
-					pageCondition: {
-						PageIndex: 1,
-						PageSize: 9999
-					},
-					filterConditions: [{
-						FieldName: 'InspOrderDate',
-						FieldValues: [start],
-						Operator: 'IsGreaterThanOrEqaulTo'
-					}, {
-						FieldName: 'InspOrderDate',
-						FieldValues: [this.$moment(end).add(1, 'day').format('YYYY-MM-DD')],
-						Operator: 'IsLessThan'
-					}, {
-						FieldName: 'InspType',
-						FieldValues: [1300],
-						Operator: 'Equals'
-					}, {
-						FieldName: 'AreaId',
-						FieldValues: areaIds,
-						Operator: 'or'
-					}]
-				}
-				this.$http.post('/api/QualityMgmt/GetInspOrderDefectDetails', JSON.stringify(sortFilter)).then(
-					res => {
+				this.ensureServerToday().then(() => {
+					const end = this.todayStr
+					const start = this.$moment(end).add(-6, 'days').format('YYYY-MM-DD')
+					const sortFilter = {
+						sortConditions: [{
+							FieldName: 'InspOrderDate',
+							Operator: 'DESC'
+						}],
+						pageCondition: {
+							PageIndex: 1,
+							PageSize: 9999
+						},
+						filterConditions: [{
+							FieldName: 'InspOrderDate',
+							FieldValues: [start],
+							Operator: 'IsGreaterThanOrEqaulTo'
+						}, {
+							FieldName: 'InspOrderDate',
+							FieldValues: [this.$moment(end).add(1, 'day').format('YYYY-MM-DD')],
+							Operator: 'IsLessThan'
+						}, {
+							FieldName: 'InspType',
+							FieldValues: [1300],
+							Operator: 'Equals'
+						}, {
+							FieldName: 'AreaId',
+							FieldValues: areaIds,
+							Operator: 'or'
+						}]
+					}
+					return this.$http.post('/api/QualityMgmt/GetInspOrderDefectDetails', JSON.stringify(
+						sortFilter)).then(res => {
 						done(true)
 						if (!this.$isApiSuccess(res)) {
 							this.renderDefectTopChart([])
@@ -1913,7 +1931,8 @@
 						})
 						const list = Array.from(map.values()).sort((a, b) => b.num - a.num).slice(0, 5)
 						this.renderDefectTopChart(list)
-					}).catch(() => {
+					})
+				}).catch(() => {
 					done(false)
 					this.renderDefectTopChart([])
 				})
@@ -2053,7 +2072,7 @@
 				this.$set(item, 'statusColor', statusMeta.color)
 
 				const estEnd = item.EstCompleteAt
-				const isEstOverdue = !!(estEnd && this.$moment().isAfter(this.$moment(estEnd)))
+				const isEstOverdue = !!(estEnd && this.serverNow && this.$moment(this.serverNow).isAfter(this.$moment(estEnd)))
 				this.$set(item, 'isEstOverdue', isEstOverdue)
 
 				const actualUph = item.Uph != null && item.Uph !== '' ? item.Uph : item.ActualUph
@@ -2093,28 +2112,30 @@
 					return
 				}
 				const done = (ok) => this._pollWorkOrder.finish(ok, () => this.getWorkOrders())
-				this.$http
-					.post('/api/DataViz/GetAreaWorkOrderOverview?areaIds=' + areaIds.join(','), JSON.stringify(
-						sortFilter))
-					.then(res => {
-						done(true)
-						if (!this.$isApiSuccess(res)) {
-							return
-						}
-						let result = this.$getApiData(res).Collection || []
-						result.forEach(item => {
-							this.enrichWorkOrder(item)
+				this.ensureServerToday().then(() => {
+					return this.$http
+						.post('/api/DataViz/GetAreaWorkOrderOverview?areaIds=' + areaIds.join(','), JSON
+							.stringify(sortFilter))
+						.then(res => {
+							done(true)
+							if (!this.$isApiSuccess(res)) {
+								return
+							}
+							let result = this.$getApiData(res).Collection || []
+							result.forEach(item => {
+								this.enrichWorkOrder(item)
+							})
+							this.WorkOrderList = result
+							this.WaitingNum = result.filter(a => a.WorkOrderStatus == 200).length
+							this.RunningNum = result.filter(a => a.WorkOrderStatus == 210).length
+							this.SuspendNum = result.filter(a => a.WorkOrderStatus == 220).length
+							if (n == 1) {
+								this.startRolling();
+							}
 						})
-						this.WorkOrderList = result
-						this.WaitingNum = result.filter(a => a.WorkOrderStatus == 200).length
-						this.RunningNum = result.filter(a => a.WorkOrderStatus == 210).length
-						this.SuspendNum = result.filter(a => a.WorkOrderStatus == 220).length
-						if (n == 1) {
-							this.startRolling();
-						}
-					}).catch(() => {
-						done(false)
-					})
+				}).catch(() => {
+					done(false)
+				})
 			},
 
 		}

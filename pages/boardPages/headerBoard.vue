@@ -39,278 +39,274 @@
 </template>
 
 <script>
-	let backImg = require("@/common/images/icon8.png")
-	let logImg = require("@/common/images/JinLian.png")
-	let newImg = require("@/common/images/new.png")
-	let timer0;
-	let timerVersion;
-	export default {
-		data() {
-			return {
-				backImg: backImg,
-				logImg: logImg,
-				newImg: newImg,
-				currentTime0: '',
-				currentTime1: '',
-				currentTime2: "",
-				currentServerTime: "",
-				currentSkin: "", //1 深色 ；2 浅色;默认浅色
-				currentVersion: "",
-				hasNewVersion: false,
-				currentShiftName: "",
-				workShiftList: [],
-				displayDataUpdatedAt: "",
-				pendingDataUpdated: false
-			}
-		},
-		props: {
-			boardName: "",
-			// 父组件赋值变化即表示数据已刷新；具体时刻用服务器时间快照
-			dataUpdatedAt: {
-				type: [String, Number],
-				default: ""
-			}
-		},
-		watch: {
-			dataUpdatedAt(val) {
-				if (!val && val !== 0) {
-					this.displayDataUpdatedAt = ""
-					this.pendingDataUpdated = false
-					return
-				}
-				this.snapshotDataUpdatedAt()
-			}
-		},
-		computed: {
-			headName() {
-				switch (this.boardName) {
-					case "plan": {
-						return "计划看板";
-						break;
-					}
-					case "quality": {
-						return "质量看板";
-						break;
-					}
-					case "ChongYaWuJinTotal": {
-						return "冲压五金加工总览看板";
-						break;
-					}
-					case "ChongYaDevice": {
-						return "冲压车间看板";
-						break;
-					}
-					case "GongYaDevice": {
-						return "五金加工看板";
-						break;
-					}
-					case "GongYaChongYaDevice": {
-						return "冲压五金加工看板";
-						break;
-					}
-					case "ZhuSuTotal": {
-						return "注塑总览看板";
-						break;
-					}
-					case "ZhuSuDevice": {
-						return "注塑车间看板";
-						break;
-					}
-					case "ZiDongTotal": {
-						return "自动组装总览看板";
-						break;
-					}
-					case "ShouGongTotal": {
-						return "手工线总览看板";
-						break;
-					}
-					case "ShouGongZiDongTotal": {
-						return "手工自动总览看板";
-						break;
-					}
-					case "ZiDongDevice": {
-						return "自动组装车间看板";
-						break;
-					}
-					case "ZiDongProduct": {
-						return "自动组装车间看板";
-						break;
-					}
-					case "ShouGongZiDongProduct": {
-						return "手工自动车间看板";
-						break;
-					}
-					case "ShouGongProduct": {
-						return "手工线车间看板";
-						break;
-					}
-					case "KaiGuanTotal": {
-						return "开关总览看板";
-						break;
-					}
-					case "KaiGuanProduct": {
-						return "开关车间看板";
-						break;
-					}
-					case "GuiDaoTotal": {
-						return "轨道总览看板";
-						break;
-					}
-					case "GuiDaoProduct": {
-						return "轨道车间看板";
-						break;
-					}
-				}
-			}
-		},
-		mounted() {
-			this.$http.post("/api/Server/GetNow").then(res => {
-				if (this.$isApiSuccess(res)) {
-					let result = this.$getApiData(res)
-					let resultTime = this.$moment(result).format("YYYY-MM-DD HH:mm:ss")
-					this.currentServerTime = resultTime
-					this.startClock();
-				}
-			})
-			this.loadWorkShiftList()
-			this.currentSkin = uni.getStorageSync('currentSkin') ? uni.getStorageSync('currentSkin') : 2
-			//#ifdef APP-PLUS
-			plus.runtime.getProperty(plus.runtime.appid, (wgtinfo) => {
-				this.currentVersion = wgtinfo.version
-			})
-			// #endif
-			//#ifndef APP-PLUS
-			this.currentVersion = this.$store.state.currentVersion
-			// #endif
-			this.startVersionCheck()
-		},
-		beforeDestroy() {
-			if (timer0) {
-				clearInterval(timer0)
-				timer0 = null
-			}
-			if (timerVersion) {
-				clearInterval(timerVersion)
-				timerVersion = null
-			}
-		},
-		methods: {
-			startVersionCheck() {
-				this.checkVersionUpdate()
-				if (timerVersion) {
-					clearInterval(timerVersion)
-				}
-				timerVersion = setInterval(() => {
-					this.checkVersionUpdate()
-				}, 10000)
-			},
-			checkVersionUpdate() {
-				const configIp = uni.getStorageSync("ConfigHttpIP")
-				if (!configIp) {
-					return
-				}
-				const url = configIp + '/Pad/version_TV.json'
-				uni.request({
-					url: url + '?t_=' + Date.now(),
-					method: 'GET',
-					success: (res) => {
-						const data = res && res.data
-						if (!data || typeof data !== 'object') {
-							return
-						}
-						const hotVersion = data.HotVersionNumber
-						//#ifdef APP-PLUS
-						plus.runtime.getProperty(plus.runtime.appid, (wgtinfo) => {
-							this.currentVersion = wgtinfo.version
-							const currentVersionCode = parseInt(String(wgtinfo.version || '').replace(/\./g, ''), 10) || 0
-							this.hasNewVersion = hotVersion > currentVersionCode
-						})
-						// #endif
-						//#ifndef APP-PLUS
-						const localVersion = this.currentVersion || this.$store.state.currentVersion || ''
-						this.currentVersion = localVersion
-						const currentVersionCode = parseInt(String(localVersion).replace(/\./g, ''), 10) || 0
-						this.hasNewVersion = hotVersion > currentVersionCode
-						// #endif
-					}
-				})
-			},
-			loadWorkShiftList() {
-				const sortFilter = {
-					FilterConditions: [],
-					SortConditions: []
-				}
-				this.$http.post("/api/MasterData/GetWorkShiftList", JSON.stringify(sortFilter)).then(res => {
-					if (this.$isApiSuccess(res)) {
-						const data = this.$getApiData(res)
-						this.workShiftList = data.Collection || data || []
-						this.updateCurrentShift()
-					}
-				})
-			},
-			toMinutes(timeStr) {
-				if (!timeStr && timeStr !== 0) return 0
-				const m = String(timeStr).match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/)
-				if (!m) return 0
-				return Number(m[1]) * 60 + Number(m[2])
-			},
-			updateCurrentShift() {
-				if (!this.workShiftList.length || !this.currentServerTime) {
-					this.currentShiftName = ""
-					return
-				}
-				const nowMin = this.toMinutes(this.$moment(this.currentServerTime).format("HH:mm:ss"))
-				const hit = this.workShiftList.find(item => {
-					const start = this.toMinutes(item.StartTime)
-					const end = this.toMinutes(item.EndTime)
-					const isCrossDay = item.IsCrossDay == 1 || start > end
-					if (isCrossDay) {
-						return nowMin >= start || nowMin < end
-					}
-					return nowMin >= start && nowMin < end
-				})
-				this.currentShiftName = hit ? (hit.WorkShiftName || "") : ""
-			},
-			snapshotDataUpdatedAt() {
-				if (!this.currentServerTime) {
-					this.pendingDataUpdated = true
-					return
-				}
-				this.displayDataUpdatedAt = this.$moment(this.currentServerTime).format("HH:mm")
-				this.pendingDataUpdated = false
-			},
-			startClock() {
-				const update = () => {
-					this.currentTime0 = this.$moment(this.currentServerTime).format("YYYY-MM-DD")
-					this.currentTime1 = this.$moment(this.currentServerTime).format("HH:mm:ss")
-					const weeks = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-					let w = this.$moment(this.currentServerTime).day()
-					this.currentTime2 = weeks[w]
-					this.updateCurrentShift()
-					let next = this.$moment(this.currentServerTime).add(1, 'seconds').format("YYYY-MM-DD HH:mm:ss")
-					this.currentServerTime = next
-				};
-				update();
-				if (this.pendingDataUpdated) {
-					this.snapshotDataUpdatedAt()
-				}
-				if (timer0) {
-					clearInterval(timer0)
-				}
-				timer0 = setInterval(update, 1000);
-			},
-			changeSkin() {
-				if (this.currentSkin == 1) {
-					this.currentSkin = 2
-				} else if (this.currentSkin == 2) {
-					this.currentSkin = 1
-				}
-				uni.setStorageSync('currentSkin', this.currentSkin)
-				this.$store.commit("setCurrentSkin", this.currentSkin)
-				uni.$emit("changeSkin", this.currentSkin)
-			}
-		}
-	}
+let backImg = require("@/common/images/icon8.png")
+let logImg = require("@/common/images/JinLian.png")
+let newImg = require("@/common/images/new.png")
+let timer0;
+let timerVersion;
+export default {
+  data() {
+    return {
+      backImg: backImg,
+      logImg: logImg,
+      newImg: newImg,
+      currentTime0: '',
+      currentTime1: '',
+      currentTime2: "",
+      currentServerTime: "",
+      currentSkin: "", //1 深色 ；2 浅色;默认浅色
+      currentVersion: "",
+      hasNewVersion: false,
+      currentShiftName: "",
+      workShiftList: [],
+      displayDataUpdatedAt: "",
+      pendingDataUpdated: false
+    }
+  },
+  props: {
+    boardName: "",
+    // 父组件赋值变化即表示数据已刷新；具体时刻用服务器时间快照
+    dataUpdatedAt: {
+      type: [String, Number],
+      default: ""
+    }
+  },
+  watch: {
+    dataUpdatedAt(val) {
+      if (!val && val !== 0) {
+        this.displayDataUpdatedAt = ""
+        this.pendingDataUpdated = false
+        return
+      }
+      this.snapshotDataUpdatedAt()
+    }
+  },
+  computed: {
+    headName() {
+      switch (this.boardName) {
+        case "plan": {
+          return "计划看板";
+          break;
+        }
+        case "quality": {
+          return "质量看板";
+          break;
+        }
+        case "ChongYaWuJinTotal": {
+          return "冲压五金加工总览看板";
+          break;
+        }
+        case "ChongYaDevice": {
+          return "冲压车间看板";
+          break;
+        }
+        case "GongYaDevice": {
+          return "五金加工看板";
+          break;
+        }
+        case "GongYaChongYaDevice": {
+          return "冲压五金加工看板";
+          break;
+        }
+        case "ZhuSuTotal": {
+          return "注塑总览看板";
+          break;
+        }
+        case "ZhuSuDevice": {
+          return "注塑车间看板";
+          break;
+        }
+        case "ZiDongTotal": {
+          return "自动组装总览看板";
+          break;
+        }
+        case "ShouGongTotal": {
+          return "手工线总览看板";
+          break;
+        }
+        case "ShouGongZiDongTotal": {
+          return "手工自动总览看板";
+          break;
+        }
+        case "ZiDongDevice": {
+          return "自动组装车间看板";
+          break;
+        }
+        case "ZiDongProduct": {
+          return "自动组装车间看板";
+          break;
+        }
+        case "ShouGongZiDongProduct": {
+          return "手工自动车间看板";
+          break;
+        }
+        case "ShouGongProduct": {
+          return "手工线车间看板";
+          break;
+        }
+        case "KaiGuanTotal": {
+          return "开关总览看板";
+          break;
+        }
+        case "KaiGuanProduct": {
+          return "开关车间看板";
+          break;
+        }
+        case "GuiDaoTotal": {
+          return "轨道总览看板";
+          break;
+        }
+        case "GuiDaoProduct": {
+          return "轨道车间看板";
+          break;
+        }
+      }
+    }
+  },
+  mounted() {
+    this.$fetchServerNow().then(resultTime => {
+      this.currentServerTime = resultTime
+      this.startClock();
+    })
+    this.loadWorkShiftList()
+    this.currentSkin = uni.getStorageSync('currentSkin') ? uni.getStorageSync('currentSkin') : 2
+    //#ifdef APP-PLUS
+    plus.runtime.getProperty(plus.runtime.appid, (wgtinfo) => {
+      this.currentVersion = wgtinfo.version
+    })
+    // #endif
+    //#ifndef APP-PLUS
+    this.currentVersion = this.$store.state.currentVersion
+    // #endif
+    this.startVersionCheck()
+  },
+  beforeDestroy() {
+    if (timer0) {
+      clearInterval(timer0)
+      timer0 = null
+    }
+    if (timerVersion) {
+      clearInterval(timerVersion)
+      timerVersion = null
+    }
+  },
+  methods: {
+    startVersionCheck() {
+      this.checkVersionUpdate()
+      if (timerVersion) {
+        clearInterval(timerVersion)
+      }
+      timerVersion = setInterval(() => {
+        this.checkVersionUpdate()
+      }, 10000)
+    },
+    checkVersionUpdate() {
+      const configIp = uni.getStorageSync("ConfigHttpIP")
+      if (!configIp) {
+        return
+      }
+      const url = configIp + '/Pad/version_TV.json'
+      uni.request({
+        url: url + '?t_=' + Date.now(),
+        method: 'GET',
+        success: (res) => {
+          const data = res && res.data
+          if (!data || typeof data !== 'object') {
+            return
+          }
+          const hotVersion = data.HotVersionNumber
+          //#ifdef APP-PLUS
+          plus.runtime.getProperty(plus.runtime.appid, (wgtinfo) => {
+            this.currentVersion = wgtinfo.version
+            const currentVersionCode = parseInt(String(wgtinfo.version || '').replace(/\./g, ''), 10) || 0
+            this.hasNewVersion = hotVersion > currentVersionCode
+          })
+          // #endif
+          //#ifndef APP-PLUS
+          const localVersion = this.currentVersion || this.$store.state.currentVersion || ''
+          this.currentVersion = localVersion
+          const currentVersionCode = parseInt(String(localVersion).replace(/\./g, ''), 10) || 0
+          this.hasNewVersion = hotVersion > currentVersionCode
+          // #endif
+        }
+      })
+    },
+    loadWorkShiftList() {
+      const sortFilter = {
+        FilterConditions: [],
+        SortConditions: []
+      }
+      this.$http.post("/api/MasterData/GetWorkShiftList", JSON.stringify(sortFilter)).then(res => {
+        if (this.$isApiSuccess(res)) {
+          const data = this.$getApiData(res)
+          this.workShiftList = data.Collection || data || []
+          this.updateCurrentShift()
+        }
+      })
+    },
+    toMinutes(timeStr) {
+      if (!timeStr && timeStr !== 0) return 0
+      const m = String(timeStr).match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/)
+      if (!m) return 0
+      return Number(m[1]) * 60 + Number(m[2])
+    },
+    updateCurrentShift() {
+      if (!this.workShiftList.length || !this.currentServerTime) {
+        this.currentShiftName = ""
+        return
+      }
+      const nowMin = this.toMinutes(this.$moment(this.currentServerTime).format("HH:mm:ss"))
+      const hit = this.workShiftList.find(item => {
+        const start = this.toMinutes(item.StartTime)
+        const end = this.toMinutes(item.EndTime)
+        const isCrossDay = item.IsCrossDay == 1 || start > end
+        if (isCrossDay) {
+          return nowMin >= start || nowMin < end
+        }
+        return nowMin >= start && nowMin < end
+      })
+      this.currentShiftName = hit ? (hit.WorkShiftName || "") : ""
+    },
+    snapshotDataUpdatedAt() {
+      if (!this.currentServerTime) {
+        this.pendingDataUpdated = true
+        return
+      }
+      this.displayDataUpdatedAt = this.$moment(this.currentServerTime).format("HH:mm")
+      this.pendingDataUpdated = false
+    },
+    startClock() {
+      const update = () => {
+        this.currentTime0 = this.$moment(this.currentServerTime).format("YYYY-MM-DD")
+        this.currentTime1 = this.$moment(this.currentServerTime).format("HH:mm:ss")
+        const weeks = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+        let w = this.$moment(this.currentServerTime).day()
+        this.currentTime2 = weeks[w]
+        this.updateCurrentShift()
+        let next = this.$moment(this.currentServerTime).add(1, 'seconds').format("YYYY-MM-DD HH:mm:ss")
+        this.currentServerTime = next
+      };
+      update();
+      if (this.pendingDataUpdated) {
+        this.snapshotDataUpdatedAt()
+      }
+      if (timer0) {
+        clearInterval(timer0)
+      }
+      timer0 = setInterval(update, 1000);
+    },
+    changeSkin() {
+      if (this.currentSkin == 1) {
+        this.currentSkin = 2
+      } else if (this.currentSkin == 2) {
+        this.currentSkin = 1
+      }
+      uni.setStorageSync('currentSkin', this.currentSkin)
+      this.$store.commit("setCurrentSkin", this.currentSkin)
+      uni.$emit("changeSkin", this.currentSkin)
+    }
+  }
+}
 </script>
 <style lang="less">
 	@import '@/common/css/skin.less';

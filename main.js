@@ -34,6 +34,22 @@ Vue.prototype.$getPathByServerPath = getPathByServerPath
 Vue.prototype.$getRandomColor = getRandomColor
 Vue.prototype.$safeFormatNumber = safeFormatNumber
 Vue.prototype.$moment = moment
+// 取服务器当前时间；失败回退本机时间（YYYY-MM-DD HH:mm:ss）
+Vue.prototype.$fetchServerNow = function () {
+	const fallback = () => this.$moment().format('YYYY-MM-DD HH:mm:ss')
+	return this.$http.post('/api/Server/GetNow').then(res => {
+		if (this.$isApiSuccess(res)) {
+			const data = this.$getApiData(res)
+			if (data != null && data !== '') {
+				const formatted = this.$moment(data).format('YYYY-MM-DD HH:mm:ss')
+				if (formatted && formatted !== 'Invalid date') {
+					return formatted
+				}
+			}
+		}
+		return fallback()
+	}).catch(() => fallback())
+}
 // 获取manifest.json文件里的版本号.
 //#ifdef APP-PLUS
 //#endif

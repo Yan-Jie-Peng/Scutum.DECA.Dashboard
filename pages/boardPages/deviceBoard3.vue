@@ -178,6 +178,8 @@
 				showSubtitle: false,
 				KpiObj: {},
 				dataUpdatedAt: '',
+				todayStr: '',
+				serverNow: '',
 				useKpiMockData: false,
 				kpiCodeMap: {
 					ProdAchvRate: 'ProdAchvRate', // 生产达成率
@@ -252,6 +254,13 @@
 			touchDataUpdatedAt() {
 				// 仅作刷新信号；展示时刻由 headerBoard 按服务器时间快照
 				this.dataUpdatedAt = Date.now()
+			},
+			ensureServerToday() {
+				return this.$fetchServerNow().then(serverNow => {
+					this.serverNow = serverNow
+					this.todayStr = this.$moment(serverNow).format('YYYY-MM-DD')
+					return this.todayStr
+				})
 			},
 			updateSkin() {
 				this.initOeeChart()
@@ -334,10 +343,12 @@
 				return daysList
 			},
 			initAllCharts() {
-				this.initOeeChart();
-				this.initAlarmChart();
-				this.getArea()
-				// this.getWorkerOrder()
+				this.ensureServerToday().then(() => {
+					this.initOeeChart();
+					this.initAlarmChart();
+					this.getArea()
+					// this.getWorkerOrder()
+				})
 			},
 			getImg(item) {
 				let EqImage = this.$getPathByServerPath(item)
@@ -478,84 +489,88 @@
 					return
 				}
 				const done = (ok) => this._pollAlarm.finish(ok, () => this.getAlarmData())
-				let start = moment().add(-6, 'days').format("YYYY-MM-DD 00:00:00")
-				let end = moment().format("YYYY-MM-DD 23:59:59")
-				let dateArr = this.$getDaysBetween(start, end)
-				let url = "/api/FactoryModel/getEqParamRealTimeData?eqParamTypeId=" + this.$store.state
-					.BaoJingParamTypeId + "&EqId=0"
-				this.$http
-					.post(url)
-					.then(res => {
-						done(true)
-						if (this.$isApiSuccess(res)) {
-							let result = this.$getApiData(res) || []
-							result = result.filter(a => {
-								return a.TagValue == 1 || a.TagValue == "1"
-							})
-							result = [{ //////
-								ParamName: "传感器异常"
-							}, {
-								ParamName: "传感器异常"
-							}, {
-								ParamName: "传感器异常"
-							}, {
-								ParamName: "传感器异常"
-							}, {
-								ParamName: "机械故障"
-							}, {
-								ParamName: "机械故障"
-							}, {
-								ParamName: "机械故障"
-							}, {
-								ParamName: "电气问题"
-							}, {
-								ParamName: "电气问题"
-							}, {
-								ParamName: "电气问题"
-							}, {
-								ParamName: "电气问题"
-							}, {
-								ParamName: "其他"
-							}, {
-								ParamName: "其他"
-							}]
-							let result1 = result ? result : []
-							let newList = this.$groupArr(result1, 'ParamName')
-							this.AlarmList = result1
-							let datas = []
-							let colors = []
-							for (let n in newList) {
-								datas.push({
-									name: n,
-									value: newList[n].length
+				this.ensureServerToday().then(() => {
+					let end = (this.todayStr) + " 23:59:59"
+					let start = moment(this.todayStr).add(-6, 'days').format("YYYY-MM-DD 00:00:00")
+					let dateArr = this.$getDaysBetween(start, end)
+					let url = "/api/FactoryModel/getEqParamRealTimeData?eqParamTypeId=" + this.$store.state
+						.BaoJingParamTypeId + "&EqId=0"
+					this.$http
+						.post(url)
+						.then(res => {
+							done(true)
+							if (this.$isApiSuccess(res)) {
+								let result = this.$getApiData(res) || []
+								result = result.filter(a => {
+									return a.TagValue == 1 || a.TagValue == "1"
 								})
-							}
-							datas.forEach((item, index) => {
-								colors.push(colorList[index] ? colorList[index] : this.$getRandomColor())
-							})
-							this.charts.alarm.setOption({
-								title: {
-									text: '{name|今日报警}\n{val|' + datas.length + '}',
-									left: result1.length == 0 ? '50%' : '35%'
-								},
-								legend: {
-									formatter: function(name) {
-										const target = datas.find(item => item.name === name);
-										if (target) {
-											return name + ' (' + target.value + '%)';
-										}
-									}
-								},
-								color: colors,
-								series: [{
-									data: datas,
-									center: result1.length == 0 ? ['50%', '50%'] : ['35%', '50%']
+								result = [{ //////
+									ParamName: "传感器异常"
+								}, {
+									ParamName: "传感器异常"
+								}, {
+									ParamName: "传感器异常"
+								}, {
+									ParamName: "传感器异常"
+								}, {
+									ParamName: "机械故障"
+								}, {
+									ParamName: "机械故障"
+								}, {
+									ParamName: "机械故障"
+								}, {
+									ParamName: "电气问题"
+								}, {
+									ParamName: "电气问题"
+								}, {
+									ParamName: "电气问题"
+								}, {
+									ParamName: "电气问题"
+								}, {
+									ParamName: "其他"
+								}, {
+									ParamName: "其他"
 								}]
-							});
-						}
-					}).catch(() => {
-						done(false)
-					})
+								let result1 = result ? result : []
+								let newList = this.$groupArr(result1, 'ParamName')
+								this.AlarmList = result1
+								let datas = []
+								let colors = []
+								for (let n in newList) {
+									datas.push({
+										name: n,
+										value: newList[n].length
+									})
+								}
+								datas.forEach((item, index) => {
+									colors.push(colorList[index] ? colorList[index] : this.$getRandomColor())
+								})
+								this.charts.alarm.setOption({
+									title: {
+										text: '{name|今日报警}\n{val|' + datas.length + '}',
+										left: result1.length == 0 ? '50%' : '35%'
+									},
+									legend: {
+										formatter: function(name) {
+											const target = datas.find(item => item.name === name);
+											if (target) {
+												return name + ' (' + target.value + '%)';
+											}
+										}
+									},
+									color: colors,
+									series: [{
+										data: datas,
+										center: result1.length == 0 ? ['50%', '50%'] : ['35%', '50%']
+									}]
+								});
+							}
+						}).catch(() => {
+							done(false)
+						})
+				}).catch(() => {
+					done(false)
+				})
 			},
 			initOeeChart() {
 				if (this.isZiDongDevice) {
@@ -661,7 +676,8 @@
 					[0.92, "#e6be38"],
 					[1, "#07a16e"],
 				]
-				optionsTimeState.series[0].data[0].value = 0 //值
+				// 换肤/重绘沿用 KpiObj，勿写死 0
+				optionsTimeState.series[0].data[0].value = this.gaugePct('ProdAchvRate')
 				// optionsTimeState.series[0].detail.textStyle.color = '#e7be38' //字颜色
 				optionsTimeState.series[0].axisLabel.formatter = function(v) {
 					switch (v + "") {
@@ -698,7 +714,7 @@
 					[0.92, "#e6be38"],
 					[1, "#07a16e"],
 				]
-				optionsPerformance.series[0].data[0].value = 0 //值
+				optionsPerformance.series[0].data[0].value = this.gaugePct('ProdOnTimeRate')
 				// optionsPerformance.series[0].detail.textStyle.color = '#07a16e' //字颜色
 				optionsPerformance.series[0].axisLabel.formatter = function(v) {
 					switch (v + "") {
@@ -735,7 +751,7 @@
 					[0.85, "#e6be38"], //黄字 #e7be38
 					[1, "#07a16e"],
 				]
-				optionsOee.series[0].data[0].value = 0 //值
+				optionsOee.series[0].data[0].value = this.gaugePct('Oee')
 				// optionsOee.series[0].detail.textStyle.color = '#07a16e' //字颜色
 				optionsOee.series[0].axisLabel.formatter = function(v) {
 					switch (v + "") {
@@ -1008,8 +1024,8 @@
 					this.applyKpiTrend(field, 0, 0, 0, lowerBetter)
 					return Promise.resolve()
 				}
-				const today = this.$moment().format('YYYY-MM-DD')
-				const monthStart = this.$moment().startOf('month').format('YYYY-MM-DD')
+				const today = this.todayStr
+				const monthStart = this.$moment(today).startOf('month').format('YYYY-MM-DD')
 				const pick = (list) => isPercent ? this.pickCubePercent(list, true) : this.pickCubeRaw(list)
 
 				return Promise.all([
@@ -1021,6 +1037,9 @@
 					const momChange = this.getChangePercent(dayVal, monthVal)
 					this.applyKpiTrend(field, dayVal, monthVal, momChange, lowerBetter)
 				})
+			},
+			gaugePct(field) {
+				return Math.max(0, Math.min(100, Number(this.KpiObj && this.KpiObj[field]) || 0))
 			},
 			updateGauge(chartKey, value) {
 				const v = Math.max(0, Math.min(100, Number(value) || 0))
@@ -1044,32 +1063,34 @@
 					return
 				}
 				const done = (ok) => this._pollDaily.finish(ok, () => this.getAreaDailyKpi())
-				const map = this.kpiCodeMap || {}
+				this.ensureServerToday().then(() => {
+					const map = this.kpiCodeMap || {}
 
-				if (this.useKpiMockData) {
-					this.applyKpiTrend('ProdAchvRate', 96, 94, 2.1)
-					this.applyKpiTrend('ProdOnTimeRate', 93, 91, 1.5)
-					this.applyKpiTrend('Oee', 88, 85, 3)
-					this.applyKpiTrend('Mtbf', 620, 540, 8)
-					this.applyKpiTrend('Mttr', 25, 28, -5, true)
-					this.updateGauge('timeState', this.KpiObj.ProdAchvRate)
-					this.updateGauge('performanceState', this.KpiObj.ProdOnTimeRate)
-					this.updateGauge('chartOee', this.KpiObj.Oee)
-					done(true)
-					return
-				}
+					if (this.useKpiMockData) {
+						this.applyKpiTrend('ProdAchvRate', 96, 94, 2.1)
+						this.applyKpiTrend('ProdOnTimeRate', 93, 91, 1.5)
+						this.applyKpiTrend('Oee', 88, 85, 3)
+						this.applyKpiTrend('Mtbf', 620, 540, 8)
+						this.applyKpiTrend('Mttr', 25, 28, -5, true)
+						this.updateGauge('timeState', this.KpiObj.ProdAchvRate)
+						this.updateGauge('performanceState', this.KpiObj.ProdOnTimeRate)
+						this.updateGauge('chartOee', this.KpiObj.Oee)
+						done(true)
+						return
+					}
 
-				Promise.all([
-					this.loadLeftKpi('ProdAchvRate', map.ProdAchvRate, areaIds, true, false),
-					this.loadLeftKpi('ProdOnTimeRate', map.ProdOnTimeRate, areaIds, true, false),
-					this.loadLeftKpi('Oee', map.Oee, areaIds, true, false),
-					this.loadLeftKpi('Mtbf', map.Mtbf, areaIds, false, false),
-					this.loadLeftKpi('Mttr', map.Mttr, areaIds, false, true)
-				]).then(() => {
-					this.updateGauge('timeState', this.KpiObj.ProdAchvRate)
-					this.updateGauge('performanceState', this.KpiObj.ProdOnTimeRate)
-					this.updateGauge('chartOee', this.KpiObj.Oee)
-					done(true)
+					return Promise.all([
+						this.loadLeftKpi('ProdAchvRate', map.ProdAchvRate, areaIds, true, false),
+						this.loadLeftKpi('ProdOnTimeRate', map.ProdOnTimeRate, areaIds, true, false),
+						this.loadLeftKpi('Oee', map.Oee, areaIds, true, false),
+						this.loadLeftKpi('Mtbf', map.Mtbf, areaIds, false, false),
+						this.loadLeftKpi('Mttr', map.Mttr, areaIds, false, true)
+					]).then(() => {
+						this.updateGauge('timeState', this.KpiObj.ProdAchvRate)
+						this.updateGauge('performanceState', this.KpiObj.ProdOnTimeRate)
+						this.updateGauge('chartOee', this.KpiObj.Oee)
+						done(true)
+					})
 				}).catch(() => {
 					done(false)
 				})
@@ -1117,50 +1138,54 @@
 					return
 				}
 				const done = (ok) => this._pollWorkOrder.finish(ok, () => this.getWorkOrders())
-				var sortFilter = {};
-				var filters = [];
-				filters.push({
-					FieldName: 'AreaId',
-					FieldValues: this.AreaId,
-					Operator: 'or'
-				});
-				filters.push({
-					FieldName: 'WorkOrderStatus',
-					FieldValues: [200, 210, 220, 300],
-					Operator: 'Or'
-				});
-				sortFilter.FilterConditions = filters;
-				this.$http
-					.post('/api/OrderMgmt/GetWorkOrderList', JSON.stringify(sortFilter))
-					.then(res => {
-						done(true)
-						if (this.$isApiSuccess(res)) {
-							let result = this.$getApiData(res).Collection
+				this.ensureServerToday().then(() => {
+					var sortFilter = {};
+					var filters = [];
+					filters.push({
+						FieldName: 'AreaId',
+						FieldValues: this.AreaId,
+						Operator: 'or'
+					});
+					filters.push({
+						FieldName: 'WorkOrderStatus',
+						FieldValues: [200, 210, 220, 300],
+						Operator: 'Or'
+					});
+					sortFilter.FilterConditions = filters;
+					this.$http
+						.post('/api/OrderMgmt/GetWorkOrderList', JSON.stringify(sortFilter))
+						.then(res => {
+							done(true)
+							if (this.$isApiSuccess(res)) {
+								let result = this.$getApiData(res).Collection
 
-							let wait = result.filter(a => {
-								return a.WorkOrderStatus == 200
-							})
-							this.WaitingNum = wait.length
-							let Running = result.filter(a => {
-								return a.WorkOrderStatus == 210
-							})
-							this.RunningNum = Running.length
-							let Suspend = result.filter(a => {
-								return a.WorkOrderStatus == 220
-							})
-							this.SuspendNum = Suspend.length
-							let today0 = this.$moment().format("YYYY-MM-DD ") + "00:00:00"
-							let today1 = this.$moment().format("YYYY-MM-DD ") + "23:59:59"
-							let Finish = result.filter(a => {
-								return a.WorkOrderStatus == 300 && a.EndDateTime && moment(a
-									.EndDateTime).isAfter(moment(today0)) && moment(today1).isAfter(a
-									.EndDateTime)
-							})
-							this.FinishNum = Finish.length
-						}
-					}).catch(() => {
-						done(false)
-					})
+								let wait = result.filter(a => {
+									return a.WorkOrderStatus == 200
+								})
+								this.WaitingNum = wait.length
+								let Running = result.filter(a => {
+									return a.WorkOrderStatus == 210
+								})
+								this.RunningNum = Running.length
+								let Suspend = result.filter(a => {
+									return a.WorkOrderStatus == 220
+								})
+								this.SuspendNum = Suspend.length
+								let today0 = (this.todayStr) + " 00:00:00"
+								let today1 = (this.todayStr) + " 23:59:59"
+								let Finish = result.filter(a => {
+									return a.WorkOrderStatus == 300 && a.EndDateTime && moment(a
+										.EndDateTime).isAfter(moment(today0)) && moment(today1).isAfter(a
+										.EndDateTime)
+								})
+								this.FinishNum = Finish.length
+							}
+						}).catch(() => {
+							done(false)
+						})
+				}).catch(() => {
+					done(false)
+				})
 			},
 		}
 	};
